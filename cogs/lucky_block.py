@@ -225,20 +225,20 @@ PREMIACOES = {
     ),
 
     # --------------------------------------------------------
-        # 09 - Salve da Kananda
-        # RARIDADE: RARA | CHANCE: 10.00%
+        # 09 - Netflix 7 Dias
+        # RARIDADE: LENDARIA | CHANCE: 0.040%
         # --------------------------------------------------------
     
-        "salve_kananda": dict(
-            nome="Salve da Kananda",
-            raridade="rare",
-            chance="10.00",
+        "Netflix_7_dias": dict(
+            nome="Netflix 7 Dias",
+            raridade="legendary",
+            chance="0.040",
             estoque=1,
             cargo_id=0,
-            banner="salve_kananda",
+            banner="netflix_7_dias",
             ativo=True,
             anunciar=False,  # Anunciar no canal de registros?
-            descricao="Um presente especial da Kananda.",
+            descricao="Uso de Netflix por 7 dias.",
         ),
 
     # --------------------------------------------------------
@@ -706,19 +706,23 @@ class PainelLucky(discord.ui.LayoutView):
         aviso = "🧪 **PRÉVIA, SEM ABERTURAS REAIS**\n" if teste else ""
         cont.add_item(discord.ui.TextDisplay(
             aviso + "## <:luckblock:1572868783725609083> LUCKY BLOCKS・FAMÍLIA ROYAL\n"
-            f"-# 👑 Edição {TEMA_TEMPORADA} • Sistema oficial de recompensas\n\n"
             "Bem-vindo à central de Lucky Blocks! Descubra recompensas, reúna fragmentos e registre suas conquistas na coleção da Família."
         ))
         cont.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
         cont.add_item(discord.ui.TextDisplay(
-            "**☰・COMO FUNCIONA**\n"
+            "**☰ COMO FUNCIONA**\n"
             f"> `🎁` **{ABERTURAS_POR_CICLO} aberturas** gratuitas por ciclo.\n"
             f"> `⏳` Após usar todas, novas aberturas em **{HORAS_APOS_ULTIMA_ABERTURA} horas**.\n"
             "> `💎` Caixas sem prêmio concedem fragmentos cosméticos.\n\n"
-            "**☰・O QUE VOCÊ PODE ENCONTRAR**\n"
-            "> `💜` Nitro • `💸` Robux • `🔑` Keys Steam\n"
-            "> `🎨` Decorações • `🎖️` Benefícios no E.B • Cargos exclusivos\n\n"
-            "-# Estoque limitado e chances variáveis. Prêmios indisponíveis não aumentam as demais chances. Resgates são individuais e intransferíveis."
+            "**☰ O QUE VOCÊ PODE ENCONTRAR**\n"
+            "> `💜` Nitro normal e Classico\n"
+            "> `💸` 500 Robux\n"
+            "> `🔑` 10x Keys Steam :Chip_New_Left::Chip_New_Right: \n"
+            "> `🎨` Decoração de Perfil\n"
+            "> `🎯` Vaga na Família :Chip_New_Left::Chip_New_Right: \n"
+            "> `🎬` Netflix 7 Dias :Chip_New_Left::Chip_New_Right: \n"
+            "> `🎁` Cargos exclusivos da Família ROYAL\n"
+            "> `🧪` E muito mais! Cada abertura é única e aleatória.\n"
         ))
         cont.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
         linha = discord.ui.ActionRow()
