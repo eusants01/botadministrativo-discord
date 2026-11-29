@@ -2275,8 +2275,6 @@ class TicketView(discord.ui.LayoutView):
             elementos.insert(0, discord.ui.MediaGallery(discord.MediaGalleryItem(media=banner)))
         elementos.append(discord.ui.Separator())
         elementos.append(discord.ui.ActionRow(TicketSelect()))
-        elementos.append(discord.ui.TextDisplay(
-        ))
         self.add_item(discord.ui.Container(*elementos, accent_colour=discord.Colour(cor_tema())))
 
 
@@ -3452,7 +3450,7 @@ class PainelStaffView(discord.ui.LayoutView):
             row.add_item(botao)
         itens.append(row)
         itens.append(discord.ui.TextDisplay(
-            + ("🎄 Edição Natalina" if tema_atual() == "natal" else "Central oficial")
+            "🎄 Edição Natalina" if tema_atual() == "natal" else "Central oficial"
         ))
         self.add_item(discord.ui.Container(*itens, accent_colour=discord.Colour(cor_tema())))
 
