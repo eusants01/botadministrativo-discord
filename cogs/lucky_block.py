@@ -705,7 +705,7 @@ class PainelLucky(discord.ui.LayoutView):
         self._lucky_banner = adicionar_banner(cont, BANNER_PAINEL)
         aviso = "🧪 **PRÉVIA, SEM ABERTURAS REAIS**\n" if teste else ""
         cont.add_item(discord.ui.TextDisplay(
-            aviso + "## <:luckblock:1572868783725609083> LUCKY BLOCKS・FAMÍLIA ROYAL\n"
+            aviso + "## <:luckblock:1572868783725609083> __LUCKY BLOCKS__・__FAMÍLIA ROYAL__\n"
             "Bem-vindo à central de Lucky Blocks! Descubra recompensas, reúna fragmentos e registre suas conquistas na coleção da Família."
         ))
         cont.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
@@ -717,12 +717,11 @@ class PainelLucky(discord.ui.LayoutView):
             "**☰ O QUE VOCÊ PODE ENCONTRAR**\n"
             "> `💜` Nitro normal e Classico\n"
             "> `💸` 500 Robux\n"
-            "> `🔑` 10x Keys Steam :Chip_New_Left::Chip_New_Right: \n"
+            "> `🔑` 10x Keys Steam \n"
             "> `🎨` Decoração de Perfil\n"
-            "> `🎯` Vaga na Família :Chip_New_Left::Chip_New_Right: \n"
-            "> `🎬` Netflix 7 Dias :Chip_New_Left::Chip_New_Right: \n"
-            "> `🎁` Cargos exclusivos da Família ROYAL\n"
-            "> `🧪` E muito mais! Cada abertura é única e aleatória.\n"
+            "> `🎯` Vaga na Família \n"
+            "> `🎬` Netflix 7 Dias \n"
+        
         ))
         cont.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
         linha = discord.ui.ActionRow()
