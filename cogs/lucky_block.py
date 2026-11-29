@@ -225,20 +225,20 @@ PREMIACOES = {
     ),
 
     # --------------------------------------------------------
-        # 09 - Netflix 7 Dias
-        # RARIDADE: LENDARIA | CHANCE: 0.040%
+        # 09 - Salve da Kananda
+        # RARIDADE: RARA | CHANCE: 10.00%
         # --------------------------------------------------------
     
-        "Netflix_7_dias": dict(
-            nome="Netflix 7 Dias",
-            raridade="legendary",
-            chance="0.040",
+        "salve_kananda": dict(
+            nome="Salve da Kananda",
+            raridade="rare",
+            chance="10.00",
             estoque=1,
             cargo_id=0,
-            banner="netflix_7_dias",
+            banner="salve_kananda",
             ativo=True,
-            anunciar=False,  # Anunciar no canal de registros?
-            descricao="Uso de Netflix por 7 dias.",
+            anunciar=True,  # Anunciar no canal de registros?
+            descricao="Um presente especial da Kananda.",
         ),
 
     # --------------------------------------------------------
@@ -723,7 +723,6 @@ class PainelLucky(discord.ui.LayoutView):
             "> `🎬` Netflix 7 Dias \n"
             "> `💎` Minério Aleatório\n"
             "> `💖` E muito mais!\n"
-        
         ))
         cont.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
         linha = discord.ui.ActionRow()
@@ -1892,6 +1891,10 @@ class LuckyBlockRoyal(commands.Cog):
         await self.bot.pool.execute("UPDATE lucky_wins SET public_refresh_pending=FALSE WHERE opening_id=$1 AND status=$2",abertura_id,row['status'])
 
     async def verificar_e_publicar_comprovante(self, ticket: discord.TextChannel, abertura_id: int, usuario_id: int) -> bool:
+        tickets = importlib.import_module("cogs.tickets")
+        estado_ticket = tickets.ler_ticket(ticket)
+        if not estado_ticket or estado_ticket.get("owner") != usuario_id or tickets.ticket_confidencial(estado_ticket):
+            return False
         async with self.bot.pool.acquire() as con:
             async with con.transaction():
                 row = await con.fetchrow("""SELECT * FROM lucky_wins
@@ -1957,7 +1960,7 @@ class LuckyBlockRoyal(commands.Cog):
             lock = self._ticket_locks.setdefault((guild.id, usuario_id), asyncio.Lock())
             async with lock:
                 for canal, estado in tickets.listar_tickets(guild):
-                    if estado.get("owner") == usuario_id:
+                    if estado.get("owner") == usuario_id and not tickets.ticket_confidencial(estado):
                         await self.verificar_e_publicar_comprovante(canal, abertura_id, usuario_id)
                         break
         except Exception:
@@ -2026,7 +2029,10 @@ class LuckyBlockRoyal(commands.Cog):
                 membro = guild.get_member(usuario_id)
                 if membro is None:
                     membro = await asyncio.wait_for(guild.fetch_member(usuario_id), timeout=15)
-                vinculados = [c for c, st in tickets.listar_tickets(guild) if st.get("owner") == usuario_id]
+                existentes = [(c, st) for c, st in tickets.listar_tickets(guild) if st.get("owner") == usuario_id]
+                vinculados = [c for c, st in existentes if not tickets.ticket_confidencial(st)]
+                if existentes and not vinculados:
+                    return "🔒 Você possui um atendimento reservado. Por segurança, a premiação não será anexada a ele. Consulte a equipe para organizar o resgate após o encerramento."
                 vinculado_id = row['ticket_channel_id'] or row['receipt_claim_channel']
                 recente = self._tickets_recentes.get(chave)
                 if recente and monotonic()-recente[1] > 60:
@@ -2042,7 +2048,8 @@ class LuckyBlockRoyal(commands.Cog):
                         except discord.NotFound:
                             vinculado = None
                     if (isinstance(vinculado, discord.TextChannel) and vinculado.guild.id == guild_id
-                            and tickets.ler_ticket(vinculado).get('owner') == usuario_id):
+                            and tickets.ler_ticket(vinculado).get('owner') == usuario_id
+                            and not tickets.ticket_confidencial(tickets.ler_ticket(vinculado))):
                         vinculados.insert(0, vinculado)
                 if vinculados:
                     canal = next((c for c in vinculados if c.id == vinculado_id), vinculados[0])
@@ -2079,7 +2086,7 @@ class LuckyBlockRoyal(commands.Cog):
                             overwrites[cargo] = discord.PermissionOverwrite(view_channel=True,
                                 send_messages=True, read_message_history=True, attach_files=True,
                                 embed_links=True, manage_messages=cargo_id in cargos_staff)
-                    numero = tickets.proximo_numero()
+                    numero = await tickets.proximo_numero()
                     canal = await guild.create_text_channel(
                         name=f"resgate-lucky-{numero:04d}", category=categoria,
                         topic=f"owner={usuario_id};cat=outros;num={numero}",
@@ -2093,7 +2100,9 @@ class LuckyBlockRoyal(commands.Cog):
                         prio="normal", claim=None, claim_ts=None, locked=False, decisao=None,
                         respostas=[["Assunto", f"Resgate Lucky Block LB-{abertura_id:06d}"],
                                   ["Solicitação", "Validação de premiação do Lucky Block"]],
-                        notas=[], card_id=None)
+                        notas=[], card_id=None, status="aguardando", confidencial=False)
+                    if not await tickets.confirmar_gravacao(tickets.F_ESTADOS):
+                        LOG.warning("Ticket Lucky %s criado com persistência inicial pendente", canal.id)
                 link = f"[Acessar meu ticket](https://discord.com/channels/{guild_id}/{canal.id})"
                 ok = await asyncio.wait_for(self.verificar_e_publicar_comprovante(canal, abertura_id, usuario_id), timeout=45)
                 if ok:
@@ -2132,7 +2141,12 @@ class LuckyBlockRoyal(commands.Cog):
                                 allowed_mentions=discord.AllowedMentions(users=True, roles=True, everyone=False))
                         except Exception:
                             LOG.exception("Ticket Lucky criado, mas notificação falhou")
-                    await asyncio.gather(publicar_card(), notificar_ticket())
+                    async def auditar_ticket():
+                        try:
+                            await tickets.registrar(guild, "🎁 Atendimento Lucky Block aberto", f"Resgate do registro LB-{abertura_id:06d}.", canal_ticket=canal, ator_id=usuario_id)
+                        except Exception:
+                            LOG.exception("Falha na auditoria do ticket Lucky %s", canal.id)
+                    await asyncio.gather(publicar_card(), notificar_ticket(), auditar_ticket())
                 self.executar_em_fundo(finalizar_ticket(), f"ticket-{abertura_id}")
 
     @commands.command(name="luckysolicitar")

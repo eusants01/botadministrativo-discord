@@ -12,6 +12,7 @@ import time
 import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from functools import lru_cache
 from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
 
@@ -64,7 +65,14 @@ ALERTAS_ESCALONADOS_MINUTOS = (5, 20, 60)
 
 CATEGORIA_TICKETS_ID = 1555449984453972009
 
-CANAL_LOGS_ID = 1555446279033589770
+CANAL_LOGS_ID = 1555446279033589770  # Encerramentos e transcrições
+# Opcional: canal privado separado para auditoria das ações. 0 = mesmo canal.
+CANAL_LOGS_ACOES_ID = 0
+# Denúncias confidenciais são registradas apenas no PostgreSQL.
+# Consulte via !ticketlogs (Corregedoria / proprietário).
+LIMITE_LOGS_CONSULTA = 100
+AUDITAR_EDICOES_EXCLUSOES = True  # Conteúdo apenas na auditoria privada do PostgreSQL
+VERSAO_CARD = 2
 
 CANAL_AVALIACOES_ID = 1555453132387913728
 
@@ -82,45 +90,45 @@ BANNER_AVALIACAO = os.getenv("ROYAL_AVALIACAO_BANNER_URL", "").strip() or BANNER
 
 
 PAINEL_DESCRICAO_CLASSICO = """\
-# <a:coroa:1564000189167960177> CENTRAL ATENDIMENTO ROYAL
-Bem-vindo(a) à central oficial de atendimento da **Família Royal**. Selecione a categoria correspondente à sua solicitação para receber o devido atendimento.
+# <a:coroa:1564000189167960177> CENTRAL DE ATENDIMENTO・ROYAL
+-# Canal oficial de suporte da Família Royal
+Precisa de ajuda? Selecione o assunto abaixo e nossa equipe acompanhará sua solicitação em um canal reservado.
 
-**<:ImagemdoChatGPT25deoutde202615_4:1563986647144730826> CATEGORIAS DE ATENDIMENTO**
-> `📜` **Denúncias** — Relatar condutas irregulares ou infrações.
-> `🛡️` **Cargo do E.B** — Solicitar cargos de divisões ou organizações.
-> `🤝` **Parcerias** — Apresentar propostas de colaboração.
-> `✉️` **Outros Assuntos** — Encaminhar dúvidas e solicitações gerais.
+**<:ImagemdoChatGPT25deoutde202615_4:1563986647144730826> ☰・CATEGORIAS**
+> `📜` **Denúncias** — Relatar irregularidades.
+> `🛡️` **Cargo do E.B** — Solicitar cargos ou divisões.
+> `🤝` **Parcerias** — Apresentar propostas.
+> `✉️` **Outros assuntos** — Dúvidas, pedidos e resgates.
 
-**<:ImagemdoChatGPT25deoutde202615_4:1563986753830912070> HORÁRIO DE ATENDIMENTO**
-> `⏳` **Segunda a Sexta:** 09h às 22h.
-> `⏳` **Sábados e domingos:** 11h às 18h.
+**<:ImagemdoChatGPT25deoutde202615_4:1563986753830912070> ☰・HORÁRIOS**
+> `⏳` Segunda a sexta: **09h às 22h**
+> `⏳` Sábado e domingo: **11h às 18h**
 
-**<:ImagemdoChatGPT25deoutde202615_4:1563986790753378424> ORIENTAÇÕES IMPORTANTES**
-> `⚖️` Todas as solicitações serão analisadas conforme as normas da Família Royal.
-> `📎` Apresente informações claras e as comprovações necessárias.
-> `⚠️` O uso indevido do sistema poderá resultar em medidas administrativas.
+**<:ImagemdoChatGPT25deoutde202615_4:1563986790753378424> ☰・ANTES DE ABRIR**
+> `📎` Informe os detalhes e anexe as provas necessárias.
+> `🔒` Denúncias contra a equipe têm tratamento reservado.
+> `⚖️` Respeite as normas e aguarde o atendimento.
 """
 
 PAINEL_DESCRICAO = """\
-# <:wreath:1570688836776755200> CENTRAL DE ATENDIMENTO ROYAL 
-Bem-vindo(a) à central oficial de atendimento da **Família Royal**. Selecione a categoria correspondente à sua solicitação.
+# <:wreath:1570688836776755200> CENTRAL DE ATENDIMENTO・ROYAL
+-# Edição natalina • Canal oficial de suporte da Família Royal
+Precisa de ajuda? Selecione o assunto abaixo e nossa equipe acompanhará sua solicitação em um canal reservado.
 
-**<:ImagemdoChatGPT25deoutde202615_4:1563986647144730826> CATEGORIAS DE ATENDIMENTO**
-> `📜` **Denúncias** — Relatar condutas irregulares ou infrações com segurança.
-> `🛡️` **Cargo do E.B** — Solicitar cargos de divisões ou organizações.
-> `🤝` **Parcerias** — Apresentar propostas de colaboração.
-> `✉️` **Outros Assuntos** — Encaminhar dúvidas e solicitações gerais.
+**<:ImagemdoChatGPT25deoutde202615_4:1563986647144730826> ☰・CATEGORIAS**
+> `📜` **Denúncias** — Relatar irregularidades.
+> `🛡️` **Cargo do E.B** — Solicitar cargos ou divisões.
+> `🤝` **Parcerias** — Apresentar propostas.
+> `✉️` **Outros assuntos** — Dúvidas, pedidos e resgates.
 
-**<:ImagemdoChatGPT25deoutde202615_4:1563986753830912070> HORÁRIO DE ATENDIMENTO**
-> `⏳` **Segunda** a **Sexta**: 10h às 22h.
-> `⏳` **Sábado** e **Domingo**: 11h às 18h.
-> `🎅` Nosso clima é **natalino**, mas os horários permanecem os mesmos.
+**<:ImagemdoChatGPT25deoutde202615_4:1563986753830912070> ☰・HORÁRIOS**
+> `⏳` Segunda a sexta: **10h às 22h**
+> `⏳` Sábado e domingo: **11h às 18h**
 
-**<:ImagemdoChatGPT25deoutde202615_4:1563986790753378424> ORIENTAÇÕES IMPORTANTES**
-> `⚖️` Toda solicitação será analisada conforme as normas da Família Royal.
-> `📷` Descreva seu caso com clareza e anexe as comprovações necessárias.
-> `🚓` Denúncias contra a equipe terão tratamento reservado.
-> `⚠️` O uso indevido do sistema poderá resultar em medidas administrativas.
+**<:ImagemdoChatGPT25deoutde202615_4:1563986790753378424> ☰・ANTES DE ABRIR**
+> `📎` Informe os detalhes e anexe as provas necessárias.
+> `🔒` Denúncias contra a equipe têm tratamento reservado.
+> `⚖️` Respeite as normas e aguarde o atendimento.
 """
 
 
@@ -448,6 +456,19 @@ CREATE TABLE IF NOT EXISTS royal_tickets_transcripts (
 CREATE INDEX IF NOT EXISTS idx_royal_transcripts_owner
 ON royal_tickets_transcripts (guild_id, owner_id, criado_em DESC);
 """
+SQL_AUDITORIA = """
+CREATE TABLE IF NOT EXISTS royal_tickets_audit (
+    id BIGSERIAL PRIMARY KEY,
+    guild_id BIGINT NOT NULL, channel_id BIGINT, ticket_no BIGINT,
+    actor_id BIGINT, owner_id BIGINT, protocolo TEXT, categoria TEXT,
+    acao TEXT NOT NULL, detalhes TEXT NOT NULL,
+    confidencial BOOLEAN NOT NULL DEFAULT FALSE,
+    criado_em TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_royal_ticket_audit_num
+ON royal_tickets_audit (guild_id, ticket_no, id DESC);
+"""
+
 SQL_REVIEWS = """
 CREATE TABLE IF NOT EXISTS royal_tickets_reviews (
     guild_id BIGINT NOT NULL,
@@ -539,9 +560,14 @@ def fonte_banner(chave: str | None = None, tipo: str = "painel") -> tuple[str | 
     A prioridade no Natal é: banner sazonal específico, banner natalino
     principal, versão clássica. Para avaliações, a imagem específica vem primeiro.
     """
+    return _fonte_banner_cache(chave, tipo, tema_atual(), int(time.monotonic() // 10))
+
+
+@lru_cache(maxsize=256)
+def _fonte_banner_cache(chave, tipo, tema, janela):
     categoria = (chave or "").lower()
     titulo = categoria.upper()
-    natal = tema_atual() == "natal"
+    natal = tema == "natal"
     candidatos: list[str | None] = []
 
     if tipo == "avaliacao":
@@ -617,6 +643,8 @@ def arquivo_banner(chave: str | None = None, tipo: str = "painel") -> discord.Fi
 def anexos_banner_edicao(mensagem: discord.Message, chave: str | None = None,
                          tipo: str = "painel", *, forcar: bool = False) -> list:
     """Preserva o anexo existente ou envia um novo, conforme o tema."""
+    if forcar:
+        _fonte_banner_cache.cache_clear()
     _, caminho = fonte_banner(chave, tipo)
     if not caminho:
         return []  # URLs públicas não precisam de anexos locais.
@@ -643,7 +671,7 @@ def ticket_confidencial(t: dict) -> bool:
 
 
 def autorizado_no_ticket(membro, t: dict) -> bool:
-    if not isinstance(membro, discord.Member):
+    if not t or not isinstance(membro, discord.Member):
         return False
     if ticket_confidencial(t):
         if membro.id == membro.guild.owner_id:
@@ -673,7 +701,9 @@ def _ler_json(caminho: str, padrao):
     if os.path.exists(caminho):
         try:
             with open(caminho, "r", encoding="utf-8") as f:
-                return json.load(f)
+                dados = json.load(f)
+                _CACHE[chave] = dados
+                return copy.deepcopy(dados)
         except (json.JSONDecodeError, OSError):
             pass
     return padrao
@@ -770,6 +800,7 @@ async def carregar_armazenamento(bot: commands.Bot) -> bool:
         await pool.execute(SQL_ARQUIVOS)
         await pool.execute("ALTER TABLE royal_tickets_transcripts ADD COLUMN IF NOT EXISTS confidencial BOOLEAN NOT NULL DEFAULT FALSE")
         await pool.execute(SQL_REVIEWS)
+        await pool.execute(SQL_AUDITORIA)
         await pool.execute(SQL_NATAL)
         for r in await pool.fetch("SELECT chave, valor FROM tickets_kv"):
             valor = r["valor"]
@@ -865,6 +896,7 @@ def salvar_avaliacao(registro: dict):
 
 def registrar_historico(registro: dict):
     dados = _ler_json(F_HISTORICO, [])
+    dados = [h for h in dados if (h.get("guild_id"), h.get("num")) != (registro.get("guild_id"), registro.get("num"))]
     dados.append(registro)
     _salvar_json(F_HISTORICO, dados)
 
@@ -883,14 +915,16 @@ def ler_topico(canal) -> dict:
 def ler_ticket(canal, cache: dict | None = None) -> dict:
     """Dados do ticket (estado salvo + tópico). Retorna {} se não for ticket."""
     info = ler_topico(canal)
-    if not info.get("owner") and str(canal.id) not in (cache or estados()):
+    dados = cache if cache is not None else estados()
+    if not info.get("owner") and str(canal.id) not in dados:
         return {}
     t = {
-        "owner": int(info["owner"]) if info.get("owner") else None,
+        "owner": int(info["owner"]) if str(info.get("owner", "")).isdigit() else None,
         "cat": info.get("cat", ""),
-        "num": int(info.get("num", 0) or 0),
+        "num": int(info["num"]) if str(info.get("num", "")).isdigit() else 0,
+        "confidencial": info.get("confidencial") == "1",
         "prio": "normal",
-        "claim": int(info["claim"]) if info.get("claim") else None,
+        "claim": int(info["claim"]) if str(info.get("claim", "")).isdigit() else None,
         "claim_ts": None,
         "locked": False,
         "decisao": None,
@@ -898,7 +932,13 @@ def ler_ticket(canal, cache: dict | None = None) -> dict:
         "notas": [],
         "card_id": None,
     }
-    t.update((cache if cache is not None else estados()).get(str(canal.id), {}))
+    estado_salvo = dados.get(str(canal.id), {})
+    t.update(estado_salvo)
+    # Denúncia antiga sem estado persistido: não assumir que seja pública.
+    if t.get("cat") == "denuncia" and not estado_salvo and "confidencial" not in info:
+        t["confidencial"] = True
+    if info.get("confidencial") == "1":
+        t["confidencial"] = True
     return t if t.get("owner") else {}
 
 
@@ -1022,29 +1062,60 @@ async def buscar_membro(bot, guild: discord.Guild, user_id: int):
 
 
 async def registrar(guild: discord.Guild, titulo: str, descricao: str, cor=None,
-                    *, confidencial: bool = False):
-    """Registra ações gerais, sem publicar conteúdo sensível em canal comum."""
-    if not confidencial:
-        confidencial = any(
-            ticket_confidencial(t) and (c.mention in descricao or str(c.id) in descricao)
-            for c, t in listar_tickets(guild)
-        )
-    if confidencial:
-        descricao = "🔒 Ação em denúncia confidencial; detalhes disponíveis apenas no próprio ticket."
-    canal = guild.get_channel(CANAL_LOGS_ID) if CANAL_LOGS_ID else None
-    if not canal:
-        return
+                    *, confidencial: bool = False, canal_ticket=None, ator_id=None,
+                    estado=None, publicar=True):
+    """Auditoria persistente. Falha de envio ao Discord não apaga o evento salvo."""
+    # Compatibilidade com chamadas antigas: resolver menção/ID sem varrer todos os canais.
+    if canal_ticket is None:
+        candidatos = re.findall(r"<#(\d+)>|\bticket (\d{15,22})\b", descricao, re.I)
+        for a, b in candidatos:
+            possivel = guild.get_channel(int(a or b))
+            if possivel is not None and ler_ticket(possivel):
+                canal_ticket = possivel
+                break
+    t = estado if estado is not None else (ler_ticket(canal_ticket) if canal_ticket else {})
+    confidencial = bool(confidencial or ticket_confidencial(t))
+    # Se uma referência de canal não puder ser resolvida, não publicar detalhes em logs comuns.
+    if canal_ticket is None and re.search(r"<#\d+>|\bticket \d{15,22}\b", descricao, re.I):
+        confidencial = True
+    if ator_id == 0:
+        ator_id = None
+    elif ator_id is None:
+        match = re.search(r"<@!?(\d+)>", descricao)
+        ator_id = int(match[1]) if match else None
+    numero = t.get("num") or None
+    proto = protocolo_de(canal_ticket.created_at, numero) if canal_ticket and numero else None
+    evento_id = None
+    if _POOL is not None:
+        try:
+            evento_id = await _POOL.fetchval("""INSERT INTO royal_tickets_audit
+                (guild_id,channel_id,ticket_no,actor_id,owner_id,protocolo,categoria,acao,detalhes,confidencial)
+                VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id""",
+                guild.id, getattr(canal_ticket, "id", None), numero, ator_id, t.get("owner"),
+                proto, t.get("cat"), titulo, descricao, confidencial)
+        except Exception:
+            LOG.exception("Falha ao persistir auditoria de ticket (%s)", titulo)
+    if confidencial or not publicar:
+        return evento_id
+    destino = guild.get_channel(CANAL_LOGS_ACOES_ID or CANAL_LOGS_ID)
+    if not destino or destino.permissions_for(guild.default_role).view_channel:
+        LOG.warning("Canal privado de auditoria indisponível; evento %s", evento_id)
+        return evento_id
+    linhas = [f"## {titulo}", "**☰・REGISTRO DE ATENDIMENTO**"]
+    if proto:
+        linhas.extend([f"> `📋` **Protocolo:** `{proto}`", f"> `🎫` **Canal:** {canal_ticket.mention}",
+                       f"> `👤` **Solicitante:** <@{t['owner']}>"])
+    if ator_id:
+        linhas.append(f"> `🛡️` **Responsável:** <@{ator_id}>")
+    linhas.extend([f"> `🕒` **Horário:** <t:{int(time.time())}:F>", "", "**☰・AÇÃO REGISTRADA**", descricao[:1700],
+                   f"-# Família Royal • Auditoria {evento_id or 'não confirmada no banco'}"])
+    view = discord.ui.LayoutView(timeout=180)
+    view.add_item(discord.ui.Container(discord.ui.TextDisplay("\n".join(linhas)), accent_colour=discord.Colour(cor if cor is not None else cor_tema())))
     try:
-        await canal.send(
-            embed=discord.Embed(
-                title=titulo,
-                description=descricao,
-                color=cor if cor is not None else cor_tema(),
-                timestamp=datetime.now(FUSO),
-            )
-        )
+        await destino.send(view=view, allowed_mentions=discord.AllowedMentions.none())
     except discord.HTTPException:
-        pass
+        LOG.exception("Falha ao publicar evento de auditoria %s", evento_id)
+    return evento_id
 
 
 async def aviso_no_ticket(canal: discord.TextChannel, texto: str, cor=COR_AZUL):
@@ -1143,11 +1214,8 @@ def media_espera() -> float | None:
 
 
 def posicao_na_fila(guild: discord.Guild, canal: discord.TextChannel) -> int:
-    pos = 1
-    for c, t in listar_tickets(guild):
-        if c.id != canal.id and not t.get("claim") and c.created_at < canal.created_at:
-            pos += 1
-    return pos
+    fila = [c.id for c,t in fila_ordenada(guild) if not t.get("claim") and ticket_status(t) not in ("concluido", "suspenso")]
+    return fila.index(canal.id) + 1 if canal.id in fila else 1
 
 
 def montar_card(guild: discord.Guild, canal, t: dict) -> discord.Embed:
@@ -1206,7 +1274,7 @@ def montar_card(guild: discord.Guild, canal, t: dict) -> discord.Embed:
     return embed
 
 
-def criar_card_v2(canal: discord.TextChannel, t: dict) -> discord.ui.LayoutView:
+def criar_card_v2(canal: discord.TextChannel, t: dict, *, compacto=True) -> discord.ui.LayoutView:
     """Cartão persistente do atendimento, com identidade visual Royal."""
     cat = CATEGORIAS.get(t.get("cat", ""), {})
     controles = TicketControls(
@@ -1224,7 +1292,8 @@ def criar_card_v2(canal: discord.TextChannel, t: dict) -> discord.ui.LayoutView:
         blocos.append(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
 
     linhas = [
-        f"## {'🎄' if tema_atual() == 'natal' else '⚜️'} {nome.upper()}",
+        f"## {'🎄' if tema_atual() == 'natal' else '⚜️'} {nome.upper()}・ROYAL",
+        "**☰・ACOMPANHAMENTO**",
         f"> `📋` Protocolo: **{proto}**",
         f"> `👤` Solicitante: <@{t['owner']}>",
         f"> `🛡️` Responsável: " + (f"<@{t['claim']}>" if t.get("claim") else "Aguardando a equipe"),
@@ -1237,7 +1306,13 @@ def criar_card_v2(canal: discord.TextChannel, t: dict) -> discord.ui.LayoutView:
     blocos.append(discord.ui.TextDisplay("\n".join(linhas)))
     blocos.append(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
 
-    if cat.get("mensagem"):
+    if compacto:
+        texto = (f"Olá, <@{t['owner']}>! Seu atendimento foi registrado. "
+                 "Envie os detalhes ou provas necessárias neste canal. Acompanhe a etapa acima.")
+        if ticket_confidencial(t):
+            texto += "\n> `🔒` Atendimento reservado à Corregedoria."
+        blocos.append(discord.ui.TextDisplay(texto))
+    elif cat.get("mensagem"):
         texto = cat["mensagem"].replace("{usuario}", f"<@{t['owner']}>").strip()
         blocos.extend(discord.ui.TextDisplay(p) for p in dividir_texto_card(texto))
 
@@ -1249,8 +1324,8 @@ def criar_card_v2(canal: discord.TextChannel, t: dict) -> discord.ui.LayoutView:
             f"> **{str(label)}**\n> {str(valor).replace(chr(10), chr(10) + '> ')}"
             for label, valor in respostas
         )
-        if len(texto) > 2300:
-            texto = texto[:2300].rstrip() + "\n> -# Solicitação resumida no cartão; dados completos disponíveis no histórico."
+        if len(texto) > (850 if compacto else 2300):
+            texto = texto[:(850 if compacto else 2300)].rstrip() + "\n> -# Solicitação resumida; equipe: consulte o formulário completo em Gerenciar."
         blocos.extend(discord.ui.TextDisplay(p) for p in dividir_texto_card(texto))
 
     decisao = t.get("decisao")
@@ -1265,16 +1340,22 @@ def criar_card_v2(canal: discord.TextChannel, t: dict) -> discord.ui.LayoutView:
         ))
 
     blocos.append(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
-    botoes = list(controles.children)
+    if compacto:
+        botoes = [controles.chamar, controles.fechar, controles.painel]
+        if not t.get("claim"):
+            botoes.insert(0, controles.assumir)
+        controles.painel.label = "Gerenciar"
+    else:
+        botoes = list(controles.children)
     for inicio in range(0, len(botoes), 5):
         linha = discord.ui.ActionRow()
         for botao in botoes[inicio:inicio + 5]:
-            botao._view = None
+            controles.remove_item(botao)
             linha.add_item(botao)
         blocos.append(linha)
 
     blocos.append(discord.ui.TextDisplay(
-        "-# Família Royal • 2026 "
+        "-# Família Royal • Atendimento oficial "
     ))
     layout = TicketCardV2(controles)
     layout.add_item(discord.ui.Container(*blocos, accent_colour=discord.Colour(cor_tema())))
@@ -1302,15 +1383,30 @@ class TicketCardV2(discord.ui.LayoutView):
         self.controles = controles
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.channel_id in CANAIS_FECHANDO:
+            await interaction.response.send_message("⏳ Atendimento em encerramento.", ephemeral=True)
+            return False
         return await self.controles.interaction_check(interaction)
 
     async def on_error(self, interaction: discord.Interaction, error: Exception, item):
         LOG.error("Erro no botão V2 de ticket", exc_info=(type(error), error, error.__traceback__))
-        if not interaction.response.is_done():
-            await interaction.response.send_message("❌ Falha ao executar ação. Avise a equipe.", ephemeral=True)
+        await responder_erro(interaction)
+
+
+_TRAVAS_CARD = {}
+_CARDS_RECENTES = {}
 
 
 async def atualizar_card(canal: discord.TextChannel) -> bool:
+    # Uma edição por canal; relê o estado depois de adquirir a trava.
+    trava = _TRAVAS_CARD.setdefault(canal.id, asyncio.Lock())
+    async with trava:
+        if canal.id in CANAIS_FECHANDO:
+            return False
+        return await _atualizar_card(canal)
+
+
+async def _atualizar_card(canal: discord.TextChannel) -> bool:
     """Atualiza V2 sem recriar cartão ou perder os botões."""
     t = ler_ticket(canal)
     if not t:
@@ -1319,16 +1415,22 @@ async def atualizar_card(canal: discord.TextChannel) -> bool:
     card_id = t.get("card_id")
     if card_id:
         try:
-            msg = await canal.fetch_message(int(card_id))
+            msg = _CARDS_RECENTES.get(canal.id)
+            if msg is None or msg.id != int(card_id):
+                msg = await canal.fetch_message(int(card_id))
             if msg.flags.value & (1 << 15):
-                await msg.edit(
+                msg = await msg.edit(
                     view=view,
                     attachments=anexos_banner_edicao(msg, t.get("cat"), tipo="ticket"),
                     allowed_mentions=discord.AllowedMentions.none(),
                 )
+                _CARDS_RECENTES[canal.id] = msg
+                if t.get("ui_version") != VERSAO_CARD:
+                    salvar_estado(canal.id, ui_version=VERSAO_CARD)
                 return True
             LOG.warning("Cartão antigo %s não é V2; publicando substituto", card_id)
         except discord.NotFound:
+            _CARDS_RECENTES.pop(canal.id, None)
             LOG.warning("Cartão %s removido; criando outro", card_id)
         except discord.HTTPException:
             LOG.exception("Falha ao editar cartão V2 no canal %s", canal.id)
@@ -1339,11 +1441,26 @@ async def atualizar_card(canal: discord.TextChannel) -> bool:
         novo = await canal.send(
             view=view, allowed_mentions=discord.AllowedMentions.none(), **parametros
         )
-        salvar_estado(canal.id, card_id=novo.id)
+        _CARDS_RECENTES[canal.id] = novo
+        salvar_estado(canal.id, card_id=novo.id, ui_version=VERSAO_CARD)
         return True
     except discord.HTTPException:
         LOG.exception("Falha ao publicar cartão V2 no canal %s", canal.id)
         return False
+
+
+def textos_componentes(componentes):
+    """Extrai TextDisplay do V2, inclusive comprovantes Lucky Block."""
+    for item in componentes or ():
+        if getattr(getattr(item, "type", None), "value", None) == 10:
+            conteudo = getattr(item, "content", None)
+            if isinstance(conteudo, str):
+                yield conteudo
+        for atributo in ("children", "components"):
+            filhos = getattr(item, atributo, None)
+            if filhos:
+                yield from textos_componentes(filhos)
+                break
 
 
 async def gerar_transcript_html(canal: discord.TextChannel, t: dict) -> tuple[str, int]:
@@ -1369,14 +1486,17 @@ async def gerar_transcript_html(canal: discord.TextChannel, t: dict) -> tuple[st
                         f"{html.escape(f.value).replace(chr(10), '<br>')}"
                     )
                 extras += f'<div class="embed">{corpo}</div>'
+        for texto in textos_componentes(getattr(msg, "components", ())):
+            extras += '<div class="embed">' + html.escape(texto).replace("\n", "<br>") + '</div>'
         linhas.append(
             f'<div class="msg"><img src="{msg.author.display_avatar.url}">'
             f'<div><span class="autor">{html.escape(str(msg.author))}</span> '
-            f'<span class="hora">{hora}</span><br>{conteudo}{extras}</div></div>'
+            f'<span class="hora">{hora} · ID {msg.author.id} · mensagem {msg.id}</span><br>{conteudo}{extras}</div></div>'
         )
 
     cat = CATEGORIAS.get(t.get("cat", ""), {}).get("nome", "—")
     proto = protocolo_de(canal.created_at, int(t.get("num", 0) or 0))
+    formulario = "".join(f'<div class="embed"><b>{html.escape(str(label))}</b><br>{html.escape(str(valor)).replace(chr(10), "<br>")}</div>' for label, valor in t.get("respostas", []))
     pagina = f"""<!DOCTYPE html>
 <html lang="pt-br"><head><meta charset="utf-8">
 <title>Logs — {html.escape(canal.name)}</title>
@@ -1392,6 +1512,9 @@ h1{{color:#fff;margin-bottom:0}} .sub{{color:#bca782;margin-bottom:20px}}
 <h1>📑 {html.escape(NOME_SERVIDOR)} — Logs do Ticket</h1>
 <div class="sub">Protocolo: {html.escape(proto)} · Canal: #{html.escape(canal.name)} ·
 Categoria: {html.escape(cat)} · Mensagens: {total} · Gerado em {agora()}</div>
+<h2>☰ Solicitação original</h2>
+{formulario or 'Sem formulário registrado.'}
+<h2>☰ Conversa</h2>
 {''.join(linhas)}
 </body></html>"""
     return pagina, total
@@ -1411,6 +1534,8 @@ async def fechar_ticket(
     try:
         guild = canal.guild
         t = ler_ticket(canal)
+        if not t:
+            return False
         dono_id = t.get("owner")
         dono = await buscar_membro(bot, guild, dono_id) if dono_id else None
         cat_key = t.get("cat", "")
@@ -1487,7 +1612,7 @@ async def fechar_ticket(
                     value=("✅ Aprovado" if ok else "❌ Recusado"),
                     inline=True,
                 )
-            e.add_field(name="Motivo", value=motivo or "Não informado", inline=False)
+            e.add_field(name="Motivo", value=(motivo or "Não informado")[:1024], inline=False)
             e.set_footer(text=NOME_SERVIDOR)
             return e
 
@@ -1497,6 +1622,8 @@ async def fechar_ticket(
             5, name="Prioridade", value=f"{p_emoji} {p_nome}", inline=True
         )
         embed_staff.add_field(name="Mensagens", value=str(total_msgs), inline=True)
+        embed_staff.add_field(name="Espera até assumir", value=formatar_duracao(espera) if espera is not None else "Não assumido", inline=True)
+        embed_staff.add_field(name="ID do canal", value=str(canal.id), inline=True)
         if dec.get("motivo"):
             embed_staff.add_field(
                 name="Motivo da decisão", value=dec["motivo"][:1024], inline=False
@@ -1533,6 +1660,8 @@ async def fechar_ticket(
                 "num": numero,
                 "guild_id": guild.id,
                 "protocolo": proto,
+                "channel_id": canal.id,
+                "confidencial": confidencial,
                 "cat": cat_key,
                 "owner": dono_id,
                 "claim": staff_id,
@@ -1552,6 +1681,7 @@ async def fechar_ticket(
                 "⚠️ Histórico de encerramento ainda não persistido. O canal permanecerá aberto.")
             return False
 
+        await registrar(guild, "📁 Arquivamento confirmado", f"Motivo: {motivo or 'Não informado'} | {total_msgs} mensagens | Duração: {formatar_duracao(duracao)}", canal_ticket=canal, ator_id=quem_fechou.id, estado=t, publicar=False)
         # DM para quem abriu: UMA mensagem (resumo + logs + avaliação)
         dm_ok = False
         if dono:
@@ -1595,12 +1725,16 @@ async def fechar_ticket(
         try:
             await canal.delete(reason=f"Ticket fechado por {quem_fechou}")
             apagado = True
+            await registrar(guild, "✅ Atendimento encerrado", f"Canal excluído após arquivamento. Motivo: {motivo or 'Não informado'}", canal_ticket=canal, ator_id=quem_fechou.id, estado=t, publicar=False)
         except discord.HTTPException:
             pass
     finally:
         CANAIS_FECHANDO.discard(canal.id)
         if apagado:
             remover_estado(canal.id)
+            _CARDS_RECENTES.pop(canal.id, None)
+            _TRAVAS_CARD.pop(canal.id, None)
+            COOLDOWN_CHAMAR.pop(canal.id, None)
             await confirmar_gravacao(F_ESTADOS)
     return apagado
 
@@ -1623,6 +1757,7 @@ class ComentarioModal(discord.ui.Modal):
         self.cat_key = cat_key
 
     async def on_submit(self, interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True, thinking=True)
         comentario = str(self.comentario).strip()
         cat = CATEGORIAS.get(self.cat_key, {})
 
@@ -1631,16 +1766,16 @@ class ComentarioModal(discord.ui.Modal):
                        if int(h.get("num", 0)) == self.numero
                        and h.get("guild_id", self.guild_id) == self.guild_id), None)
         if ticket is None or ticket.get("owner") != interaction.user.id:
-            return await interaction.response.send_message(
+            return await interaction.followup.send(
                 "❌ Somente quem abriu este ticket pode avaliá-lo após o encerramento.", ephemeral=True
             )
         if any(a.get("ticket") == self.numero and a.get("guild_id", self.guild_id) == self.guild_id
                for a in _ler_json(F_AVALIACOES, [])):
-            return await interaction.response.send_message(
+            return await interaction.followup.send(
                 "ℹ️ Este atendimento já recebeu uma avaliação.", ephemeral=True
             )
         if _POOL is None:
-            return await interaction.response.send_message(
+            return await interaction.followup.send(
                 "⚠️ As avaliações estão indisponíveis no momento.", ephemeral=True
             )
         try:
@@ -1654,11 +1789,11 @@ class ComentarioModal(discord.ui.Modal):
                  self.staff_id or None, self.cat_key, self.nota, comentario)
         except Exception:
             LOG.exception("Falha no registro da avaliação")
-            return await interaction.response.send_message(
+            return await interaction.followup.send(
                 "❌ Falha ao registrar avaliação. Tente novamente.", ephemeral=True
             )
         if linha is None:
-            return await interaction.response.send_message(
+            return await interaction.followup.send(
                 "ℹ️ Este atendimento já foi avaliado.", ephemeral=True
             )
         salvar_avaliacao({
@@ -1673,7 +1808,12 @@ class ComentarioModal(discord.ui.Modal):
         canal = (
             guild.get_channel(CANAL_AVALIACOES_ID or CANAL_LOGS_ID) if guild else None
         )
-        if canal and not canal.permissions_for(guild.default_role).view_channel:
+        reservado = bool(ticket.get("confidencial"))
+        try:
+            reservado = reservado or bool(await _POOL.fetchval("SELECT confidencial FROM royal_tickets_transcripts WHERE guild_id=$1 AND ticket_no=$2 ORDER BY criado_em DESC LIMIT 1", self.guild_id, self.numero))
+        except Exception:
+            reservado = True
+        if canal and not reservado and not canal.permissions_for(guild.default_role).view_channel:
             embed = discord.Embed(
                 title="<a:coroa:1564000189167960177> Nova Avaliação de Atendimento",
                 description=(
@@ -1718,7 +1858,7 @@ class ComentarioModal(discord.ui.Modal):
             f"Ela nos ajuda a melhorar o atendimento da **{NOME_SERVIDOR}**.",
             color=COR_AZUL,
         )
-        await interaction.response.edit_message(embed=agradecimento, view=None)
+        await interaction.followup.send(embed=agradecimento, ephemeral=True)
 
 
 class BotaoNota(
@@ -1848,7 +1988,7 @@ async def _criar_ticket(
             name=nome_canal(chave, respostas, numero),
             category=categoria_discord,
             overwrites=overwrites,
-            topic=f"owner={user.id};cat={chave};num={numero}",
+            topic=f"owner={user.id};cat={chave};num={numero};confidencial={int(confidencial)}",
             reason=f"Ticket de {user} ({cat['nome']})",
         )
     except discord.HTTPException as e:
@@ -1909,7 +2049,7 @@ async def _criar_ticket(
     await canal.send(content=f"{user.mention} {pings}".strip(), allowed_mentions=allowed)
     if not await atualizar_card(canal):
         LOG.error("Ticket criado mas cartão V2 não publicado: canal %s", canal.id)
-    # (Sem log de abertura no canal de logs: só uma mensagem, ao fechar.)
+    await registrar(guild, "🎫 Atendimento aberto", "Solicitação recebida e encaminhada à equipe.", canal_ticket=canal, ator_id=user.id)
 
 
 class PerguntasModal(discord.ui.Modal):
@@ -2022,7 +2162,7 @@ def embed_meus_tickets(guild: discord.Guild, user: discord.abc.User) -> discord.
             )
         embed.add_field(name="🟢 Em andamento", value="\n".join(linhas), inline=False)
 
-    historico = [h for h in _ler_json(F_HISTORICO, []) if h.get("owner") == user.id]
+    historico = [h for h in _ler_json(F_HISTORICO, []) if h.get("owner") == user.id and h.get("guild_id", guild.id) == guild.id]
     if historico:
         linhas = []
         for h in reversed(historico[-5:]):
@@ -2147,7 +2287,13 @@ class TicketView(discord.ui.LayoutView):
 # ════════════════════════════════════════════════════════════════
 
 
-class MotivoFechamentoModal(discord.ui.Modal, title="Fechar Ticket"):
+class ModalTicketSeguro(discord.ui.Modal):
+    async def on_error(self, interaction, error):
+        LOG.error("Erro em formulário de ticket", exc_info=(type(error),error,error.__traceback__))
+        await responder_erro(interaction)
+
+
+class MotivoFechamentoModal(ModalTicketSeguro, title="Fechar Ticket"):
     motivo = discord.ui.TextInput(
         label="Motivo do fechamento",
         placeholder="Ex: Problema resolvido",
@@ -2157,6 +2303,9 @@ class MotivoFechamentoModal(discord.ui.Modal, title="Fechar Ticket"):
     )
 
     async def on_submit(self, interaction: discord.Interaction):
+        t = ler_ticket(interaction.channel)
+        if not t or not (t.get("owner") == interaction.user.id or autorizado_no_ticket(interaction.user, t)):
+            return await interaction.response.send_message("❌ Sem autorização neste ticket.", ephemeral=True)
         await interaction.response.defer(ephemeral=True)
         ok = await fechar_ticket(
             interaction.client, interaction.channel, interaction.user, str(self.motivo)
@@ -2168,7 +2317,7 @@ class MotivoFechamentoModal(discord.ui.Modal, title="Fechar Ticket"):
         )
 
 
-class DecisaoModal(discord.ui.Modal):
+class DecisaoModal(ModalTicketSeguro):
     """Aprovar/Recusar uma solicitação (cargos e parcerias)."""
 
     def __init__(self, aprovar: bool):
@@ -2202,6 +2351,8 @@ class DecisaoModal(discord.ui.Modal):
             return await interaction.response.send_message("❌ Sem permissão neste caso.", ephemeral=True)
 
         cat = CATEGORIAS.get(t.get("cat", ""), {})
+        if not cat.get("decisao") or canal.id in CANAIS_FECHANDO:
+            return await interaction.response.send_message("❌ Ação indisponível neste ticket.", ephemeral=True)
         motivo = str(self.motivo).strip()
         status = "aprovado" if self.aprovar else "recusado"
         salvar_estado(
@@ -2213,7 +2364,9 @@ class DecisaoModal(discord.ui.Modal):
                 "ts": int(time.time()),
             },
         )
-        await interaction.response.send_message("✅ Decisão registrada!", ephemeral=True)
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        confirmado = await confirmar_gravacao(F_ESTADOS)
+        await interaction.followup.send("✅ Decisão registrada!" if confirmado else "⚠️ Decisão em memória; gravação pendente.", ephemeral=True)
         await atualizar_card(canal)
 
         # Cargo automático ao aprovar (se configurado)
@@ -2278,6 +2431,7 @@ class DecisaoModal(discord.ui.Modal):
             titulo,
             f"{interaction.user.mention} → <@{t['owner']}> em {canal.mention}"
             + (f"\n**Observação:** {motivo}" if motivo else ""),
+            canal_ticket=canal, ator_id=interaction.user.id,
         )
 
 
@@ -2293,16 +2447,14 @@ class RespostasSelect(discord.ui.Select):
         self.canal = canal
 
     async def callback(self, interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True, thinking=True)
         t = ler_ticket(self.canal)
         if not autorizado_no_ticket(interaction.user, t):
-            return await interaction.response.send_message(
+            return await interaction.followup.send(
                 "❌ Apenas a equipe autorizada.", ephemeral=True
             )
         nome, emoji, texto = RESPOSTAS_PRONTAS[self.values[0]]
         texto = texto.replace("{usuario}", f"<@{t.get('owner')}>")
-        await interaction.response.send_message(
-            f"✅ Resposta **{nome}** enviada.", ephemeral=True
-        )
         try:
             embed = discord.Embed(description=f"{emoji} {texto}", color=COR_AZUL)
             embed.set_footer(text=f"Atendimento • {interaction.user.display_name}")
@@ -2312,7 +2464,9 @@ class RespostasSelect(discord.ui.Select):
                 allowed_mentions=discord.AllowedMentions(users=True),
             )
         except discord.HTTPException:
-            pass
+            return await interaction.followup.send("❌ Não consegui enviar a resposta.", ephemeral=True)
+        await interaction.followup.send(f"✅ Resposta **{nome}** enviada.", ephemeral=True)
+        await registrar(interaction.guild, "💬 Resposta pronta", nome, canal_ticket=self.canal, ator_id=interaction.user.id)
 
 
 class RespostasView(discord.ui.View):
@@ -2332,18 +2486,19 @@ class EtapaSelect(discord.ui.Select):
         self.canal = canal
 
     async def callback(self, interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True, thinking=True)
         t = ler_ticket(self.canal)
         if not autorizado_no_ticket(interaction.user, t):
-            return await interaction.response.send_message("❌ Sem autorização.", ephemeral=True)
+            return await interaction.followup.send("❌ Sem autorização.", ephemeral=True)
         etapa = self.values[0]
         salvar_estado(self.canal.id, status=etapa)
         if not await confirmar_gravacao(F_ESTADOS):
-            return await interaction.response.send_message("⚠️ Falha ao persistir a etapa.", ephemeral=True)
-        await atualizar_card(self.canal)
+            return await interaction.followup.send("⚠️ Falha ao persistir a etapa.", ephemeral=True)
         emoji, nome = STATUS_TICKET[etapa]
-        await interaction.response.send_message(f"✅ Etapa alterada para {emoji} **{nome}**.", ephemeral=True)
+        await interaction.followup.send(f"✅ Etapa alterada para {emoji} **{nome}**.", ephemeral=True)
+        await atualizar_card(self.canal)
         await registrar(interaction.guild, "📌 Etapa atualizada",
-                        f"{interaction.user.mention} alterou a etapa para {nome} em {self.canal.mention}")
+                        f"{interaction.user.mention}: {STATUS_TICKET[ticket_status(t)][1]} → {nome} em {self.canal.mention}", canal_ticket=self.canal, ator_id=interaction.user.id)
 
 
 class EtapaView(discord.ui.View):
@@ -2388,7 +2543,6 @@ class TicketControls(discord.ui.View):
                 "Use o **Painel Staff** para transferir.",
                 ephemeral=True,
             )
-        await interaction.response.defer()
         salvar_estado(
             interaction.channel.id,
             claim=interaction.user.id,
@@ -2396,7 +2550,9 @@ class TicketControls(discord.ui.View):
             status="em_analise",
             alerta_nivel=len(ALERTAS_ESCALONADOS_MINUTOS),
         )
-        await confirmar_gravacao(F_ESTADOS)
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        confirmado = await confirmar_gravacao(F_ESTADOS)
+        await interaction.followup.send("✅ Atendimento assumido." if confirmado else "⚠️ Atendimento assumido em memória; gravação pendente.", ephemeral=True)
         await atualizar_card(interaction.channel)
         await aviso_no_ticket(
             interaction.channel,
@@ -2407,7 +2563,7 @@ class TicketControls(discord.ui.View):
             interaction.guild,
             "🙋 Ticket Assumido",
             f"{interaction.user.mention} assumiu {interaction.channel.mention}",
-            confidencial=ticket_confidencial(t),
+            confidencial=ticket_confidencial(t), canal_ticket=interaction.channel, ator_id=interaction.user.id,
         )
 
     @discord.ui.button(
@@ -2466,6 +2622,7 @@ class TicketControls(discord.ui.View):
         else:
             ids = cargos_para_notificar(t.get("cat", "")) or list(CARGOS_STAFF)
             mencao = " ".join(f"<@&{r}>" for r in ids)
+        await interaction.response.defer(ephemeral=True, thinking=True)
         await interaction.channel.send(
             content=mencao or None,
             embed=discord.Embed(
@@ -2474,7 +2631,8 @@ class TicketControls(discord.ui.View):
             ),
             allowed_mentions=discord.AllowedMentions(users=True, roles=True),
         )
-        await interaction.response.send_message("✅ Equipe chamada!", ephemeral=True)
+        await interaction.followup.send("✅ Equipe chamada!", ephemeral=True)
+        await registrar(interaction.guild, "🔔 Equipe solicitada", "Solicitante chamou a equipe.", canal_ticket=interaction.channel, ator_id=interaction.user.id)
 
     @discord.ui.button(
         label="Painel Staff",
@@ -2491,11 +2649,7 @@ class TicketControls(discord.ui.View):
                 "❌ Apenas a equipe pode abrir o painel staff.", ephemeral=True
             )
         t = ler_ticket(interaction.channel)
-        await interaction.response.send_message(
-            embed=embed_info_painel(interaction.channel, t),
-            view=PainelTicketView(interaction.channel),
-            ephemeral=True,
-        )
+        await interaction.response.send_message(view=CentralTicketPrivada(interaction.channel), ephemeral=True)
 
     @discord.ui.button(
         label="Respostas",
@@ -2593,7 +2747,7 @@ def embed_info_painel(canal, t: dict) -> discord.Embed:
     return e
 
 
-class RenomearModal(discord.ui.Modal, title="Renomear Ticket"):
+class RenomearModal(ModalTicketSeguro, title="Renomear Ticket"):
     nome = discord.ui.TextInput(label="Novo nome do canal", max_length=90)
 
     def __init__(self, canal):
@@ -2601,33 +2755,34 @@ class RenomearModal(discord.ui.Modal, title="Renomear Ticket"):
         self.canal = canal
 
     async def on_submit(self, interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True, thinking=True)
         if not autorizado_no_ticket(interaction.user, ler_ticket(self.canal)):
-            return await interaction.response.send_message("❌ Sem autorização.", ephemeral=True)
+            return await interaction.followup.send("❌ Sem autorização.", ephemeral=True)
         antigo = self.canal.name
         try:
             await asyncio.wait_for(self.canal.edit(name=str(self.nome)), timeout=8)
         except asyncio.TimeoutError:
-            return await interaction.response.send_message(
+            return await interaction.followup.send(
                 "⏳ O Discord limita a 2 renomeações a cada 10 minutos. "
                 "Tente novamente mais tarde.",
                 ephemeral=True,
             )
         except discord.HTTPException:
-            return await interaction.response.send_message(
+            return await interaction.followup.send(
                 "❌ Não consegui renomear.", ephemeral=True
             )
-        await interaction.response.send_message("✅ Ticket renomeado.", ephemeral=True)
+        await interaction.followup.send("✅ Ticket renomeado.", ephemeral=True)
         await aviso_no_ticket(
             self.canal, f"✏️ {interaction.user.mention} renomeou o ticket."
         )
         await registrar(
             interaction.guild,
             "✏️ Ticket Renomeado",
-            f"{interaction.user.mention}: `{antigo}` → {self.canal.mention}",
+            f"{interaction.user.mention}: `{antigo}` → `{self.canal.name}` em {self.canal.mention}", canal_ticket=self.canal, ator_id=interaction.user.id,
         )
 
 
-class AvisoDMModal(discord.ui.Modal, title="Avisar usuário por DM"):
+class AvisoDMModal(ModalTicketSeguro, title="Avisar usuário por DM"):
     mensagem = discord.ui.TextInput(
         label="Mensagem para o usuário",
         style=discord.TextStyle.paragraph,
@@ -2640,12 +2795,13 @@ class AvisoDMModal(discord.ui.Modal, title="Avisar usuário por DM"):
         self.canal = canal
 
     async def on_submit(self, interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True, thinking=True)
         t = ler_ticket(self.canal)
         if not autorizado_no_ticket(interaction.user, t):
-            return await interaction.response.send_message("❌ Sem autorização.", ephemeral=True)
+            return await interaction.followup.send("❌ Sem autorização.", ephemeral=True)
         dono = await buscar_membro(interaction.client, interaction.guild, t["owner"])
         if not dono:
-            return await interaction.response.send_message(
+            return await interaction.followup.send(
                 "❌ Não encontrei o usuário.", ephemeral=True
             )
         embed = discord.Embed(
@@ -2658,16 +2814,17 @@ class AvisoDMModal(discord.ui.Modal, title="Avisar usuário por DM"):
         try:
             await dono.send(embed=embed)
         except (discord.Forbidden, discord.HTTPException):
-            return await interaction.response.send_message(
+            return await interaction.followup.send(
                 "❌ O usuário está com a DM fechada.", ephemeral=True
             )
-        await interaction.response.send_message("✅ DM enviada!", ephemeral=True)
+        await interaction.followup.send("✅ DM enviada!", ephemeral=True)
         await aviso_no_ticket(
             self.canal, f"📨 {interaction.user.mention} avisou o usuário por DM."
         )
+        await registrar(interaction.guild, "📨 Aviso por DM", "Aviso enviado ao solicitante (conteúdo não publicado).", canal_ticket=self.canal, ator_id=interaction.user.id)
 
 
-class NotaInternaModal(discord.ui.Modal, title="Nota interna (só staff)"):
+class NotaInternaModal(ModalTicketSeguro, title="Nota interna (só staff)"):
     texto = discord.ui.TextInput(
         label="Anotação",
         style=discord.TextStyle.paragraph,
@@ -2692,10 +2849,88 @@ class NotaInternaModal(discord.ui.Modal, title="Nota interna (só staff)"):
             }
         )
         salvar_estado(self.canal.id, notas=notas)
-        await interaction.response.send_message(
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        if not await confirmar_gravacao(F_ESTADOS):
+            return await interaction.followup.send("⚠️ Nota em memória; gravação pendente.", ephemeral=True)
+        await registrar(interaction.guild, "📝 Nota interna adicionada", str(self.texto), canal_ticket=self.canal, ator_id=interaction.user.id, publicar=False)
+        await interaction.followup.send(
             "📝 Nota salva! Ela aparece só no log da staff ao fechar o ticket.",
             ephemeral=True,
         )
+
+
+async def responder_erro(interaction):
+    try:
+        aviso = "❌ Não foi possível concluir a ação. Tente novamente ou consulte a equipe."
+        if interaction.response.is_done():
+            await interaction.followup.send(aviso, ephemeral=True)
+        else:
+            await interaction.response.send_message(aviso, ephemeral=True)
+    except discord.HTTPException:
+        LOG.warning("Falha ao responder interação de ticket %s", interaction.id)
+
+
+class MenuGerenciar(discord.ui.Select):
+    def __init__(self, canal, t):
+        self.canal = canal
+        opcoes = [
+            ("etapa", "Etapa do atendimento", "📌"), ("respostas", "Respostas prontas", "💬"),
+            ("sel_prioridade", "Alterar prioridade", "🚦"), ("sel_transferir", "Transferir atendimento", "🔁"),
+            ("btn_renomear", "Renomear canal", "✏️"), ("btn_trancar", "Destrancar" if t.get("locked") else "Trancar", "🔐"),
+            ("btn_dm", "Avisar solicitante por DM", "📨"), ("btn_nota", "Adicionar nota interna", "📝"),
+            ("formulario", "Consultar formulário e notas", "📋"), ("btn_transcript", "Exportar transcrição", "📄"),
+        ]
+        if not ticket_confidencial(t):
+            opcoes += [("sel_adicionar", "Adicionar participante", "➕"), ("sel_remover", "Remover participante", "➖")]
+        if CATEGORIAS.get(t.get("cat"), {}).get("decisao") and not t.get("decisao"):
+            opcoes += [("aprovar", "Aprovar solicitação", "✅"), ("recusar", "Recusar solicitação", "❌")]
+        super().__init__(placeholder="☰ Escolha uma ferramenta de atendimento", options=[
+            discord.SelectOption(label=label, value=chave, emoji=emoji) for chave,label,emoji in opcoes])
+
+    async def callback(self, interaction):
+        t = ler_ticket(self.canal)
+        if not t or not autorizado_no_ticket(interaction.user, t) or self.canal.id in CANAIS_FECHANDO:
+            return await interaction.response.send_message("❌ Sem autorização ou ticket em encerramento.", ephemeral=True)
+        acao = self.values[0]
+        if acao not in {opcao.value for opcao in self.options}:
+            return await interaction.response.send_message("❌ Ferramenta inválida.", ephemeral=True)
+        if acao == "formulario":
+            linhas = [f"**{label}**\n{valor}" for label, valor in t.get("respostas", [])]
+            linhas += ["**☰・NOTAS INTERNAS**"] + [f"{n.get('data','')} • {n.get('autor','')}: {n.get('texto','')}" for n in t.get("notas", [])]
+            conteudo = "\n\n".join(linhas)
+            return await interaction.response.send_message("📋 Formulário e notas (uso interno).", file=discord.File(io.BytesIO(conteudo.encode()), filename="solicitacao.txt"), ephemeral=True, allowed_mentions=discord.AllowedMentions.none())
+        if acao in ("etapa", "respostas", "aprovar", "recusar"):
+            if acao in ("aprovar", "recusar") and (not CATEGORIAS.get(t.get("cat"), {}).get("decisao") or t.get("decisao")):
+                return await interaction.response.send_message("⚠️ Solicitação não permite nova decisão.", ephemeral=True)
+            controles = TicketControls(decisao=True)
+            return await getattr(controles, acao).callback(interaction)
+        painel = PainelTicketView(self.canal)
+        item = getattr(painel, acao)
+        if acao.startswith("sel_"):
+            for outro in list(painel.children):
+                if outro is not item:
+                    painel.remove_item(outro)
+            return await interaction.response.send_message("**☰・" + item.placeholder + "**", view=painel, ephemeral=True)
+        await item.callback(interaction)
+
+
+class CentralTicketPrivada(discord.ui.LayoutView):
+    def __init__(self, canal):
+        super().__init__(timeout=600)
+        t = ler_ticket(canal)
+        proto = protocolo_de(canal.created_at, int(t.get("num", 0)))
+        status = STATUS_TICKET[ticket_status(t)][1]
+        responsavel = f"<@{t['claim']}>" if t.get("claim") else "Aguardando equipe"
+        texto = (f"## 🛠️ GERENCIAMENTO・ROYAL\n-# {proto} • Visível somente para você\n"
+                 f"> `👤` **Solicitante:** <@{t.get('owner')}>\n> `🛡️` **Responsável:** {responsavel}\n"
+                 f"> `📌` **Etapa:** {status}\n> `🚦` **Prioridade:** {PRIORIDADES.get(t.get('prio'), PRIORIDADES['normal'])[1]}\n"
+                 "\n**☰・FERRAMENTAS**\nEscolha uma ação no menu. As permissões são verificadas a cada clique.")
+        self.add_item(discord.ui.Container(discord.ui.TextDisplay(texto), discord.ui.Separator(spacing=discord.SeparatorSpacing.small),
+                                          discord.ui.ActionRow(MenuGerenciar(canal,t)), accent_colour=discord.Colour(cor_tema())))
+
+    async def on_error(self, interaction, error, item):
+        LOG.error("Falha no menu administrativo", exc_info=(type(error),error,error.__traceback__))
+        await responder_erro(interaction)
 
 
 class PainelTicketView(discord.ui.View):
@@ -2706,10 +2941,14 @@ class PainelTicketView(discord.ui.View):
         self.btn_trancar.label = "Destrancar" if t.get("locked") else "Trancar"
 
     async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        if autorizado_no_ticket(interaction.user, ler_ticket(self.canal)):
+        if self.canal.id not in CANAIS_FECHANDO and autorizado_no_ticket(interaction.user, ler_ticket(self.canal)):
             return True
         await interaction.response.send_message("❌ Apenas a equipe autorizada.", ephemeral=True)
         return False
+
+    async def on_error(self, interaction, error, item):
+        LOG.error("Falha na ferramenta administrativa", exc_info=(type(error),error,error.__traceback__))
+        await responder_erro(interaction)
 
     # ── Linha 0: prioridade ──
     @discord.ui.select(
@@ -2723,13 +2962,14 @@ class PainelTicketView(discord.ui.View):
     async def sel_prioridade(
         self, interaction: discord.Interaction, select: discord.ui.Select
     ):
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        t_anterior = ler_ticket(self.canal)
         valor = select.values[0]
         emoji, nome = PRIORIDADES[valor]
         salvar_estado(self.canal.id, prio=valor)
+        confirmado = await confirmar_gravacao(F_ESTADOS)
+        await interaction.followup.send(f"✅ Prioridade: {emoji} **{nome}**" if confirmado else "⚠️ Prioridade em memória; gravação pendente.", ephemeral=True)
         await atualizar_card(self.canal)
-        await interaction.response.send_message(
-            f"✅ Prioridade: {emoji} **{nome}**", ephemeral=True
-        )
         await aviso_no_ticket(
             self.canal,
             f"🚦 {interaction.user.mention} definiu a prioridade como "
@@ -2738,7 +2978,7 @@ class PainelTicketView(discord.ui.View):
         await registrar(
             interaction.guild,
             "🚦 Prioridade Alterada",
-            f"{interaction.user.mention} → {emoji} {nome} em {self.canal.mention}",
+            f"{interaction.user.mention}: {PRIORIDADES.get(t_anterior.get('prio'), PRIORIDADES['normal'])[1]} → {emoji} {nome} em {self.canal.mention}", canal_ticket=self.canal, ator_id=interaction.user.id,
         )
 
     # ── Linha 1: adicionar membro ──
@@ -2752,8 +2992,9 @@ class PainelTicketView(discord.ui.View):
     async def sel_adicionar(
         self, interaction: discord.Interaction, select: discord.ui.UserSelect
     ):
+        await interaction.response.defer(ephemeral=True, thinking=True)
         if ticket_confidencial(ler_ticket(self.canal)):
-            return await interaction.response.send_message(
+            return await interaction.followup.send(
                 "🔒 Uma denúncia contra a equipe não permite inclusão manual de participantes.", ephemeral=True
             )
         adicionados = []
@@ -2771,10 +3012,10 @@ class PainelTicketView(discord.ui.View):
             )
             adicionados.append(m.mention)
         if not adicionados:
-            return await interaction.response.send_message(
+            return await interaction.followup.send(
                 "❌ Nenhum membro válido selecionado.", ephemeral=True
             )
-        await interaction.response.send_message("✅ Adicionado(s)!", ephemeral=True)
+        await interaction.followup.send("✅ Adicionado(s)!", ephemeral=True)
         await aviso_no_ticket(
             self.canal,
             f"➕ {interaction.user.mention} adicionou {', '.join(adicionados)} "
@@ -2785,7 +3026,7 @@ class PainelTicketView(discord.ui.View):
             interaction.guild,
             "➕ Membro Adicionado",
             f"{interaction.user.mention} adicionou {', '.join(adicionados)} "
-            f"em {self.canal.mention}",
+            f"em {self.canal.mention}", canal_ticket=self.canal, ator_id=interaction.user.id,
         )
 
     # ── Linha 2: remover membro ──
@@ -2799,7 +3040,10 @@ class PainelTicketView(discord.ui.View):
     async def sel_remover(
         self, interaction: discord.Interaction, select: discord.ui.UserSelect
     ):
+        await interaction.response.defer(ephemeral=True, thinking=True)
         t = ler_ticket(self.canal)
+        if ticket_confidencial(t):
+            return await interaction.followup.send("🔒 Denúncia reservada; gestão de participantes indisponível.", ephemeral=True)
         removidos = []
         for u in select.values:
             if u.id == t.get("owner"):
@@ -2810,12 +3054,12 @@ class PainelTicketView(discord.ui.View):
             await self.canal.set_permissions(m, overwrite=None)
             removidos.append(m.mention)
         if not removidos:
-            return await interaction.response.send_message(
+            return await interaction.followup.send(
                 "❌ Nenhum membro removível (quem abriu o ticket não pode ser "
                 "removido).",
                 ephemeral=True,
             )
-        await interaction.response.send_message("✅ Removido(s)!", ephemeral=True)
+        await interaction.followup.send("✅ Removido(s)!", ephemeral=True)
         await aviso_no_ticket(
             self.canal,
             f"➖ {interaction.user.mention} removeu {', '.join(removidos)} do ticket.",
@@ -2825,7 +3069,7 @@ class PainelTicketView(discord.ui.View):
             interaction.guild,
             "➖ Membro Removido",
             f"{interaction.user.mention} removeu {', '.join(removidos)} "
-            f"de {self.canal.mention}",
+            f"de {self.canal.mention}", canal_ticket=self.canal, ator_id=interaction.user.id,
         )
 
     # ── Linha 3: transferir atendimento ──
@@ -2839,17 +3083,20 @@ class PainelTicketView(discord.ui.View):
     async def sel_transferir(
         self, interaction: discord.Interaction, select: discord.ui.UserSelect
     ):
+        await interaction.response.defer(ephemeral=True, thinking=True)
         alvo = select.values[0]
         t = ler_ticket(self.canal)
         if not autorizado_no_ticket(alvo, t):
-            return await interaction.response.send_message(
+            return await interaction.followup.send(
                 "❌ Só é possível transferir para um responsável autorizado neste ticket.", ephemeral=True
             )
         salvar_estado(
-            self.canal.id, claim=alvo.id, claim_ts=t.get("claim_ts") or time.time()
+            self.canal.id, claim=alvo.id, claim_ts=t.get("claim_ts") or time.time(),
+            status="em_analise" if ticket_status(t) == "aguardando" else ticket_status(t)
         )
+        confirmado = await confirmar_gravacao(F_ESTADOS)
+        await interaction.followup.send("✅ Transferido!" if confirmado else "⚠️ Transferência em memória; gravação pendente.", ephemeral=True)
         await atualizar_card(self.canal)
-        await interaction.response.send_message("✅ Transferido!", ephemeral=True)
         await aviso_no_ticket(
             self.canal,
             f"🔁 {interaction.user.mention} transferiu o atendimento para "
@@ -2859,7 +3106,7 @@ class PainelTicketView(discord.ui.View):
         await registrar(
             interaction.guild,
             "🔁 Atendimento Transferido",
-            f"{interaction.user.mention} → {alvo.mention} em {self.canal.mention}",
+            f"{interaction.user.mention}: {'<@'+str(t['claim'])+'>' if t.get('claim') else 'Sem responsável'} → {alvo.mention} em {self.canal.mention}", canal_ticket=self.canal, ator_id=interaction.user.id,
         )
 
     # ── Linha 4: botões ──
@@ -2873,12 +3120,13 @@ class PainelTicketView(discord.ui.View):
     async def btn_trancar(
         self, interaction: discord.Interaction, button: discord.ui.Button
     ):
+        await interaction.response.defer(ephemeral=True, thinking=True)
         t = ler_ticket(self.canal)
         if not autorizado_no_ticket(interaction.user, t):
-            return await interaction.response.send_message("❌ Sem autorização.", ephemeral=True)
+            return await interaction.followup.send("❌ Sem autorização.", ephemeral=True)
         dono = await buscar_membro(interaction.client, interaction.guild, t["owner"])
         if not isinstance(dono, discord.Member):
-            return await interaction.response.send_message(
+            return await interaction.followup.send(
                 "❌ O usuário não está mais no servidor.", ephemeral=True
             )
         trancar = not t.get("locked")
@@ -2886,9 +3134,10 @@ class PainelTicketView(discord.ui.View):
         ow.send_messages = not trancar
         await self.canal.set_permissions(dono, overwrite=ow)
         salvar_estado(self.canal.id, locked=trancar)
-        await atualizar_card(self.canal)
+        confirmado = await confirmar_gravacao(F_ESTADOS)
         button.label = "Destrancar" if trancar else "Trancar"
-        await interaction.response.edit_message(view=self)
+        await interaction.followup.send("✅ Permissões atualizadas." if confirmado else "⚠️ Permissões alteradas; gravação pendente.", ephemeral=True)
+        await atualizar_card(self.canal)
         await aviso_no_ticket(
             self.canal,
             f"🔒 {interaction.user.mention} **trancou** o ticket. "
@@ -2900,7 +3149,7 @@ class PainelTicketView(discord.ui.View):
         await registrar(
             interaction.guild,
             "🔐 Ticket " + ("Trancado" if trancar else "Destrancado"),
-            f"{interaction.user.mention} em {self.canal.mention}",
+            f"{interaction.user.mention} em {self.canal.mention}", canal_ticket=self.canal, ator_id=interaction.user.id,
         )
 
     @discord.ui.button(label="Avisar DM", emoji="📨", style=discord.ButtonStyle.secondary, row=4)
@@ -3469,6 +3718,7 @@ class ModerarCartaView(discord.ui.LayoutView):
 class TicketsCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
+        self._restaurando = False
 
     async def cog_load(self):
         await carregar_armazenamento(self.bot)
@@ -3480,13 +3730,24 @@ class TicketsCog(commands.Cog):
 
     @commands.Cog.listener()
     async def on_ready(self):
-        for guild in self.bot.guilds:
-            for canal, estado in listar_tickets(guild):
-                if estado.get("card_id"):
+        if self._restaurando:
+            return
+        self._restaurando = True
+        try:
+            for guild in self.bot.guilds:
+                for canal, estado in listar_tickets(guild):
                     try:
-                        self.bot.add_view(criar_card_v2(canal, estado), message_id=int(estado["card_id"]))
+                        if estado.get("card_id"):
+                            legado = estado.get("ui_version") != VERSAO_CARD
+                            self.bot.add_view(criar_card_v2(canal, estado, compacto=not legado), message_id=int(estado["card_id"]))
+                        if estado.get("ui_version") != VERSAO_CARD or not estado.get("card_id"):
+                            await atualizar_card(canal)
+                            await asyncio.sleep(0.2)
                     except Exception:
                         LOG.exception("Falha ao restaurar botões do ticket %s", canal.id)
+        finally:
+            self._restaurando = False
+
 
     async def cog_unload(self):
         self.monitorar.cancel()
@@ -3509,6 +3770,9 @@ class TicketsCog(commands.Cog):
     # ── Monitoramento: alerta sem atendente + inatividade ───────
     @tasks.loop(minutes=1)
     async def monitorar(self):
+        for chave, versao in tuple(_VERSOES.items()):
+            if versao > _CONFIRMADAS.get(chave, -1):
+                _agendar_persistencia(chave)
         await entregar_cartas_aprovadas(self.bot)
         agora_utc = datetime.now(timezone.utc)
         for cid in list(estados().keys()):
@@ -3519,6 +3783,8 @@ class TicketsCog(commands.Cog):
                         canal = await self.bot.fetch_channel(int(cid))
                     except discord.NotFound:
                         remover_estado(cid)
+                        _CARDS_RECENTES.pop(int(cid), None)
+                        COOLDOWN_CHAMAR.pop(int(cid), None)
                         await confirmar_gravacao(F_ESTADOS)
                         continue
                     except discord.HTTPException:
@@ -3569,6 +3835,7 @@ class TicketsCog(commands.Cog):
                                                                       roles=True),
                         )
                         salvar_estado(canal.id, alerta_nivel=nivel, alertado=True)
+                        await registrar(guild, "⏰ Escalonamento", f"Sem responsável há {uteis} minutos úteis; nível {nivel}.", canal_ticket=canal, ator_id=self.bot.user.id, publicar=False)
                 # Tickets em análise/aguardando usuário não causam spam de alerta.
 
                 # 2) Inatividade
@@ -3786,21 +4053,20 @@ class TicketsCog(commands.Cog):
         await ctx.send(embed=resumo_7_dias(ctx.guild, dias))
 
     @commands.command(name="arquivoticket")
-    @apenas_staff()
     async def arquivoticket(self, ctx: commands.Context, numero: int):
         """Recupera um transcript arquivado; entrega por DM para não vazar dados."""
-        if _POOL is None:
-            return await ctx.send("❌ PostgreSQL indisponível.")
+        if _POOL is None or not ctx.guild:
+            return await ctx.send("❌ PostgreSQL indisponível ou comando fora do servidor.")
+        corregedoria = isinstance(ctx.author, discord.Member) and (ctx.author.id == ctx.guild.owner_id or any(r.id in CARGOS_CORREGEDORIA for r in ctx.author.roles))
+        if not eh_staff(ctx.author) and not corregedoria:
+            return await ctx.send("❌ Sem autorização.", delete_after=8)
         registro = await _POOL.fetchrow("""
             SELECT protocolo, arquivo_html, confidencial FROM royal_tickets_transcripts
             WHERE guild_id=$1 AND ticket_no=$2 ORDER BY criado_em DESC LIMIT 1
         """, ctx.guild.id, numero)
         if not registro:
             return await ctx.send("📭 Não há transcrição arquivada com esse número.")
-        if registro["confidencial"] and not (
-            ctx.author.id == ctx.guild.owner_id
-            or any(r.id in CARGOS_CORREGEDORIA for r in ctx.author.roles)
-        ):
+        if (registro["confidencial"] and not corregedoria) or (not registro["confidencial"] and not eh_staff(ctx.author)):
             return await ctx.send("🔒 Este histórico é reservado à Corregedoria.")
         try:
             await ctx.author.send(
@@ -3811,6 +4077,31 @@ class TicketsCog(commands.Cog):
             await ctx.send("✅ Transcrição enviada por mensagem privada.", delete_after=10)
         except discord.HTTPException:
             await ctx.send("⚠️ Não consegui entregar o arquivo por DM.")
+
+    @commands.command(name="ticketlogs")
+    async def ticketlogs(self, ctx: commands.Context, numero: int):
+        """Entrega a auditoria recente de um protocolo por DM."""
+        if not ctx.guild or _POOL is None or numero <= 0:
+            return await ctx.send("❌ Use no servidor: `!ticketlogs número` (PostgreSQL necessário).")
+        if not eh_staff(ctx.author) and not (isinstance(ctx.author, discord.Member) and any(r.id in CARGOS_CORREGEDORIA for r in ctx.author.roles)):
+            return await ctx.send("❌ Sem autorização.", delete_after=10)
+        rows = await _POOL.fetch("""SELECT * FROM royal_tickets_audit WHERE guild_id=$1 AND ticket_no=$2
+            ORDER BY id DESC LIMIT $3""", ctx.guild.id, numero, LIMITE_LOGS_CONSULTA)
+        if not rows:
+            return await ctx.send("📭 Sem eventos novos de auditoria para este protocolo.", delete_after=10)
+        reservado = bool(await _POOL.fetchval("SELECT EXISTS(SELECT 1 FROM royal_tickets_audit WHERE guild_id=$1 AND ticket_no=$2 AND confidencial)", ctx.guild.id, numero))
+        reservado = reservado or bool(await _POOL.fetchval("SELECT EXISTS(SELECT 1 FROM royal_tickets_transcripts WHERE guild_id=$1 AND ticket_no=$2 AND confidencial)", ctx.guild.id, numero))
+        reservado = reservado or any(int(t.get("num") or 0)==numero and ticket_confidencial(t) for _,t in listar_tickets(ctx.guild))
+        if (reservado and not (ctx.author.id == ctx.guild.owner_id or any(r.id in CARGOS_CORREGEDORIA for r in ctx.author.roles))) or (not reservado and not eh_staff(ctx.author)):
+            return await ctx.send("🔒 Auditoria reservada à Corregedoria.", delete_after=10)
+        linhas = [f"ROYAL • AUDITORIA #{numero:04d} • últimos {len(rows)} eventos"]
+        for r in reversed(rows):
+            linhas.append(f"{r['criado_em'].astimezone(FUSO):%d/%m/%Y %H:%M:%S} | Evento {r['id']} | {r['acao']} | Ator {r['actor_id']} | Solicitante {r['owner_id']} | Canal {r['channel_id']}\n{r['detalhes']}")
+        try:
+            await ctx.author.send(file=discord.File(io.BytesIO("\n\n".join(linhas).encode()), filename=f"auditoria-{numero:04d}.txt"), allowed_mentions=discord.AllowedMentions.none())
+            await ctx.send("✅ Auditoria enviada por DM.", delete_after=10)
+        except discord.HTTPException:
+            await ctx.send("⚠️ Não consegui entregar a auditoria por DM.", delete_after=10)
 
     @commands.command(name="configticket")
     @apenas_staff()
@@ -3832,6 +4123,7 @@ class TicketsCog(commands.Cog):
                 f"`{p}relatorioticket [dias]` — relatório de 7 a 90 dias\n"
                 f"`{p}tematicket natal|classico` — muda o tema\n"
                 f"`{p}arquivoticket número` — transcrição arquivada por DM\n"
+                f"`{p}ticketlogs número` — auditoria do atendimento por DM\n"
                 f"`{p}correionatal` — publica o Correio Natalino\n"
                 f"`{p}cartasnatal` — revisar as cartas num canal privado\n"
                 f"`{p}recuperarticket` — restaura os botões do ticket\n"
@@ -3842,8 +4134,7 @@ class TicketsCog(commands.Cog):
                 "**Dentro de um ticket:**\n"
                 f"`{p}fechar [motivo]` • `{p}adicionar @membro` • "
                 f"`{p}remover @membro` • `{p}renomear nome`\n"
-                "Botões: **Respostas** (mensagens prontas) e **Aprovar/Recusar** "
-                "nas categorias com decisão."
+                "Menu **Gerenciar**: etapas, respostas prontas, prioridades, decisões e outras ferramentas."
             ),
             color=COR_AZUL,
         )
@@ -3893,6 +4184,7 @@ class TicketsCog(commands.Cog):
             read_message_history=True,
         )
         await ctx.send(f"✅ {membro.mention} foi adicionado ao ticket.")
+        await registrar(ctx.guild, "➕ Membro adicionado", f"Participante: {membro.mention}", canal_ticket=ctx.channel, ator_id=ctx.author.id)
 
     @commands.command(name="remover")
     @apenas_staff()
@@ -3903,12 +4195,15 @@ class TicketsCog(commands.Cog):
             return await ctx.send("❌ Use dentro de um ticket.", delete_after=5)
         if not autorizado_no_ticket(ctx.author, t):
             return await ctx.send("❌ Sem autorização neste atendimento.", delete_after=5)
+        if ticket_confidencial(t):
+            return await ctx.send("🔒 Denúncia reservada; gestão de participantes indisponível.")
         if t.get("owner") == membro.id:
             return await ctx.send(
                 "❌ Não dá para remover quem abriu o ticket.", delete_after=5
             )
         await ctx.channel.set_permissions(membro, overwrite=None)
         await ctx.send(f"✅ {membro.mention} foi removido do ticket.")
+        await registrar(ctx.guild, "➖ Membro removido", f"Participante: {membro.mention}", canal_ticket=ctx.channel, ator_id=ctx.author.id)
 
     @commands.command(name="renomear")
     @apenas_staff()
@@ -3916,6 +4211,7 @@ class TicketsCog(commands.Cog):
         """Renomeia o ticket atual."""
         if not self._eh_ticket(ctx):
             return await ctx.send("❌ Use dentro de um ticket.", delete_after=5)
+        antigo = ctx.channel.name
         try:
             await asyncio.wait_for(ctx.channel.edit(name=nome[:90]), timeout=8)
         except asyncio.TimeoutError:
@@ -3924,6 +4220,7 @@ class TicketsCog(commands.Cog):
                 delete_after=8,
             )
         await ctx.send(f"✅ Ticket renomeado para **{nome[:90]}**.")
+        await registrar(ctx.guild, "✏️ Ticket renomeado", f"{antigo} → {nome[:90]}", canal_ticket=ctx.channel, ator_id=ctx.author.id)
 
     # ── Avaliações / bloqueios ──────────────────────────────────
     @commands.command(name="avaliacoes")
@@ -3989,6 +4286,7 @@ class TicketsCog(commands.Cog):
             await atualizar_card(canal)
             await aviso_no_ticket(canal,
                 f"🎄 {member.mention} retornou ao servidor. Seu atendimento foi retomado.")
+            await registrar(member.guild, "📂 Atendimento retomado", "Solicitante retornou ao servidor.", canal_ticket=canal, ator_id=member.id)
 
     # ── Saída de membro: nunca destrói prova ou atendimento pendente ──
     @commands.Cog.listener()
@@ -4004,9 +4302,64 @@ class TicketsCog(commands.Cog):
                 "para análise e encerramento manual pela equipe responsável.",
                 COR_NATAL_OURO,
             )
-            if not ticket_confidencial(t):
-                await registrar(member.guild, "📂 Atendimento preservado",
-                                f"Solicitante <@{member.id}> saiu; ticket {canal.id} permanece aberto.")
+            await registrar(member.guild, "📂 Atendimento preservado", "Solicitante saiu; histórico preservado.", canal_ticket=canal, ator_id=member.id)
+
+
+    @commands.Cog.listener()
+    async def on_raw_message_edit(self, payload):
+        if not AUDITAR_EDICOES_EXCLUSOES or not payload.guild_id or "content" not in payload.data:
+            return
+        canal = self.bot.get_channel(payload.channel_id)
+        if not isinstance(canal, discord.TextChannel) or canal.id in CANAIS_FECHANDO:
+            return
+        t = ler_ticket(canal)
+        if not t:
+            return
+        antes = payload.cached_message
+        autor = payload.data.get("author") or {}
+        if antes:
+            if antes.author.bot or antes.content == payload.data["content"]:
+                return
+            ator_id = antes.author.id
+            texto_antes = antes.content[:1800]
+        else:
+            # Sem cache, só registra se o autor humano puder ser identificado.
+            if not autor.get("id") or autor.get("bot"):
+                return
+            ator_id = int(autor["id"])
+            texto_antes = "[Conteúdo anterior indisponível]"
+        texto_depois = str(payload.data.get("content") or "")[:1800]
+        await registrar(canal.guild, "✏️ Mensagem editada", f"Mensagem {payload.message_id}\nAntes: {texto_antes}\nDepois: {texto_depois}", canal_ticket=canal, ator_id=ator_id, estado=t, publicar=False)
+
+    @commands.Cog.listener()
+    async def on_raw_message_delete(self, payload):
+        if not AUDITAR_EDICOES_EXCLUSOES or not payload.guild_id:
+            return
+        canal = self.bot.get_channel(payload.channel_id)
+        if not isinstance(canal, discord.TextChannel) or canal.id in CANAIS_FECHANDO:
+            return
+        t = ler_ticket(canal)
+        if not t:
+            return
+        msg = payload.cached_message
+        if msg and msg.author.bot:
+            return
+        # O autor da mensagem não é necessariamente quem a excluiu.
+        texto = (f"Mensagem {payload.message_id} | Autor original: {msg.author.id if msg else 'desconhecido'}\n"
+                 f"Conteúdo: {msg.content[:1800] if msg else '[Indisponível sem cache]'}\n"
+                 "Autor da exclusão não identificado pelo evento do Discord.")
+        await registrar(canal.guild, "🗑️ Mensagem excluída", texto, canal_ticket=canal, ator_id=0, estado=t, publicar=False)
+
+    @commands.Cog.listener()
+    async def on_guild_channel_delete(self, canal):
+        if not isinstance(canal, discord.TextChannel):
+            return
+        t = ler_ticket(canal)
+        _CARDS_RECENTES.pop(canal.id, None)
+        COOLDOWN_CHAMAR.pop(canal.id, None)
+        if not t or canal.id in CANAIS_FECHANDO:
+            return
+        await registrar(canal.guild, "⚠️ Canal de ticket excluído fora do fluxo", "Autor da exclusão não confirmado; confira o log de auditoria do Discord. Transcrição não garantida.", canal_ticket=canal, estado=t)
 
 
 
