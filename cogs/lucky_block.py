@@ -721,6 +721,8 @@ class PainelLucky(discord.ui.LayoutView):
             "> `🎨` Decoração de Perfil\n"
             "> `🎯` Vaga na Família \n"
             "> `🎬` Netflix 7 Dias \n"
+            "> `💎` Minério Aleatório\n"
+            "> `💖` E muito mais!\n"
         
         ))
         cont.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
