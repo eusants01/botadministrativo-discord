@@ -94,40 +94,39 @@ PAINEL_DESCRICAO_CLASSICO = """\
 -# Canal oficial de suporte da Família Royal
 Precisa de ajuda? Selecione o assunto abaixo e nossa equipe acompanhará sua solicitação em um canal reservado.
 
-**<:ImagemdoChatGPT25deoutde202615_4:1563986647144730826> ☰・CATEGORIAS**
+**<:ImagemdoChatGPT25deoutde202615_4:1563986647144730826> ・CATEGORIAS**
 > `📜` **Denúncias** — Relatar irregularidades.
 > `🛡️` **Cargo do E.B** — Solicitar cargos ou divisões.
 > `🤝` **Parcerias** — Apresentar propostas.
 > `✉️` **Outros assuntos** — Dúvidas, pedidos e resgates.
 
-**<:ImagemdoChatGPT25deoutde202615_4:1563986753830912070> ☰・HORÁRIOS**
+**<:ImagemdoChatGPT25deoutde202615_4:1563986753830912070> ・HORÁRIOS**
 > `⏳` Segunda a sexta: **09h às 22h**
 > `⏳` Sábado e domingo: **11h às 18h**
 
-**<:ImagemdoChatGPT25deoutde202615_4:1563986790753378424> ☰・ANTES DE ABRIR**
-> `📎` Informe os detalhes e anexe as provas necessárias.
-> `🔒` Denúncias contra a equipe têm tratamento reservado.
+**<:ImagemdoChatGPT25deoutde202615_4:1563986790753378424> ・ANTES DE ABRIR**
+> `📝` Informe os detalhes e anexe as provas necessárias.
+> `🚓` Denúncias contra a equipe têm tratamento reservado.
 > `⚖️` Respeite as normas e aguarde o atendimento.
 """
 
 PAINEL_DESCRICAO = """\
 # <:wreath:1570688836776755200> CENTRAL DE ATENDIMENTO・ROYAL
--# Edição natalina • Canal oficial de suporte da Família Royal
 Precisa de ajuda? Selecione o assunto abaixo e nossa equipe acompanhará sua solicitação em um canal reservado.
 
-**<:ImagemdoChatGPT25deoutde202615_4:1563986647144730826> ☰・CATEGORIAS**
+**<:ImagemdoChatGPT25deoutde202615_4:1563986647144730826> ・CATEGORIAS**
 > `📜` **Denúncias** — Relatar irregularidades.
 > `🛡️` **Cargo do E.B** — Solicitar cargos ou divisões.
 > `🤝` **Parcerias** — Apresentar propostas.
 > `✉️` **Outros assuntos** — Dúvidas, pedidos e resgates.
 
-**<:ImagemdoChatGPT25deoutde202615_4:1563986753830912070> ☰・HORÁRIOS**
+**<:ImagemdoChatGPT25deoutde202615_4:1563986753830912070> ・HORÁRIOS**
 > `⏳` Segunda a sexta: **10h às 22h**
 > `⏳` Sábado e domingo: **11h às 18h**
 
-**<:ImagemdoChatGPT25deoutde202615_4:1563986790753378424> ☰・ANTES DE ABRIR**
-> `📎` Informe os detalhes e anexe as provas necessárias.
-> `🔒` Denúncias contra a equipe têm tratamento reservado.
+**<:ImagemdoChatGPT25deoutde202615_4:1563986790753378424> ・ANTES DE ABRIR**
+> `📝` Informe os detalhes e anexe as provas necessárias.
+> `🚓` Denúncias contra a equipe têm tratamento reservado.
 > `⚖️` Respeite as normas e aguarde o atendimento.
 """
 
@@ -2277,7 +2276,6 @@ class TicketView(discord.ui.LayoutView):
         elementos.append(discord.ui.Separator())
         elementos.append(discord.ui.ActionRow(TicketSelect()))
         elementos.append(discord.ui.TextDisplay(
-            '-# Família Royal • 2026'
         ))
         self.add_item(discord.ui.Container(*elementos, accent_colour=discord.Colour(cor_tema())))
 
@@ -3454,7 +3452,6 @@ class PainelStaffView(discord.ui.LayoutView):
             row.add_item(botao)
         itens.append(row)
         itens.append(discord.ui.TextDisplay(
-            "-# Família Royal • 2026 "
             + ("🎄 Edição Natalina" if tema_atual() == "natal" else "Central oficial")
         ))
         self.add_item(discord.ui.Container(*itens, accent_colour=discord.Colour(cor_tema())))
