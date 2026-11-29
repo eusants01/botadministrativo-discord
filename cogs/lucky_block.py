@@ -82,6 +82,10 @@ LIMIAR_ALERTA_ESTOQUE = 1  # Alertar a equipe ao chegar a 1 unidade e ao zerar.
 EXIGIR_APROVACAO_ENTREGA_MANUAL = True  # Para prêmios de entrega manual.
 AVISAR_EVERYONE_SECRETOS = True
 CONCEDER_CARGOS_AUTOMATICAMENTE = True
+# anunciar=True publica a vitória no canal de registros; False mantém apenas
+# o resultado privado, a DM, o comprovante, o estoque e o histórico.
+# Para prêmios cadastrados aqui, este campo do Python prevalece sobre o editor.
+# Prêmios criados pelo editor podem configurar o campo na tela de detalhes.
 PREMIACOES = {
 
     # --------------------------------------------------------
@@ -97,6 +101,7 @@ PREMIACOES = {
         cargo_id=0,
         banner="candidato_divisao",
         ativo=True,
+        anunciar=True,  # Anunciar no canal de registros?
         descricao="Candidatura em divisão do E.B; requisitos sujeitos à validação da equipe.",
     ),
 
@@ -113,6 +118,7 @@ PREMIACOES = {
         cargo_id=0,
         banner="fruta_permanente",
         ativo=True,
+        anunciar=True,  # Anunciar no canal de registros?
         descricao="Fruta Permanente aleatória no Blox Fruit.",
     ),
 
@@ -129,6 +135,7 @@ PREMIACOES = {
         cargo_id=0,
         banner="Candidato_CIGS",
         ativo=True,
+        anunciar=True,  # Anunciar no canal de registros?
         descricao="Candidato CIGS no E.B.",
     ),
 
@@ -145,6 +152,7 @@ PREMIACOES = {
         cargo_id=0,
         banner="Minerio_aleatório",
         ativo=True,
+        anunciar=True,  # Anunciar no canal de registros?
         descricao="Minério aleatório no servidor do E.B",
     ),
 
@@ -161,6 +169,7 @@ PREMIACOES = {
         cargo_id=0,
         banner="nitro_basico",
         ativo=True,
+        anunciar=True,  # Anunciar no canal de registros?
         descricao="Nitro Básico; resgate sujeito à elegibilidade e disponibilidade.",
     ),
 
@@ -177,6 +186,7 @@ PREMIACOES = {
         cargo_id=0,
         banner="nitro_normal",
         ativo=True,
+        anunciar=True,  # Anunciar no canal de registros?
         descricao="Nitro Normal; resgate sujeito à elegibilidade e disponibilidade.",
     ),
 
@@ -193,6 +203,7 @@ PREMIACOES = {
         cargo_id=0,
         banner="500_robux",
         ativo=True,
+        anunciar=True,  # Anunciar no canal de registros?
         descricao="500 Robux; a forma de entrega será acertada no ticket.",
     ),
 
@@ -209,6 +220,7 @@ PREMIACOES = {
         cargo_id=1572848152548085871,
         banner="clover",
         ativo=True,
+        anunciar=True,  # Anunciar no canal de registros?
         descricao="Cargo exclusivo Clover da Família ROYAL.",
     ),
 
@@ -225,6 +237,7 @@ PREMIACOES = {
             cargo_id=0,
             banner="salve_kananda",
             ativo=True,
+            anunciar=False,  # Anunciar no canal de registros?
             descricao="Um presente especial da Kananda.",
         ),
 
@@ -241,6 +254,7 @@ PREMIACOES = {
         cargo_id=1569948996573597726,
         banner="demon_night",
         ativo=True,
+        anunciar=True,  # Anunciar no canal de registros?
         descricao="Cargo exclusivo Demon Night da Família ROYAL.",
     ),
 
@@ -257,6 +271,7 @@ PREMIACOES = {
             cargo_id=0,
             banner="keys_aleatorias_steam",
             ativo=True,
+            anunciar=True,  # Anunciar no canal de registros?
             descricao="10 keys aleatórias Steam; a forma de entrega será acertada no ticket.",
         ),
 
@@ -273,6 +288,7 @@ PREMIACOES = {
                 cargo_id=0,
                 banner="vaga_na_familia",
                 ativo=True,
+                anunciar=True,  # Anunciar no canal de registros?
                 descricao="Vaga na Família ROYAL: A forma de entrega será acertada no ticket."
             ),
 
@@ -289,6 +305,7 @@ PREMIACOES = {
         cargo_id=0,
         banner="decoracao_perfil",
         ativo=True,
+        anunciar=True,  # Anunciar no canal de registros?
         descricao="Decoração de perfil aleatória.",
     ),
 
@@ -309,6 +326,20 @@ _BANNERS_AUSENTES_AVISADOS: set[str] = set()  # Evita repetir aviso em cada aber
 
 for codigo, premio in PREMIACOES.items():
     premio["banner"] = premio.get("banner") or codigo
+    premio.setdefault("anunciar", True)
+
+# Configuração explícita do arquivo: evita que um override antigo esconda a edição.
+_ANUNCIOS_CODIGO = {codigo: premio["anunciar"] for codigo, premio in PREMIACOES.items()}
+
+
+def anunciar_premio(codigo: str) -> bool:
+    return PREMIACOES.get(codigo, {}).get("anunciar", True)
+
+
+def normalizar_anuncio(codigo, dados):
+    dados = dict(dados)
+    dados["anunciar"] = _ANUNCIOS_CODIGO.get(codigo, dados.get("anunciar", True))
+    return dados
 
 
 def cruzou_limiar(anterior: int, atual: int) -> bool:
@@ -364,6 +395,8 @@ def validar_configuracao(catalogo=None):
             raise ValueError(f"Estoque inicial inválido: {codigo}")
         if not isinstance(premio["cargo_id"], int) or premio["cargo_id"] < 0:
             raise ValueError(f"Cargo inválido: {codigo}")
+        if not isinstance(premio.get("anunciar", True), bool):
+            raise ValueError(f"Campo anunciar inválido: {codigo}")
         if not isinstance(premio["ativo"], bool):
             raise ValueError(f"Campo ativo inválido: {codigo}")
         bilhetes = tickets_da_chance(premio["chance"], codigo)
@@ -525,13 +558,22 @@ async def enviar_layout(enviar, view: discord.ui.LayoutView, **kwargs):
             anexo["file"].close()
     return await enviar(view=view, **kwargs)
 
-def texto_anuncio_premio(usuario_id: int, nome: str, raridade: str, protocolo: str) -> str:
-    """Conteúdo idêntico para anúncio verdadeiro e prévia visual."""
-    return (f"`🏆` **Vencedor:** <@{usuario_id}>\n"
-            f"`🎁` **Premiação:** {nome}\n"
-            f"`💎` **Raridade:** {raridade_nome(raridade)}\n"
-            f"`📜` **Registro:** `{protocolo}`\n"
-            f"`🎟️` **Resgate:** comprovante disponível ao abrir o ticket do vencedor")
+def texto_anuncio_premio(usuario_id: int, nome: str, raridade: str, protocolo: str,
+                         status: str = "pending") -> str:
+    """Mesmo conteúdo para anúncio, atualização e prévia."""
+    situacao = "✅ Entregue" if status == "delivered" else "⏳ Aguardando entrega"
+    return (
+        f"Uma Lucky Block acaba de revelar uma nova conquista para <@{usuario_id}>!\n\n"
+        "**☰・REGISTRO DA CONQUISTA**\n"
+        f"> `🏆` **Vencedor:** <@{usuario_id}>\n"
+        f"> `🎁` **Premiação:** {discord.utils.escape_markdown(nome)}\n"
+        f"> `💎` **Raridade:** {raridade_nome(raridade)}\n\n"
+        "**☰・INFORMAÇÕES DO RESGATE**\n"
+        f"> `📜` **Protocolo:** `{protocolo}`\n"
+        f"> `📋` **Situação:** {situacao}\n"
+        "> `🎟️` O comprovante é exclusivo do vencedor e fica disponível no ticket.\n\n"
+        "-# 👑 Família ROYAL・Lucky Blocks | Registro oficial de premiações"
+    )
 
 
 def cartao(titulo: str, conteudo: str, banner: str = "", *, teste=False, raridade=None) -> discord.ui.LayoutView:
@@ -616,76 +658,96 @@ class AcaoPainel(discord.ui.Button):
         await cog.interagir(interaction, self.acao)
 
 
-class PainelLucky(discord.ui.LayoutView):
+_ACOES_LUCKY = (
+    ("historico", "Histórico", "📜", "Consulte suas últimas aberturas"),
+    ("ranking", "Ranking", "<:versustrophy:1564669597440016485>", "Classificação de sorte da temporada"),
+    ("colecao", "Coleção", "<a:Presenteghost:1553872045492797550>", "Estatísticas e conquistas"),
+    ("meta", "Meta", "<a:luck:1575023399833567272>", "Progresso coletivo da Família"),
+    ("perfil", "Meu progresso", "<a:Sg21_Tree:1576120735192318213>", "Fragmentos, selos e saldo"),
+    ("album", "Álbum", "<:wreath:1570688836776755200>", "Suas recompensas descobertas"),
+    ("participacao", "Participação", "<a:Sg21_Sparkles:1576120732419891251>", "Ranking de participação"),
+    ("marcos", "Meus marcos", "🎯", "Conquistas comunitárias"),
+    ("desafio", "Desafio", "<a:trofeu_topdesigner:1576120729546526841>", "Enigma da temporada"),
+)
+
+
+class MenuLucky(discord.ui.Select):
     def __init__(self, *, teste=False):
+        super().__init__(custom_id="royal_lucky:v1:menu", placeholder="☰ Explore o Lucky Block Royal",
+                         disabled=teste, options=[discord.SelectOption(label=label, value=acao,
+                             emoji=emoji, description=descricao)
+                             for acao,label,emoji,descricao in _ACOES_LUCKY
+                             if acao not in {"perfil", "colecao"} and (acao != "desafio" or DESAFIO_ATIVO)])
+
+    @proteger_interacao
+    async def callback(self, interaction):
+        cog = interaction.client.get_cog("LuckyBlockRoyal")
+        if not cog:
+            return await interaction.response.send_message("❌ Sistema indisponível.", ephemeral=True)
+        await cog.interagir(interaction, self.values[0])
+
+
+class PainelLucky(discord.ui.LayoutView):
+    def __init__(self, *, teste=False, legado=False):
         super().__init__(timeout=180 if teste else None)
         cont = discord.ui.Container(accent_colour=CORES)
+        if legado:
+            # Mantém IDs dos painéis antigos registrados sem publicar outra mensagem.
+            self._lucky_banner = None
+            acoes = [a for a in _ACOES_LUCKY if a[0] not in {"perfil", "colecao"}]
+            for inicio in range(0, len(acoes), 5):
+                linha = discord.ui.ActionRow()
+                for acao,label,emoji,_ in acoes[inicio:inicio+5]:
+                    linha.add_item(AcaoPainel(acao,label,emoji,discord.ButtonStyle.secondary))
+                cont.add_item(linha)
+            self.add_item(cont)
+            return
         self._lucky_banner = adicionar_banner(cont, BANNER_PAINEL)
         aviso = "🧪 **PRÉVIA, SEM ABERTURAS REAIS**\n" if teste else ""
         cont.add_item(discord.ui.TextDisplay(
-            aviso + "## <:luckblock:1572868783725609083> LUCKY BLOCKS - FAMÍLIA ROYAL\n\n"
-            f"**☰ TEMPORADA {TEMA_TEMPORADA.upper()}**\n"
-            "Descubra recompensas, reúna selos e acompanhe sua coleção. "
-            f"Você possui **{ABERTURAS_POR_CICLO} aberturas** ao terminar todas, novas tentativas "
-            f"ficam disponíveis **{HORAS_APOS_ULTIMA_ABERTURA} horas depois da última abertura**.\n\n"
-            "### Exemplos de premiações (sujeitas à disponibilidade)\n"
-            "> ☰ `💜` Discord Nitro\n"
-            "> ☰ `🍊` Fruta Permanente Aleatória\n"
-            "> ☰ `🎨` Decoração de Perfil\n"
-            "> ☰ `🐆` Candidato do CIGS\n"
-            "> ☰ `💖` Salve da Kananda\n"
-            "> ☰ `🔑` 10x Keys Aleatórias Steam\n"
-            "> ☰ `💎` Minério aleatório no EB.\n"
-            "> ☰ `💸` 500 Robux\n"
-            "### Observações\n"
-            "> ☰ `💎` Caixas sem prêmio concedem fragmentos cosméticos.\n"
-            "> ☰ `📦` Estoque indisponível não aumenta as chances dos demais prêmios.\n"
-            "> ☰ `🛎️` Algumas chances são extremamente baixas.\n"
-            "> ☰ `🛎️` Premiações têm estoque limitado, sujeito a reposição.\n"
-            "> ☰ `🛎️` Os prêmios não podem ser transferidos para outro usuário.\n"
-            "> ☰ `🛒` Ganhos exigem resgate via ticket e comprovante individual."
+            aviso + "## <:luckblock:1572868783725609083> LUCKY BLOCKS・FAMÍLIA ROYAL\n"
+            f"-# 👑 Edição {TEMA_TEMPORADA} • Sistema oficial de recompensas\n\n"
+            "Bem-vindo à central de Lucky Blocks! Descubra recompensas, reúna fragmentos e registre suas conquistas na coleção da Família."
+        ))
+        cont.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
+        cont.add_item(discord.ui.TextDisplay(
+            "**☰・COMO FUNCIONA**\n"
+            f"> `🎁` **{ABERTURAS_POR_CICLO} aberturas** gratuitas por ciclo.\n"
+            f"> `⏳` Após usar todas, novas aberturas em **{HORAS_APOS_ULTIMA_ABERTURA} horas**.\n"
+            "> `💎` Caixas sem prêmio concedem fragmentos cosméticos.\n\n"
+            "**☰・O QUE VOCÊ PODE ENCONTRAR**\n"
+            "> `💜` Nitro • `💸` Robux • `🔑` Keys Steam\n"
+            "> `🎨` Decorações • `🎖️` Benefícios no E.B • Cargos exclusivos\n\n"
+            "-# Estoque limitado e chances variáveis. Prêmios indisponíveis não aumentam as demais chances. Resgates são individuais e intransferíveis."
         ))
         cont.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
         linha = discord.ui.ActionRow()
         linha.add_item(AcaoPainel("abrir", "Abrir", "<:luckblock:1572868783725609083>", discord.ButtonStyle.success))
-        linha.add_item(AcaoPainel("historico", "Histórico", "📜", discord.ButtonStyle.secondary))
-        linha.add_item(AcaoPainel("ranking", "Ranking", "<:versustrophy:1564669597440016485>", discord.ButtonStyle.secondary))
+        linha.add_item(AcaoPainel("perfil", "Meu progresso", "<a:Sg21_Tree:1576120735192318213>", discord.ButtonStyle.secondary))
         linha.add_item(AcaoPainel("colecao", "Coleção", "<a:Presenteghost:1553872045492797550>", discord.ButtonStyle.secondary))
-        linha.add_item(AcaoPainel("meta", "Meta", "<a:luck:1575023399833567272>", discord.ButtonStyle.secondary))
-        linha2 = discord.ui.ActionRow()
-        linha2.add_item(AcaoPainel("perfil", "Meu progresso", "<a:Sg21_Tree:1576120735192318213>", discord.ButtonStyle.secondary))
-        linha2.add_item(AcaoPainel("album", "Álbum", "<:wreath:1570688836776755200>", discord.ButtonStyle.secondary))
-        linha2.add_item(AcaoPainel("participacao", "Participação", "<a:Sg21_Sparkles:1576120732419891251>", discord.ButtonStyle.secondary))
-        linha2.add_item(AcaoPainel("marcos", "Meus marcos", "🎯", discord.ButtonStyle.secondary))
-        if DESAFIO_ATIVO:
-            linha2.add_item(AcaoPainel("desafio", "Desafio", "<a:trofeu_topdesigner:1576120729546526841>", discord.ButtonStyle.secondary))
         if teste:
-            for botao in (*linha.children, *linha2.children):
+            for botao in linha.children:
                 botao.disabled = True
         cont.add_item(linha)
-        cont.add_item(linha2)
+        linha_menu = discord.ui.ActionRow()
+        linha_menu.add_item(MenuLucky(teste=teste))
+        cont.add_item(linha_menu)
         self.add_item(cont)
 
+_RESGATE_CUSTOM_ID = re.compile(r"royal_lucky:resgate:(?P<guild>[0-9]+):(?P<id>[0-9]+)")
 
-class BotaoTicket(discord.ui.DynamicItem[discord.ui.Button],
-                  template=r"royal_lucky:resgate:(?P<guild>[0-9]+):(?P<id>[0-9]+)"):
+
+class BotaoTicket(discord.ui.Button):
     def __init__(self, guild_id: int, premio_id: int):
-        self.guild_id = guild_id
-        self.premio_id = premio_id
-        super().__init__(discord.ui.Button(label="Solicitar", emoji="<:christmascard:1570666450161639464>",
+        super().__init__(label="Solicitar", emoji="<:christmascard:1570666450161639464>",
             style=discord.ButtonStyle.success,
-            custom_id=f"royal_lucky:resgate:{guild_id}:{premio_id}"))
+            custom_id=f"royal_lucky:resgate:{guild_id}:{premio_id}")
 
-    @classmethod
-    async def from_custom_id(cls, interaction: discord.Interaction, item: discord.ui.Button, match, /):
-        return cls(int(match["guild"]), int(match["id"]))
-
-    @proteger_interacao
     async def callback(self, interaction: discord.Interaction):
-        cog = interaction.client.get_cog("LuckyBlockRoyal")
-        if cog is None:
-            return await interaction.response.send_message("❌ Resgate indisponível.", ephemeral=True)
-        await cog.abrir_ticket_premio(interaction, self.guild_id, self.premio_id)
+        # O listener do Cog é o único responsável por processar este namespace.
+        # Assim o resgate não depende de reconstruir um DynamicItem aninhado,
+        # nem do tempo de vida da view que enviou a DM.
+        return
 
 
 def mensagem_premio(guild_id: int, abertura: dict, *, teste=False,
@@ -695,24 +757,25 @@ def mensagem_premio(guild_id: int, abertura: dict, *, teste=False,
     registro = "TESTE" if teste and not visual_real else f"LB-{abertura['id']:06d}"
     data = abertura.get("created_at") or agora()
     texto = (
-        "Sua Lucky Block revelou uma recompensa especial! "
-        "O prêmio foi registrado em seu nome.\n\n"
-        "**☰ SUA CONQUISTA**\n"
+        "Parabéns! Uma Lucky Block revelou uma recompensa em seu nome. Seu registro está protegido no sistema oficial.\n\n"
+        "**☰・SUA CONQUISTA**\n"
         f"> `🎁` **Premiação:** {premio['nome']}\n"
         f"> `💎` **Raridade:** {raridade_nome(premio['raridade'])}\n"
         f"> `📜` **Protocolo:** `{registro}`\n"
         f"> `📅` **Conquista:** <t:{int(data.timestamp())}:F>\n\n"
-        "**☰ COMO RESGATAR**\n"
+        "**☰・COMO RESGATAR**\n"
         "> `1.` Clique no botão **Solicitar** abaixo.\n"
         "> `2.` Seu comprovante exclusivo será enviado ao ticket.\n"
         "> `3.` Aguarde a validação ou confirmação da equipe.\n\n"
-        "**☰ OBSERVAÇÕES**\n"
+        "**☰・OBSERVAÇÕES**\n"
         f"> `🏆` {premio['descricao']}\n"
         "> `🗃️` A recompensa é **individual e intransferível**.\n"
-        "> `🧾` Guarde o protocolo para acompanhamento."
+        "> `🧾` Guarde o protocolo para acompanhamento.\n\n"
+        + ("-# Se precisar, use `!luckysolicitar " + str(abertura["id"]) + "` por DM para abrir o resgate." if not teste else "-# Prévia sem resgate real.")
     )
-    view = discord.ui.LayoutView(timeout=180 if teste else None)
-    cont = discord.ui.Container(accent_colour=CORES)
+    # O listener continua atendendo custom_id mesmo depois do timeout da view.
+    view = discord.ui.LayoutView(timeout=180)
+    cont = discord.ui.Container(accent_colour={"rare": 0x36A56A, "epic": 0x9B59B6, "legendary": 0xE8AE35, "secret": 0xC0395B}.get(premio["raridade"], CORES))
     view._lucky_banner = adicionar_banner(cont, banner_individual_premio(premio["banner"], premio["raridade"]))
     cont.add_item(discord.ui.TextDisplay(
         ("🧪 **TESTE — SEM PRÊMIO REAL OU DIREITO A RESGATE**\n\n" if teste and not visual_real else "")
@@ -1016,6 +1079,8 @@ class CatalogoModal(discord.ui.Modal):
                   [('nome','Nome',dados.get('nome',''),100),('raridade','rare / epic / legendary / secret',dados.get('raridade','rare'),20),
                    ('chance','Chance percentual (ex.: 0.01)',dados.get('chance','0'),20),
                    ('banner','Banner (nome ou URL HTTPS)',dados.get('banner',''),250)])
+        if detalhes and codigo not in _ANUNCIOS_CODIGO:
+            campos.append(('anunciar','Anunciar vitória? sim / não','sim' if dados.get('anunciar',True) else 'não',5))
         if codigo is None:
             campos.insert(0,('codigo','Código único (ex.: premio_novo)','',60))
         self.campos={}
@@ -1040,6 +1105,10 @@ class CatalogoModal(discord.ui.Modal):
                 if valores['ativo'].casefold() not in ('sim','não','nao'):
                     raise ValueError('Informe sim ou não.')
                 valores['ativo']=valores['ativo'].casefold()=='sim'
+                if 'anunciar' in valores:
+                    if valores['anunciar'].casefold() not in ('sim','não','nao'):
+                        raise ValueError('Anunciar: informe sim ou não.')
+                    valores['anunciar']=valores['anunciar'].casefold()=='sim'
                 for k in ('estoque','cargo_id'):
                     valores[k]=int(valores[k])
                 if not 0 <= valores['estoque'] <= 100000 or not 0 <= valores['cargo_id'] < 2**63:
@@ -1049,6 +1118,7 @@ class CatalogoModal(discord.ui.Modal):
                 valores['chance']=valores['chance'].replace(',','.')
                 valores['banner']=valores['banner'] or codigo
             dados.update(valores)
+            dados=normalizar_anuncio(codigo,dados)
             candidato=dict(PREMIACOES);candidato[codigo]=dados
             tabela=validar_configuracao(candidato)
             total=Decimal(tabela[0][-1] if tabela[0] else 0)/100000
@@ -1057,6 +1127,7 @@ class CatalogoModal(discord.ui.Modal):
         texto=(f"> `🎁` **{dados['nome']}** (`{codigo}`)\n> `💎` {raridade_nome(dados['raridade'])} • {dados['chance']}%\n"
                f"> `📦` Inicial: {dados['estoque']} • {'Ativo' if dados['ativo'] else 'Inativo'}\n"
                f"> `📊` **Soma ativa após salvar:** {total}%\n> `🖼️` Banner: `{dados['banner']}`\n"
+               f"> `📣` **Anúncio público:** {'Sim' if dados['anunciar'] else 'Não'}\n"
                "-# Novos prêmios começam inativos; configure detalhes e estoque antes de ativar.")
         view=cartao('🛡️ CONFIRMAR ALTERAÇÃO',texto, banner_individual_premio(dados['banner'],dados['raridade']))
         linha=discord.ui.ActionRow();linha.add_item(CatalogoConfirmar(codigo,dados,self.anterior));view.children[0].add_item(linha)
@@ -1099,7 +1170,10 @@ def detalhe_catalogo(codigo):
     p=PREMIACOES[codigo]
     view=cartao('🎁 CONFIGURAR PREMIAÇÃO',f"> `🎁` **{p['nome']}** (`{codigo}`)\n> `💎` {raridade_nome(p['raridade'])} • {p['chance']}%\n"
         f"> `📦` Inicial: {p['estoque']} • {'Ativo' if p['ativo'] else 'Inativo'}\n> `🖼️` `{p['banner']}`\n"
-        f"> `📜` {p['descricao']}\n-# Use o painel de estoque para ajustar unidades existentes.",p['banner'])
+        f"> `📜` {p['descricao']}\n"
+        f"> `📣` **Anúncio público:** {'Sim' if anunciar_premio(codigo) else 'Não'}\n"
+        + ("-# Anúncio configurado no Python (anunciar=True/False).\n" if codigo in _ANUNCIOS_CODIGO else "-# Altere o anúncio em Detalhes / ativação.\n")
+        + "-# Use o painel de estoque para ajustar unidades existentes.",p['banner'])
     linha=discord.ui.ActionRow();linha.add_item(CatalogoAcao(codigo));linha.add_item(CatalogoAcao(codigo,True));view.children[0].add_item(linha)
     return view
 
@@ -1161,6 +1235,9 @@ class LuckyBlockRoyal(commands.Cog):
         self._guilds_inicializadas: set[int] = set()
         self._guild_init_locks: dict[int, asyncio.Lock] = {}
         self._catalog_lock = asyncio.Lock()
+        self._tarefas: set[asyncio.Task] = set()
+        self._painel_views = []
+        self._tickets_recentes = {}
 
     async def cog_load(self):
         validar_configuracao()
@@ -1261,13 +1338,14 @@ class LuckyBlockRoyal(commands.Cog):
             overrides = await con.fetch("SELECT code,data FROM lucky_catalog_overrides")
             candidato = dict(PREMIACOES)
             for item in overrides:
-                candidato[item['code']] = json.loads(item['data']) if isinstance(item['data'], str) else dict(item['data'])
+                candidato[item['code']] = normalizar_anuncio(item['code'], json.loads(item['data']) if isinstance(item['data'], str) else dict(item['data']))
             validar_configuracao(candidato)
             PREMIACOES.clear()
             PREMIACOES.update(candidato)
             validar_configuracao()
-        self.bot.add_view(PainelLucky())
-        self.bot.add_dynamic_items(BotaoTicket)
+        self._painel_views = [PainelLucky(), PainelLucky(legado=True)]
+        for view in self._painel_views:
+            self.bot.add_view(view)
         self._avisos_task = asyncio.create_task(self.reenviar_avisos())
         LOG.info("Lucky Block ROYAL carregado; %d recompensas e %d comandos por prefixo",
                  len(PREMIACOES), len(self.get_commands()))
@@ -1281,7 +1359,41 @@ class LuckyBlockRoyal(commands.Cog):
                 await self._avisos_task
             except asyncio.CancelledError:
                 pass
-        self.bot.remove_dynamic_items(BotaoTicket)
+        for view in self._painel_views:
+            view.stop()
+        tarefas = list(self._tarefas)
+        for tarefa in tarefas:
+            tarefa.cancel()
+        if tarefas:
+            await asyncio.gather(*tarefas, return_exceptions=True)
+
+    def executar_em_fundo(self, corrotina, nome):
+        tarefa = asyncio.create_task(corrotina, name=f"lucky:{nome}")
+        self._tarefas.add(tarefa)
+        def concluir(t):
+            self._tarefas.discard(t)
+            if not t.cancelled():
+                exc = t.exception()
+                if exc is not None:
+                    LOG.error("Falha na tarefa Lucky Block: %s", nome, exc_info=(type(exc), exc, exc.__traceback__))
+        tarefa.add_done_callback(concluir)
+
+    @commands.Cog.listener()
+    async def on_interaction(self, interaction: discord.Interaction):
+        if interaction.type != discord.InteractionType.component:
+            return
+        dados = interaction.data or {}
+        if dados.get("component_type") != 2:
+            return
+        match = _RESGATE_CUSTOM_ID.fullmatch(str(dados.get("custom_id", "")))
+        if not match or interaction.response.is_done():
+            return
+        if interaction.message is None or interaction.message.author.id != self.bot.user.id:
+            return
+        guild_id, abertura_id = int(match["guild"]), int(match["id"])
+        if not (0 < guild_id < 2**63 and 0 < abertura_id < 2**63):
+            return await interaction.response.send_message("❌ Protocolo inválido.", ephemeral=interaction.guild_id is not None)
+        await self.abrir_ticket_premio(interaction, guild_id, abertura_id)
 
     async def garantir_guild(self, guild_id: int):
         # Inicializa uma vez por servidor e por carregamento do cog, sem alterar estoques existentes.
@@ -1310,6 +1422,7 @@ class LuckyBlockRoyal(commands.Cog):
         async with self._catalog_lock:
             if PREMIACOES.get(codigo) != anterior:
                 raise ValueError('O cadastro mudou desde a prévia. Abra o painel novamente.')
+            dados=normalizar_anuncio(codigo,dados)
             candidato=dict(PREMIACOES);candidato[codigo]=dict(dados)
             tabela=validar_configuracao(candidato)
             async with self.bot.pool.acquire() as con:
@@ -1482,9 +1595,10 @@ class LuckyBlockRoyal(commands.Cog):
                         cruzou_limiar(disponivel+1, disponivel))
                     await con.execute("""INSERT INTO lucky_wins(opening_id,guild_id,user_id,reward_code,
                         reward_name,reward_rarity,reward_banner_url,role_id,public_pending,reward_description,role_pending)
-                        VALUES($1,$2,$3,$4,$5,$6,$7,$8,TRUE,$9,$10)""",
+                        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)""",
                         abertura_id, guild_id, usuario_id, codigo, premio["nome"], raridade,
-                        premio["banner"], premio["cargo_id"] or None, premio['descricao'],bool(CONCEDER_CARGOS_AUTOMATICAMENTE and premio['cargo_id']))
+                        premio["banner"], premio["cargo_id"] or None, anunciar_premio(codigo),
+                        premio['descricao'],bool(CONCEDER_CARGOS_AUTOMATICAMENTE and premio['cargo_id']))
                 else:
                     await con.execute("""INSERT INTO lucky_fragments(guild_id,user_id,total) VALUES($1,$2,$3)
                         ON CONFLICT(guild_id,user_id) DO UPDATE SET total=lucky_fragments.total+EXCLUDED.total""",
@@ -1512,7 +1626,7 @@ class LuckyBlockRoyal(commands.Cog):
             if cargo not in membro.roles:
                 await membro.add_roles(cargo,reason=f"Lucky Block #{abertura['id']}")
             await self.bot.pool.execute("""UPDATE lucky_wins SET status='delivered',delivered_at=NOW(),delivered_by=$2,
-                role_pending=FALSE,role_claimed_at=NULL,public_refresh_pending=TRUE
+                role_pending=FALSE,role_claimed_at=NULL,public_refresh_pending=(public_pending OR public_message_id IS NOT NULL)
                 WHERE opening_id=$1 AND status='pending'""",abertura['id'],self.bot.user.id)
         except discord.HTTPException:
             LOG.exception('Falha na entrega automática de cargo; nova tentativa futura.')
@@ -1701,14 +1815,18 @@ class LuckyBlockRoyal(commands.Cog):
         if not row:
             return False
         try:
+            if not anunciar_premio(row["reward_code"]):
+                await self.bot.pool.execute("""UPDATE lucky_wins SET public_pending=FALSE,
+                    public_claimed_at=NULL,public_refresh_pending=FALSE
+                    WHERE opening_id=$1 AND public_message_id IS NULL""", abertura_id)
+                return False
             premio = PREMIACOES.get(row["reward_code"], {})
             raridade = row["reward_rarity"] or premio.get("raridade", "empty")
-            # Todas as vitórias registradas, inclusive raras e recompensas históricas.
+            # Apenas recompensas com anúncio habilitado são publicadas.
             nome = row["reward_name"] or premio.get("nome", row["reward_code"])
-            mensagem = texto_anuncio_premio(row["user_id"], nome, raridade, f"LB-{abertura_id:06d}")
-            mensagem += "\n`📋` **Situação:** " + ("Entregue" if row["status"] == "delivered" else "Aguardando entrega")
+            mensagem = texto_anuncio_premio(row["user_id"], nome, raridade, f"LB-{abertura_id:06d}", row["status"])
             banner = banner_anuncio_premio(raridade, row["reward_banner_url"] or premio.get("banner", ""))
-            view = cartao("<a:luck:1575023399833567272> PRÊMIO ESPECIAL ENCONTRADO!", mensagem, banner)
+            view = cartao("<a:luck:1575023399833567272> PRÊMIO ESPECIAL ENCONTRADO!", mensagem, banner, raridade=raridade)
             canal = await self.buscar_canal(guild, CANAL_REGISTROS)
             msg = None
             if (agora()-row['created_at']).total_seconds()>30:
@@ -1737,21 +1855,25 @@ class LuckyBlockRoyal(commands.Cog):
             return
         premio = PREMIACOES.get(row["reward_code"])
         nome = row["reward_name"] or (premio["nome"] if premio else row["reward_code"])
-        txt = (f"🏆 **Vencedor:** <@{row['user_id']}>\n"
-               f"🎁 **Premiação:** {nome}\n"
-               f"💎 **Raridade:** {raridade_nome(row['reward_rarity'])}\n"
-               f"📜 **Registro:** `LB-{abertura_id:06d}`\n"
-               f"✅ **Situação:** {'Entregue' if row['status'] == 'delivered' else 'Aguardando entrega'}")
+        raridade = row["reward_rarity"] or (premio["raridade"] if premio else "empty")
+        txt = texto_anuncio_premio(row['user_id'], nome, raridade, f'LB-{abertura_id:06d}', row['status'])
         canal = await self.buscar_canal(guild, CANAL_REGISTROS)
-        msg = await canal.fetch_message(row["public_message_id"])
+        try:
+            msg = await canal.fetch_message(row["public_message_id"])
+        except discord.NotFound:
+            await self.bot.pool.execute("UPDATE lucky_wins SET public_refresh_pending=FALSE WHERE opening_id=$1", abertura_id)
+            return
         banner = banner_anuncio_premio(
             row["reward_rarity"] or (premio["raridade"] if premio else "empty"),
             row["reward_banner_url"] or (premio["banner"] if premio else ""))
-        view = cartao("<a:luck:1575023399833567272> PRÊMIO ESPECIAL ENCONTRADO!", txt, banner)
+        view = cartao("<a:luck:1575023399833567272> PRÊMIO ESPECIAL ENCONTRADO!", txt, banner, raridade=raridade)
         extras = {} if getattr(msg.flags, "is_components_v2", False) else {"content": None, "embeds": []}
         anexos = {}
         try:
-            anexos = anexo_edicao(view)
+            caminho = getattr(view, '_lucky_banner', None)
+            existente = next((a for a in msg.attachments if caminho and a.filename == nome_anexo(caminho)), None)
+            # Atualização de situação não precisa reenviar uma imagem já publicada.
+            anexos = {"attachments": [existente]} if existente else anexo_edicao(view)
             await msg.edit(view=view, **extras, **anexos)
         except (OSError, discord.HTTPException) as exc:
             if isinstance(exc, discord.HTTPException) and exc.status not in (400, 403, 413):
@@ -1760,7 +1882,8 @@ class LuckyBlockRoyal(commands.Cog):
             await msg.edit(view=view, **extras, attachments=[])
         finally:
             for arquivo in anexos.get('attachments', []):
-                arquivo.close()
+                if isinstance(arquivo, discord.File):
+                    arquivo.close()
         await self.bot.pool.execute("UPDATE lucky_wins SET public_refresh_pending=FALSE WHERE opening_id=$1 AND status=$2",abertura_id,row['status'])
 
     async def verificar_e_publicar_comprovante(self, ticket: discord.TextChannel, abertura_id: int, usuario_id: int) -> bool:
@@ -1770,9 +1893,9 @@ class LuckyBlockRoyal(commands.Cog):
                     WHERE opening_id=$1 AND guild_id=$2 AND user_id=$3 FOR UPDATE""",abertura_id,ticket.guild.id,usuario_id)
                 if not row:
                     return False
-                if row['ticket_channel_id'] == ticket.id:
+                if row['ticket_channel_id'] == ticket.id and row['receipt_message_id']:
                     return True
-                if row['ticket_channel_id'] and ticket.guild.get_channel(row['ticket_channel_id']):
+                if row['ticket_channel_id'] and row['ticket_channel_id'] != ticket.id and ticket.guild.get_channel(row['ticket_channel_id']):
                     return False
                 if row['receipt_claimed_at'] and row['receipt_claimed_at'] > agora()-timedelta(minutes=5):
                     return False
@@ -1797,7 +1920,7 @@ class LuckyBlockRoyal(commands.Cog):
                     except discord.HTTPException:
                         LOG.warning('Sem permissão para conceder acesso ao validador %s no ticket %s',cid,ticket.id)
             msg=None
-            if row['receipt_claimed_at']:
+            if row['receipt_claimed_at'] or row['ticket_channel_id'] == ticket.id:
                 msg=await self.buscar_mensagem_registro(ticket,f'LB-{abertura_id:06d}','COMPROVANTE OFICIAL',row['created_at'])
             if msg is None:
                 view=cartao('🧾 COMPROVANTE OFICIAL DE PREMIAÇÃO',recibo(entrada,usuario_id),
@@ -1807,7 +1930,7 @@ class LuckyBlockRoyal(commands.Cog):
                 receipt_message_id=$3,receipt_claimed_at=NULL,receipt_claim_channel=NULL WHERE opening_id=$1
                 AND receipt_claimed_at=$4 AND receipt_claim_channel=$2 RETURNING opening_id""",abertura_id,ticket.id,msg.id,reserva)
             return atualizado is not None
-        except Exception:
+        except (Exception, asyncio.CancelledError):
             # A reserva não pode bloquear o usuário por cinco minutos após uma falha conhecida.
             # Preserva o marcador para localizar um comprovante que já tenha sido enviado.
             try:
@@ -1836,62 +1959,105 @@ class LuckyBlockRoyal(commands.Cog):
             LOG.exception("Falha ao anexar comprovante no ticket existente para #%d", abertura_id)
 
     async def abrir_ticket_premio(self, interaction: discord.Interaction, guild_id: int, abertura_id: int):
-        if interaction.user.id <= 0:
-            return await interaction.response.send_message("❌ Usuário inválido.", ephemeral=True)
-        # Resposta real imediata, inclusive nas DMs. A mesma mensagem é editada ao concluir.
-        await interaction.response.send_message("⏳ Localizando seu comprovante de premiação...", ephemeral=True)
-
+        """Responde ao clique imediatamente; não depende de interaction.guild nas DMs."""
+        try:
+            await interaction.response.send_message("⏳ Localizando seu comprovante de premiação...", ephemeral=interaction.guild_id is not None, allowed_mentions=discord.AllowedMentions.none())
+        except discord.InteractionResponded:
+            return
+        except discord.HTTPException:
+            LOG.exception("Não foi possível reconhecer clique de resgate LB-%06d", abertura_id)
+            return
         async def responder(texto):
             try:
                 await interaction.edit_original_response(content=texto, allowed_mentions=discord.AllowedMentions.none())
             except discord.HTTPException:
-                await interaction.followup.send(texto, ephemeral=True, allowed_mentions=discord.AllowedMentions.none())
+                try:
+                    await interaction.followup.send(texto, ephemeral=interaction.guild_id is not None,
+                                                     allowed_mentions=discord.AllowedMentions.none())
+                except discord.HTTPException:
+                    LOG.exception("Falha ao responder resgate LB-%06d", abertura_id)
+        tarefa = asyncio.create_task(self.resgatar_premio(guild_id, abertura_id, interaction.user.id))
+        try:
+            try:
+                # Não cancela uma criação de canal já iniciada só por estar lenta.
+                texto = await asyncio.wait_for(asyncio.shield(tarefa), timeout=20)
+            except asyncio.TimeoutError:
+                await responder("⏳ O atendimento ainda está sendo preparado. Sua premiação está registrada; não é necessário clicar novamente.")
+                texto = await tarefa
+        except Exception:
+            LOG.exception("Falha inesperada no resgate LB-%06d", abertura_id)
+            texto = "❌ Não consegui concluir o resgate. Sua premiação continua registrada. Tente novamente ou avise a equipe."
+        await responder(texto)
 
+    async def resgatar_premio(self, guild_id: int, abertura_id: int, usuario_id: int) -> str:
+        """Única implementação de resgate para DM, botão e comando de contingência."""
+        if abertura_id <= 0 or usuario_id <= 0:
+            return "❌ Registro inválido ou simulação sem direito a resgate."
+        guild = self.bot.get_guild(guild_id)
+        if guild is None:
+            return "❌ Servidor indisponível. Avise a equipe."
+        chave = (guild_id, usuario_id)
+        lock = self._ticket_locks.setdefault(chave, asyncio.Lock())
         canal = None
         criado = False
+        tickets = None
+        membro = None
+        reserva_ticket = False
         try:
-            row = await asyncio.wait_for(self.bot.pool.fetchrow(
-                "SELECT * FROM lucky_wins WHERE opening_id=$1 AND guild_id=$2 AND user_id=$3",
-                abertura_id, guild_id, interaction.user.id), timeout=15)
-            if row is None:
-                return await responder("❌ Esse comprovante pertence a outro usuário ou não existe.")
-            guild = self.bot.get_guild(guild_id)
-            if guild is None:
-                return await responder("❌ Servidor indisponível.")
-            tickets = importlib.import_module("cogs.tickets")
-            if self.bot.get_cog("TicketsCog") is None:
-                raise RuntimeError("cogs.tickets não está carregado")
-            lock = self._ticket_locks.setdefault((guild_id, interaction.user.id), asyncio.Lock())
-            if lock.locked():
-                return await responder("⏳ Já existe uma solicitação em processamento para sua conta. Aguarde a confirmação e tente novamente se necessário.")
-            async with lock:
-                membro = (interaction.user if isinstance(interaction.user, discord.Member)
-                          and interaction.user.guild.id == guild_id else guild.get_member(interaction.user.id))
+            # Aguarda a anexação automática em curso em vez de rejeitar imediatamente.
+            try:
+                await asyncio.wait_for(lock.acquire(), timeout=12)
+            except asyncio.TimeoutError:
+                return "⏳ Seu resgate já está sendo processado. Tente novamente em instantes."
+            try:
+                row = await asyncio.wait_for(self.bot.pool.fetchrow(
+                    "SELECT * FROM lucky_wins WHERE opening_id=$1 AND guild_id=$2 AND user_id=$3",
+                    abertura_id, guild_id, usuario_id), timeout=15)
+                if row is None:
+                    return "❌ Esse comprovante pertence a outro usuário ou não existe."
+                tickets = importlib.import_module("cogs.tickets")
+                if self.bot.get_cog("TicketsCog") is None:
+                    return "❌ A Central de Tickets está indisponível. Sua premiação continua registrada."
+                membro = guild.get_member(usuario_id)
                 if membro is None:
-                    membro = await asyncio.wait_for(guild.fetch_member(interaction.user.id), timeout=15)
-                existentes = [c for c, st in tickets.listar_tickets(guild) if st.get("owner") == membro.id]
-                # Um canal recém-criado pode ainda não aparecer no cache do Discord.
+                    membro = await asyncio.wait_for(guild.fetch_member(usuario_id), timeout=15)
+                vinculados = [c for c, st in tickets.listar_tickets(guild) if st.get("owner") == usuario_id]
                 vinculado_id = row['ticket_channel_id'] or row['receipt_claim_channel']
-                if vinculado_id and not any(c.id == vinculado_id for c in existentes):
+                recente = self._tickets_recentes.get(chave)
+                if recente and monotonic()-recente[1] > 60:
+                    self._tickets_recentes.pop(chave,None)
+                    recente = None
+                if recente and not vinculado_id:
+                    vinculado_id = recente[0]
+                if vinculado_id and not any(c.id == vinculado_id for c in vinculados):
                     vinculado = guild.get_channel(vinculado_id)
                     if vinculado is None:
                         try:
-                            vinculado = await guild.fetch_channel(vinculado_id)
+                            vinculado = await asyncio.wait_for(guild.fetch_channel(vinculado_id), timeout=15)
                         except discord.NotFound:
                             vinculado = None
                     if (isinstance(vinculado, discord.TextChannel) and vinculado.guild.id == guild_id
-                            and tickets.ler_ticket(vinculado).get('owner') == membro.id):
-                        existentes.insert(0, vinculado)
-                if existentes:
-                    # Prioriza o canal já associado a este prêmio, se houver mais de um ticket.
-                    canal = next((c for c in existentes if c.id == vinculado_id), existentes[0])
+                            and tickets.ler_ticket(vinculado).get('owner') == usuario_id):
+                        vinculados.insert(0, vinculado)
+                if vinculados:
+                    canal = next((c for c in vinculados if c.id == vinculado_id), vinculados[0])
                 else:
+                    # Compartilha a trava usada pela central normal de tickets quando disponível.
+                    criando = getattr(tickets, 'CRIANDO', None)
+                    if criando is not None:
+                        if usuario_id in criando:
+                            return "⏳ A Central de Tickets já está criando seu atendimento. Tente novamente em instantes."
+                        criando.add(usuario_id)
+                        reserva_ticket = True
                     erro = tickets.checar_pode_abrir(guild, membro)
                     if erro:
-                        return await responder(erro)
+                        return erro
                     cat = tickets.CATEGORIAS["outros"]
-                    painel = await self.buscar_canal(guild, CANAL_PAINEL)
-                    categoria = tickets.resolver_categoria(guild, cat, painel.category)
+                    painel = guild.get_channel(CANAL_PAINEL)
+                    categoria = tickets.resolver_categoria(guild, cat, getattr(painel, 'category', None))
+                    if categoria is None:
+                        painel = await self.buscar_canal(guild, CANAL_PAINEL)
+                        categoria = tickets.resolver_categoria(guild, cat, painel.category)
                     bot_membro = guild.me or await guild.fetch_member(self.bot.user.id)
                     overwrites = {
                         guild.default_role: discord.PermissionOverwrite(view_channel=False),
@@ -1911,44 +2077,88 @@ class LuckyBlockRoyal(commands.Cog):
                     numero = tickets.proximo_numero()
                     canal = await guild.create_text_channel(
                         name=f"resgate-lucky-{numero:04d}", category=categoria,
-                        topic=f"owner={membro.id};cat=outros;num={numero}",
-                        overwrites=overwrites, reason=f"Resgate Lucky Block #{abertura_id} / {membro.id}")
+                        topic=f"owner={usuario_id};cat=outros;num={numero}",
+                        overwrites=overwrites, reason=f"Resgate Lucky Block #{abertura_id} / {usuario_id}")
                     criado = True
-                    tickets.salvar_estado(canal.id, owner=membro.id, cat="outros", num=numero,
+                    # Protege contra o atraso da atualização do cache do gateway.
+                    self._tickets_recentes[chave] = (canal.id, monotonic())
+                    if len(self._tickets_recentes) > 256:
+                        self._tickets_recentes = {k:v for k,v in self._tickets_recentes.items() if monotonic()-v[1] <= 60}
+                    tickets.salvar_estado(canal.id, owner=usuario_id, cat="outros", num=numero,
                         prio="normal", claim=None, claim_ts=None, locked=False, decisao=None,
                         respostas=[["Assunto", f"Resgate Lucky Block LB-{abertura_id:06d}"],
                                   ["Solicitação", "Validação de premiação do Lucky Block"]],
                         notas=[], card_id=None)
-                ok = await self.verificar_e_publicar_comprovante(canal, abertura_id, membro.id)
-            if ok:
-                await responder((f"✅ Ticket de resgate criado: {canal.mention}. Seu comprovante já está disponível para a equipe."
-                                 if criado else f"✅ Seu comprovante foi vinculado ao ticket {canal.mention}."))
-            else:
-                await responder(f"⚠️ Não foi possível vincular o comprovante `LB-{abertura_id:06d}` ao ticket {canal.mention}. "
-                                "O registro pode estar em processamento ou associado a outro ticket. Tente novamente ou avise a equipe.")
+                link = f"[Acessar meu ticket](https://discord.com/channels/{guild_id}/{canal.id})"
+                ok = await asyncio.wait_for(self.verificar_e_publicar_comprovante(canal, abertura_id, usuario_id), timeout=45)
+                if ok:
+                    return (f"✅ {'Ticket de resgate criado' if criado else 'Comprovante vinculado ao ticket'}! "
+                            f"Seu registro `LB-{abertura_id:06d}` já está disponível para a equipe.\n{link}")
+                return (f"⚠️ O registro `LB-{abertura_id:06d}` ainda está em processamento ou vinculado a outro ticket. "
+                        f"Tente novamente ou consulte a equipe.\n{link}")
+            finally:
+                if reserva_ticket:
+                    tickets.CRIANDO.discard(usuario_id)
+                lock.release()
+        except discord.Forbidden:
+            LOG.exception("Permissão insuficiente ao resgatar LB-%06d", abertura_id)
+            return "❌ Não consegui acessar ou criar o ticket. Avise a equipe para revisar as permissões do bot. Sua premiação continua registrada."
+        except discord.NotFound:
+            LOG.exception("Membro/canal não localizado no resgate LB-%06d", abertura_id)
+            return "❌ Não consegui localizar seu atendimento ou sua conta no servidor. Sua premiação continua registrada."
         except Exception:
             LOG.exception("Falha ao abrir ticket de prêmio LB-%06d", abertura_id)
-            await responder((f"⚠️ Ticket {canal.mention} disponível, mas não consegui confirmar o comprovante `LB-{abertura_id:06d}`. "
-                             "Tente solicitar novamente ou avise a equipe." if canal is not None else
-                             "❌ Não consegui abrir o ticket. Tente novamente ou avise a equipe; sua premiação continua registrada."))
+            if canal is not None:
+                return (f"⚠️ Ticket disponível, mas não consegui confirmar o comprovante `LB-{abertura_id:06d}`. "
+                        f"Tente solicitar novamente.\n[Acessar meu ticket](https://discord.com/channels/{guild_id}/{canal.id})")
+            return "❌ Não consegui abrir o ticket. Tente novamente ou avise a equipe; sua premiação continua registrada."
         finally:
-            # O usuário não precisa aguardar o cartão administrativo nem a notificação de cargos.
             if criado and canal is not None:
-                async def publicar_card():
-                    try:
-                        await tickets.atualizar_card(canal)
-                    except Exception:
-                        LOG.exception("Ticket Lucky criado, mas card de ticket falhou")
+                async def finalizar_ticket():
+                    async def publicar_card():
+                        try:
+                            await tickets.atualizar_card(canal)
+                        except Exception:
+                            LOG.exception("Ticket Lucky criado, mas card de ticket falhou")
+                    async def notificar_ticket():
+                        try:
+                            await canal.send(membro.mention + " " + " ".join(
+                                f"<@&{id_}>" for id_ in tickets.cargos_para_notificar("outros")),
+                                allowed_mentions=discord.AllowedMentions(users=True, roles=True, everyone=False))
+                        except Exception:
+                            LOG.exception("Ticket Lucky criado, mas notificação falhou")
+                    await asyncio.gather(publicar_card(), notificar_ticket())
+                self.executar_em_fundo(finalizar_ticket(), f"ticket-{abertura_id}")
 
-                async def notificar_ticket():
-                    try:
-                        await canal.send(membro.mention + " " + " ".join(
-                            f"<@&{id_}>" for id_ in tickets.cargos_para_notificar("outros")),
-                            allowed_mentions=discord.AllowedMentions(users=True, roles=True, everyone=False))
-                    except Exception:
-                        LOG.exception("Ticket Lucky criado, mas notificação falhou")
-
-                await asyncio.gather(publicar_card(), notificar_ticket())
+    @commands.command(name="luckysolicitar")
+    async def luckysolicitar(self, ctx: commands.Context, abertura_id: str):
+        """Resgate real de registro próprio, inclusive por DM, sem depender de botões."""
+        entrada = abertura_id.strip().upper()
+        if entrada.startswith("LB-"):
+            entrada = entrada[3:]
+        if not entrada.isdecimal() or not 0 < int(entrada) < 2**63:
+            return await ctx.send("❌ Informe o protocolo. Ex.: `!luckysolicitar LB-003580`.", allowed_mentions=discord.AllowedMentions.none())
+        try:
+            guild = await self.guild_oficial()
+        except Exception:
+            LOG.exception("Servidor oficial indisponível no comando de resgate")
+            return await ctx.send("❌ Servidor oficial indisponível. Sua premiação continua registrada.")
+        if ctx.guild and ctx.guild.id != guild.id:
+            return await ctx.send("❌ Use este comando no servidor oficial ou na DM do bot.")
+        # Não exponha dados do comprovante nem link privado no canal público.
+        if ctx.guild:
+            await self.apagar_comando(ctx)
+            aviso = await ctx.send("⏳ Processando sua solicitação...", delete_after=60)
+            texto = await self.resgatar_premio(guild.id, int(entrada), ctx.author.id)
+            try:
+                await ctx.author.send(texto, allowed_mentions=discord.AllowedMentions.none())
+                await aviso.edit(content="📩 Confira o resultado do resgate nas suas DMs.")
+            except discord.HTTPException:
+                await aviso.edit(content="📩 Verifique seus tickets no servidor. Se necessário, habilite as DMs e use o comando novamente ou fale com a equipe.")
+            return
+        msg = await ctx.send("⏳ Localizando seu comprovante...")
+        texto = await self.resgatar_premio(guild.id, int(entrada), ctx.author.id)
+        await msg.edit(content=texto, allowed_mentions=discord.AllowedMentions.none())
 
     async def interagir(self, interaction: discord.Interaction, acao: str):
         if interaction.guild is None or interaction.channel_id != CANAL_PAINEL:
@@ -1986,18 +2196,22 @@ class LuckyBlockRoyal(commands.Cog):
                         except Exception:
                             LOG.exception("Falha na etapa %s do ganho #%s", nome, resultado['id'])
 
-                    # A reserva já foi confirmada; efeitos não alteram o sorteio.
-                    await self.suspense(interaction, resultado['raridade'])
-                    await asyncio.gather(
-                        etapa("resultado", resultado_imediato()),
-                        etapa("anúncio público", self.anuncio(interaction.guild, resultado['id'])),
-                        etapa("DM", self.mandar_dm_vencedor(interaction.user, resultado)),
-                    )
-                    if premio['cargo_id'] and isinstance(interaction.user, discord.Member):
-                        await etapa("cargo", self.ajustar_cargo(interaction.guild, interaction.user, resultado))
-                        await etapa("atualizar anúncio", self.atualizar_anuncio(interaction.guild, resultado['id']))
-                    await etapa("comprovante", self.comprovante_em_ticket_existente(interaction.guild, interaction.user.id, resultado['id']))
-
+                    # Resultado privado tem prioridade; efeitos independentes não bloqueiam o clique.
+                    async def efeitos_ganho():
+                        tarefas = [etapa("DM", self.mandar_dm_vencedor(interaction.user, resultado))]
+                        if anunciar_premio(resultado['codigo']):
+                            tarefas.append(etapa("anúncio público", self.anuncio(interaction.guild, resultado['id'])))
+                        if premio['cargo_id'] and isinstance(interaction.user, discord.Member):
+                            tarefas.append(etapa("cargo", self.ajustar_cargo(interaction.guild, interaction.user, resultado)))
+                        await asyncio.gather(*tarefas)
+                        if premio['cargo_id'] and anunciar_premio(resultado['codigo']):
+                            await etapa("atualizar anúncio", self.atualizar_anuncio(interaction.guild, resultado['id']))
+                        await etapa("comprovante", self.comprovante_em_ticket_existente(interaction.guild, interaction.user.id, resultado['id']))
+                    try:
+                        await self.suspense(interaction, resultado['raridade'])
+                        await resultado_imediato()
+                    finally:
+                        self.executar_em_fundo(efeitos_ganho(), f"ganho-{resultado['id']}")
                 else:
                     texto = "A caixa veio vazia, boa sorte na próxima!"
                     if resultado["sem_estoque"]:
@@ -2052,7 +2266,7 @@ class LuckyBlockRoyal(commands.Cog):
             await interaction.followup.send("❌ Ação inválida.", ephemeral=True)
         except Exception:
             LOG.exception("Erro em interação Lucky Block (%s)", acao)
-            await interaction.followup.send("❌ Erro interno do Lucky Block. Consulte o log do bot.", ephemeral=True)
+            await interaction.followup.send("❌ Erro interno do Lucky Block. Consulte o log do bot. Se houve uma vitória, ela continua registrada no seu histórico.", ephemeral=True)
 
     async def resumo_estoques(self, guild_id: int, pagina=None) -> str:
         await self.garantir_guild(guild_id)
@@ -2295,7 +2509,7 @@ class LuckyBlockRoyal(commands.Cog):
                 f'✅ `LB-{abertura_id:06d}` aprovado. Ainda aguarda entrega.', ephemeral=True)
         if acao == 'entregar':
             row = await self.bot.pool.fetchrow("""UPDATE lucky_wins
-                SET status='delivered',delivered_at=NOW(),delivered_by=$3,role_pending=FALSE,public_refresh_pending=TRUE
+                SET status='delivered',delivered_at=NOW(),delivered_by=$3,role_pending=FALSE,public_refresh_pending=(public_pending OR public_message_id IS NOT NULL)
                 WHERE guild_id=$1 AND opening_id=$2 AND status='pending'
                   AND ($4::bool = FALSE OR (validated_at IS NOT NULL AND review_reason IS NULL))
                 RETURNING opening_id,ticket_channel_id""",
@@ -2354,13 +2568,21 @@ class LuckyBlockRoyal(commands.Cog):
             try:
                 mensagem = await canal.fetch_message(antigo)
                 view = PainelLucky()
-                if getattr(mensagem.flags, "is_components_v2", False):
-                    await mensagem.edit(view=view, **anexo_edicao(view))
-                else:
-                    await mensagem.edit(content=None, embeds=[], view=view, **anexo_edicao(view))
+                anexos = {}
+                try:
+                    anexos = anexo_edicao(view)
+                    extras = {} if getattr(mensagem.flags, "is_components_v2", False) else {"content": None, "embeds": []}
+                    await mensagem.edit(view=view, **extras, **anexos)
+                finally:
+                    for arquivo in anexos.get("attachments", []):
+                        if isinstance(arquivo, discord.File):
+                            arquivo.close()
                 return await ctx.send(f"✅ Painel atualizado em {canal.mention}.")
-            except (discord.NotFound, discord.HTTPException):
-                LOG.warning("Painel anterior inacessível; criando outro")
+            except discord.NotFound:
+                LOG.warning("Painel anterior excluído ou em outro canal; criando outro")
+            except (discord.HTTPException, OSError):
+                LOG.exception("Não foi possível atualizar o painel existente")
+                return await ctx.send("❌ Não consegui atualizar o painel existente. Confira as permissões e os assets; nenhum painel duplicado foi criado.")
         view = PainelLucky()
         msg = await enviar_layout(canal.send, view, allowed_mentions=discord.AllowedMentions.none())
         await self.bot.pool.execute("UPDATE lucky_settings SET panel_message_id=$2 WHERE guild_id=$1", ctx.guild.id, msg.id)
@@ -2411,7 +2633,7 @@ class LuckyBlockRoyal(commands.Cog):
             return
         await self.apagar_comando(ctx)
         row = await self.bot.pool.fetchrow("""UPDATE lucky_wins SET status='delivered',
-            delivered_at=NOW(),delivered_by=$3,role_pending=FALSE,public_refresh_pending=TRUE WHERE opening_id=$1 AND guild_id=$2
+            delivered_at=NOW(),delivered_by=$3,role_pending=FALSE,public_refresh_pending=(public_pending OR public_message_id IS NOT NULL) WHERE opening_id=$1 AND guild_id=$2
             AND status='pending' AND ($4::bool = FALSE OR (validated_at IS NOT NULL AND review_reason IS NULL))
             RETURNING user_id,reward_code""",
             abertura_id, ctx.guild.id, ctx.author.id, EXIGIR_APROVACAO_ENTREGA_MANUAL)
@@ -2429,6 +2651,9 @@ class LuckyBlockRoyal(commands.Cog):
         if not await self.exigir_dono(ctx):
             return
         await self.apagar_comando(ctx)
+        codigo = await self.bot.pool.fetchval("SELECT reward_code FROM lucky_wins WHERE guild_id=$1 AND opening_id=$2", ctx.guild.id, abertura_id)
+        if codigo is not None and not anunciar_premio(codigo):
+            return await self.dm(ctx, texto="ℹ️ O anúncio público está desativado para esta recompensa.")
         enviado = await self.anuncio(ctx.guild, abertura_id)
         await self.dm(ctx, texto="✅ Anúncio publicado." if enviado else "ℹ️ Registro inexistente, já anunciado ou temporariamente pendente. Consulte os logs/diagnóstico.")
 
@@ -2654,7 +2879,24 @@ class LuckyBlockRoyal(commands.Cog):
             return
         await self.apagar_comando(ctx)
         guild = ctx.guild or await self.guild_oficial()
-        linhas = ["**Diagnóstico Lucky Block — privado**"]
+        linhas = ["**Diagnóstico Lucky Block — privado**", f"discord.py: {discord.__version__}",
+                  f"Resgate por listener: ativo • Central Tickets: {'OK' if self.bot.get_cog('TicketsCog') else 'INDISPONÍVEL'}",
+                  f"Anúncios habilitados: {sum(anunciar_premio(c) for c in PREMIACOES)}/{len(PREMIACOES)}"]
+        try:
+            tickets = importlib.import_module("cogs.tickets")
+            funcoes = ("listar_tickets", "ler_ticket", "checar_pode_abrir", "resolver_categoria",
+                       "proximo_numero", "salvar_estado", "atualizar_card", "cargos_para_notificar")
+            ausentes = [f for f in funcoes if not callable(getattr(tickets, f, None))]
+            linhas.append("Integração de tickets: " + ("⚠️ Ausentes: " + ', '.join(ausentes) if ausentes else "✅ Funções encontradas"))
+            categoria = tickets.resolver_categoria(guild, tickets.CATEGORIAS["outros"], None)
+            if categoria is not None:
+                perms = categoria.permissions_for(guild.me or await guild.fetch_member(self.bot.user.id))
+                faltam = [p for p in ("view_channel", "manage_channels", "manage_roles", "send_messages", "read_message_history") if not getattr(perms, p)]
+                linhas.append("Categoria de resgate: " + ("⚠️ " + ', '.join(faltam) if faltam else "✅ OK"))
+            else:
+                linhas.append("⚠️ Categoria de tickets não encontrada; confira o fallback do painel.")
+        except Exception as exc:
+            linhas.append(f"❌ Integração de tickets: {type(exc).__name__}")
         for nome, id_ in (("Painel", CANAL_PAINEL), ("Registros", CANAL_REGISTROS), ("Estoque", CANAL_ESTOQUE)):
             try:
                 canal = await self.buscar_canal(guild, id_)
@@ -2707,6 +2949,7 @@ class LuckyBlockRoyal(commands.Cog):
                       "\n`!painelresgateslucky` · `!luckypendentes` · `!luckyauditoria` (dono)"
                       "\n`!luckycolecao` · `!luckyranking` · `!luckymeta`"
                       "\n`!luckyperfil` · `!luckyalbum` · `!luckymarcos` · `!luckydesafio` · `!luckycatalogo`"
+                      "\n`!luckysolicitar LB-ID` (resgate real por DM, somente do próprio vencedor)"
                       "\n`!luckypremiacoes` · `!luckycatalogolog`")
             return await self.dm(ctx, texto=texto)
         if codigo in ('abertura','revelacao'):
@@ -2779,7 +3022,7 @@ class LuckyBlockRoyal(commands.Cog):
                     conteudo = texto_anuncio_premio(
                         ctx.author.id, premio["nome"], premio["raridade"], "LB-000000")
                     view = cartao("<a:luck:1575023399833567272> PRÊMIO ESPECIAL ENCONTRADO!", conteudo,
-                        banner_anuncio_premio(premio["raridade"], premio["banner"]), teste=True)
+                        banner_anuncio_premio(premio["raridade"], premio["banner"]), teste=True, raridade=premio["raridade"])
                 else:
                     view = mensagem_premio(ctx.guild.id if ctx.guild else 0,
                                            teste_abertura, teste=True)
@@ -2827,7 +3070,7 @@ class LuckyBlockRoyal(commands.Cog):
         texto = texto_anuncio_premio(ctx.author.id, premio["nome"],
                                      premio["raridade"], "LB-000000")
         banner = banner_anuncio_premio(premio["raridade"], premio["banner"])
-        view_publica = cartao(titulo, texto, banner, teste=True)
+        view_publica = cartao(titulo, texto, banner, teste=True, raridade=premio["raridade"])
         try:
             canal = await self.buscar_canal(guild, CANAL_REGISTROS)
             # Sem @everyone ou outras menções reais. Nunca cria comprovante.
@@ -2844,6 +3087,6 @@ class LuckyBlockRoyal(commands.Cog):
 
 async def setup(bot: commands.Bot) -> None:
     if not all(hasattr(discord.ui, nome) for nome in
-               ("LayoutView", "Container", "TextDisplay", "MediaGallery", "ActionRow", "DynamicItem")):
+               ("LayoutView", "Container", "TextDisplay", "MediaGallery", "ActionRow")):
         raise RuntimeError("Lucky Block exige discord.py 2.6+ com Components V2")
     await bot.add_cog(LuckyBlockRoyal(bot))
