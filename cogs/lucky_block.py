@@ -225,20 +225,20 @@ PREMIACOES = {
     ),
 
     # --------------------------------------------------------
-        # 09 - Salve da Kananda
-        # RARIDADE: RARA | CHANCE: 10.00%
+        # 09 - Netflix 7 dias
+        # RARIDADE: LENDARIA | CHANCE: 0.040%
         # --------------------------------------------------------
     
-        "salve_kananda": dict(
-            nome="Salve da Kananda",
-            raridade="rare",
-            chance="10.00",
+        "Netflix_7_dias": dict(
+            nome="Netflix 7 dias",
+            raridade="legendary",
+            chance="0.040",
             estoque=1,
             cargo_id=0,
-            banner="salve_kananda",
+            banner="netflix_7_dias",
             ativo=True,
             anunciar=True,  # Anunciar no canal de registros?
-            descricao="Um presente especial da Kananda.",
+            descricao="Netflix 7 dias.",
         ),
 
     # --------------------------------------------------------
