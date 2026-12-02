@@ -1,0 +1,23 @@
+name: Royal - testes
+
+on:
+  push:
+    branches: [melhorias/estabilidade-royal]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Checar sintaxe
+        run: python -m compileall -q main.py painel.py portal_ext.py royal_features.py cogs utils tests
+      - name: Rodar testes unitários
+        run: python -m unittest discover -s tests -v

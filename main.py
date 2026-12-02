@@ -1,7 +1,6 @@
 import asyncio
 import logging
 import os
-from pathlib import Path
 
 import asyncpg
 import discord
@@ -12,13 +11,11 @@ from painel import start_painel
 from royal_features import award_message
 from utils.components_v2 import install_components_v2
 from utils.monitoring import install_monitor
+from utils.readiness import BOT_EXTENSIONS
 
 load_dotenv()
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger('sants.bot')
-
-BASE_DIR = Path(__file__).resolve().parent
-COGS_DIR = BASE_DIR / 'cogs'
 
 intents = discord.Intents.default()
 intents.message_content = True
@@ -93,18 +90,13 @@ async def setup_hook():
         except Exception:
             logger.exception('❌ Falha ao conectar ao PostgreSQL')
 
-    if not COGS_DIR.is_dir():
-        logger.error('❌ Pasta de cogs não encontrada: %s', COGS_DIR)
-    else:
-        for arquivo in sorted(COGS_DIR.glob('*.py')):
-            if arquivo.name.startswith('_'):
-                continue
-            extensao = f'cogs.{arquivo.stem}'
-            try:
-                await bot.load_extension(extensao)
-                logger.info('📦 Cog carregado: %s', extensao)
-            except Exception:
-                logger.exception('❌ Erro ao carregar %s', extensao)
+    # A lista explícita impede que cópias e módulos arquivados sejam ativados.
+    for extensao in BOT_EXTENSIONS:
+        try:
+            await bot.load_extension(extensao)
+            logger.info('📦 Cog carregado: %s', extensao)
+        except Exception:
+            logger.exception('❌ Erro ao carregar %s', extensao)
 
     if 'cogs.insignias_royal' in bot.extensions:
         logger.info('✅ Insígnias carregadas | previainsignias=%s | painelinsignias=%s',

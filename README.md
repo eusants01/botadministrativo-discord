@@ -57,7 +57,7 @@ O projeto foi configurado para a Família Royal. Para usar em outro servidor, aj
    python -m pip install -r requirements.txt
    ```
 
-2. Configure as variáveis abaixo no ambiente de execução ou em um arquivo `.env` local. Os valores são exemplos.
+2. Copie [`.env.example`](.env.example) para `.env` e preencha os valores do seu ambiente. No deploy, use as variáveis do provedor. Os valores abaixo são exemplos.
 
    ```dotenv
    DISCORD_TOKEN=token_do_bot
@@ -71,6 +71,12 @@ O projeto foi configurado para a Família Royal. Para usar em outro servidor, aj
 3. No Portal de Desenvolvedores do Discord, habilite **Server Members Intent** e **Message Content Intent**. Dê ao bot só as permissões necessárias para os módulos ativados. Para a auditoria dos eventos que dependem do Discord, inclua **Ver Registro de Auditoria**.
 4. Inicie o bot e o portal com `python main.py`. A porta padrão do portal é `8000`; o login usa cookies seguros e requer HTTPS.
 
+## Verificação
+
+- Execute `python -m unittest discover -s tests -v` para rodar os testes unitários, sem credenciais de produção.
+- O endpoint `GET /healthz` retorna `200` quando o Discord, os módulos e o PostgreSQL estão prontos; caso contrário, retorna `503`. Use essa rota para verificar a prontidão do serviço.
+- Para ativar um novo módulo do Discord, adicione-o à lista explícita em [`utils/readiness.py`](utils/readiness.py).
+
 ## Estrutura
 
 | Caminho | Responsabilidade |
@@ -79,6 +85,6 @@ O projeto foi configurado para a Família Royal. Para usar em outro servidor, aj
 | [`cogs/`](cogs/) | Sistemas e painéis do Discord. |
 | [`painel.py`](painel.py) e [`royal_features.py`](royal_features.py) | Portal, autenticação, perfis e recursos da comunidade. |
 | [`royal_site.html`](royal_site.html) e [`assets/`](assets/) | Interface do portal e arquivos visuais. |
-| [`.github/workflows/commit-monitor.yml`](.github/workflows/commit-monitor.yml) | Verificação de sintaxe e monitor de commits. |
+| [`.github/workflows/`](.github/workflows/) | Testes, verificação de sintaxe e monitor de commits. |
 
 Desenvolvido por **Daniel (Sants)** · [GitHub](https://github.com/eusants01)

@@ -21,6 +21,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from royal_features import install as install_royal_features
+from utils.readiness import is_service_ready
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 
 LOG = logging.getLogger("royal.site")
@@ -134,6 +135,16 @@ async def profile_db():
 
 app = FastAPI(title="Família Royal — Portal Oficial", docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/assets", StaticFiles(directory=str(BASE / "assets")), name="assets")
+
+
+@app.get("/healthz", include_in_schema=False)
+async def healthz():
+    ready = await is_service_ready(_bot)
+    return JSONResponse(
+        {"status": "ready" if ready else "not_ready"},
+        status_code=200 if ready else 503,
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.exception_handler(HTTPException)
