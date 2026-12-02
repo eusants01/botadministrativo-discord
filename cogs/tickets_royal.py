@@ -48,9 +48,14 @@ def ids_ambiente(chave: str) -> list[int]:
     return resultado
 
 
-# Denúncias contra a própria equipe só podem ser geridas pela Corregedoria
-# informada aqui (ou pelo proprietário do servidor, por segurança).
-CARGOS_CORREGEDORIA = ids_ambiente("ROYAL_TICKETS_CORREGEDORIA_ROLE_IDS")
+# Denúncias contra a equipe ficam restritas aos revisores e ao proprietário.
+# A configuração antiga é lida somente se a nova ainda não tiver sido definida.
+_CHAVE_REVISORES = "ROYAL_TICKETS_REVIEWER_ROLE_IDS"
+CARGOS_REVISORES = ids_ambiente(
+    _CHAVE_REVISORES
+    if _CHAVE_REVISORES in os.environ
+    else "ROYAL_TICKETS_CORREGEDORIA_ROLE_IDS"
+)
 TEMA_PADRAO = os.getenv("ROYAL_TICKETS_TEMA", "natal").strip().lower()
 # Estas são VARIÁVEIS DE AMBIENTE (sem extensão .png no nome).
 # Arquivos PNG que já estão no repositório são detectados separadamente.
@@ -69,7 +74,7 @@ CANAL_LOGS_ID = 1555446279033589770  # Encerramentos e transcrições
 # Opcional: canal privado separado para auditoria das ações. 0 = mesmo canal.
 CANAL_LOGS_ACOES_ID = 0
 # Denúncias confidenciais são registradas apenas no PostgreSQL.
-# Consulte via !ticketlogs (Corregedoria / proprietário).
+# Consulte via !ticketlogs (revisores / proprietário).
 LIMITE_LOGS_CONSULTA = 100
 AUDITAR_EDICOES_EXCLUSOES = True  # Conteúdo apenas na auditoria privada do PostgreSQL
 VERSAO_CARD = 2
@@ -258,7 +263,6 @@ Recebemos o seu pedido de cargo no **E.B**.
             "label": "Divisão ou instituição",
             "placeholder": "Em qual divisão/instituição você quer o cargo?",
             "opcoes": [
-                ("CGEx", "Solicitar cargo no CGEx", "<:CGEx:1560374896138256524>"),
                 ("AFEx", "Solicitar cargo no AFEx", "<:AFEx:1560375341145391196>"),
                 ("PJ",   "Solicitar cargo no Poder Judiciário", "<:pj:1564669592540942416>"),
                 ("Outra instituição", "Informe qual no formulário", "📌"),
@@ -675,7 +679,7 @@ def autorizado_no_ticket(membro, t: dict) -> bool:
     if ticket_confidencial(t):
         if membro.id == membro.guild.owner_id:
             return True
-        return any(r.id in CARGOS_CORREGEDORIA for r in membro.roles)
+        return any(r.id in CARGOS_REVISORES for r in membro.roles)
     return eh_staff(membro)
 
 
@@ -1000,7 +1004,7 @@ def slug(texto: str, limite: int = 20) -> str:
 
 
 def nome_canal(chave: str, respostas: list, numero: int) -> str:
-    """Ex.: cargo-eb-cgex-0007 (a escolha do menu entra no nome do canal)."""
+    """Ex.: cargo-eb-afex-0007 (a escolha do menu entra no nome do canal)."""
     partes = [chave.replace("_", "-")]
     esc = CATEGORIAS.get(chave, {}).get("escolha")
     if esc and respostas and respostas[0][0] == esc["label"]:
@@ -1309,7 +1313,7 @@ def criar_card_v2(canal: discord.TextChannel, t: dict, *, compacto=True) -> disc
         texto = (f"Olá, <@{t['owner']}>! Seu atendimento foi registrado. "
                  "Envie os detalhes ou provas necessárias neste canal. Acompanhe a etapa acima.")
         if ticket_confidencial(t):
-            texto += "\n> `🔒` Atendimento reservado à Corregedoria."
+            texto += "\n> `🔒` Atendimento reservado à equipe de revisão."
         blocos.append(discord.ui.TextDisplay(texto))
     elif cat.get("mensagem"):
         texto = cat["mensagem"].replace("{usuario}", f"<@{t['owner']}>").strip()
@@ -1960,7 +1964,7 @@ async def _criar_ticket(
     }
     dados_contexto = {"cat": chave, "respostas": respostas}
     confidencial = ticket_confidencial(dados_contexto)
-    cargos_visiveis = CARGOS_CORREGEDORIA if confidencial else CARGOS_STAFF
+    cargos_visiveis = CARGOS_REVISORES if confidencial else CARGOS_STAFF
     for cargo_id in dict.fromkeys(cargos_visiveis):
         cargo = guild.get_role(cargo_id)
         if cargo:
@@ -2039,9 +2043,9 @@ async def _criar_ticket(
     await interaction.followup.send(embed=confirmacao, ephemeral=True)
 
     if confidencial:
-        pings = (" ".join(f"<@&{r}>" for r in CARGOS_CORREGEDORIA)
+        pings = (" ".join(f"<@&{r}>" for r in CARGOS_REVISORES)
                  or f"<@{guild.owner_id}>")
-        allowed = discord.AllowedMentions(users=True, roles=bool(CARGOS_CORREGEDORIA))
+        allowed = discord.AllowedMentions(users=True, roles=bool(CARGOS_REVISORES))
     else:
         pings = " ".join(f"<@&{r}>" for r in cargos_para_notificar(chave))
         allowed = discord.AllowedMentions(users=True, roles=True)
@@ -2614,7 +2618,7 @@ class TicketControls(discord.ui.View):
         if t.get("claim"):
             mencao = f"<@{t['claim']}>"
         elif ticket_confidencial(t):
-            mencao = " ".join(f"<@&{r}>" for r in CARGOS_CORREGEDORIA) or f"<@{interaction.guild.owner_id}>"
+            mencao = " ".join(f"<@&{r}>" for r in CARGOS_REVISORES) or f"<@{interaction.guild.owner_id}>"
         else:
             ids = cargos_para_notificar(t.get("cat", "")) or list(CARGOS_STAFF)
             mencao = " ".join(f"<@&{r}>" for r in ids)
@@ -3357,8 +3361,8 @@ def embed_config(guild: discord.Guild, bot: commands.Bot) -> discord.Embed:
         return "\n".join(out)
 
     embed.add_field(name="🛡️ Cargos staff", value=cargos_txt(CARGOS_STAFF), inline=False)
-    embed.add_field(name="🔒 Cargos da Corregedoria",
-                    value=cargos_txt(CARGOS_CORREGEDORIA) if CARGOS_CORREGEDORIA
+    embed.add_field(name="🔒 Cargos de revisão",
+                    value=cargos_txt(CARGOS_REVISORES) if CARGOS_REVISORES
                           else "⚠️ Não configurados; denúncias contra staff ficam restritas ao dono do servidor.",
                     inline=False)
     if CARGOS_NOTIFICAR:
@@ -3814,7 +3818,7 @@ class TicketsCog(commands.Cog):
                     if nivel > nivel_antigo:
                         confidencial = ticket_confidencial(t)
                         if confidencial:
-                            destinatarios = (" ".join(f"<@&{r}>" for r in CARGOS_CORREGEDORIA)
+                            destinatarios = (" ".join(f"<@&{r}>" for r in CARGOS_REVISORES)
                                              or f"<@{guild.owner_id}>")
                         else:
                             destinatarios = " ".join(f"<@&{r}>" for r in cargos_para_notificar(t.get("cat", "")))
@@ -4052,8 +4056,8 @@ class TicketsCog(commands.Cog):
         """Recupera um transcript arquivado; entrega por DM para não vazar dados."""
         if _POOL is None or not ctx.guild:
             return await ctx.send("❌ PostgreSQL indisponível ou comando fora do servidor.")
-        corregedoria = isinstance(ctx.author, discord.Member) and (ctx.author.id == ctx.guild.owner_id or any(r.id in CARGOS_CORREGEDORIA for r in ctx.author.roles))
-        if not eh_staff(ctx.author) and not corregedoria:
+        revisor = isinstance(ctx.author, discord.Member) and (ctx.author.id == ctx.guild.owner_id or any(r.id in CARGOS_REVISORES for r in ctx.author.roles))
+        if not eh_staff(ctx.author) and not revisor:
             return await ctx.send("❌ Sem autorização.", delete_after=8)
         registro = await _POOL.fetchrow("""
             SELECT protocolo, arquivo_html, confidencial FROM royal_tickets_transcripts
@@ -4061,8 +4065,8 @@ class TicketsCog(commands.Cog):
         """, ctx.guild.id, numero)
         if not registro:
             return await ctx.send("📭 Não há transcrição arquivada com esse número.")
-        if (registro["confidencial"] and not corregedoria) or (not registro["confidencial"] and not eh_staff(ctx.author)):
-            return await ctx.send("🔒 Este histórico é reservado à Corregedoria.")
+        if (registro["confidencial"] and not revisor) or (not registro["confidencial"] and not eh_staff(ctx.author)):
+            return await ctx.send("🔒 Este histórico é reservado à equipe de revisão.")
         try:
             await ctx.author.send(
                 content=f"📄 Histórico arquivado • `{registro['protocolo']}`",
@@ -4078,7 +4082,7 @@ class TicketsCog(commands.Cog):
         """Entrega a auditoria recente de um protocolo por DM."""
         if not ctx.guild or _POOL is None or numero <= 0:
             return await ctx.send("❌ Use no servidor: `!ticketlogs número` (PostgreSQL necessário).")
-        if not eh_staff(ctx.author) and not (isinstance(ctx.author, discord.Member) and any(r.id in CARGOS_CORREGEDORIA for r in ctx.author.roles)):
+        if not eh_staff(ctx.author) and not (isinstance(ctx.author, discord.Member) and any(r.id in CARGOS_REVISORES for r in ctx.author.roles)):
             return await ctx.send("❌ Sem autorização.", delete_after=10)
         rows = await _POOL.fetch("""SELECT * FROM royal_tickets_audit WHERE guild_id=$1 AND ticket_no=$2
             ORDER BY id DESC LIMIT $3""", ctx.guild.id, numero, LIMITE_LOGS_CONSULTA)
@@ -4087,8 +4091,8 @@ class TicketsCog(commands.Cog):
         reservado = bool(await _POOL.fetchval("SELECT EXISTS(SELECT 1 FROM royal_tickets_audit WHERE guild_id=$1 AND ticket_no=$2 AND confidencial)", ctx.guild.id, numero))
         reservado = reservado or bool(await _POOL.fetchval("SELECT EXISTS(SELECT 1 FROM royal_tickets_transcripts WHERE guild_id=$1 AND ticket_no=$2 AND confidencial)", ctx.guild.id, numero))
         reservado = reservado or any(int(t.get("num") or 0)==numero and ticket_confidencial(t) for _,t in listar_tickets(ctx.guild))
-        if (reservado and not (ctx.author.id == ctx.guild.owner_id or any(r.id in CARGOS_CORREGEDORIA for r in ctx.author.roles))) or (not reservado and not eh_staff(ctx.author)):
-            return await ctx.send("🔒 Auditoria reservada à Corregedoria.", delete_after=10)
+        if (reservado and not (ctx.author.id == ctx.guild.owner_id or any(r.id in CARGOS_REVISORES for r in ctx.author.roles))) or (not reservado and not eh_staff(ctx.author)):
+            return await ctx.send("🔒 Auditoria reservada à equipe de revisão.", delete_after=10)
         linhas = [f"ROYAL • AUDITORIA #{numero:04d} • últimos {len(rows)} eventos"]
         for r in reversed(rows):
             linhas.append(f"{r['criado_em'].astimezone(FUSO):%d/%m/%Y %H:%M:%S} | Evento {r['id']} | {r['acao']} | Ator {r['actor_id']} | Solicitante {r['owner_id']} | Canal {r['channel_id']}\n{r['detalhes']}")

@@ -27,7 +27,7 @@ INSIGNIAS = [
     {'nome': 'Tatah', 'cargo_id': 1555370356343312486, 'emoji': '🌙', 'titular_id': 1032084016196763688, 'descricao_curta': 'Confiança e proximidade.', 'descricao_completa': 'Distinção de confiança e proximidade, concedida a critério de Tatah.'},
     {'nome': 'Lívia', 'cargo_id': 1565443617651294278, 'emoji': '🎀', 'titular_id': 1399464764760920145, 'descricao_curta': 'Lealdade e consideração.', 'descricao_completa': 'Expressa lealdade, consideração e vínculos pessoais.'},
     {'nome': 'Nathy', 'cargo_id': 1565443626002026526, 'emoji': '🌵', 'titular_id': 775086637386301524, 'descricao_curta': 'Tengo lengo tengo', 'descricao_completa': 'Simboliza amizade, proximidade e lealdade.'},
-    {'nome': 'Soso', 'cargo_id': 1565942565767745699, 'emoji': '🌺', 'titular_id': 1525265476425355337, 'descricao_curta': 'Lealdade e consideração.', 'descricao_completa': 'Representa lealdade e consideração pessoal de um corregedor.'},
+    {'nome': 'Soso', 'cargo_id': 1565942565767745699, 'emoji': '🌺', 'titular_id': 1525265476425355337, 'descricao_curta': 'Lealdade e consideração.', 'descricao_completa': 'Representa lealdade e consideração.'},
     {'nome': "Sant's", 'cargo_id': 1554376496196493342, 'emoji': '👑', 'titular_id': 925863471902503033, 'descricao_curta': 'Criador da Família Royal.', 'descricao_completa': "Distinção pessoal de Sant's, criador da Família Royal. Sua concessão depende de sua autorização."},
     {'nome': 'Ruan', 'cargo_id': 1554376496548941894, 'emoji': '🛡️', 'titular_id': 1348504492345397358, 'descricao_curta': 'Lealdade e consideração.', 'descricao_completa': 'Símbolo de lealdade e consideração pessoal.'},
     {'nome': 'Pato', 'cargo_id': 1556147238986711070, 'emoji': '🦆', 'titular_id': 1459320617852731635, 'descricao_curta': 'quack quack.', 'descricao_completa': 'Expressa amizade e estima pessoal, concedida a critério de Pato.'},
@@ -37,8 +37,8 @@ INSIGNIAS = [
     {'nome': 'Hanz', 'cargo_id': 1564041775000064060, 'emoji': '🔥', 'titular_id': 1004088774810144859, 'descricao_curta': 'Lealdade e consideração.', 'descricao_completa': 'Representa lealdade e consideração pessoal.'},
     {'nome': 'Gostosãodanaty', 'cargo_id': 1565441465243541625, 'emoji': '⚖️', 'titular_id': 529781932976898058, 'descricao_curta': 'Justiça e integridade.', 'descricao_completa': 'Insígnia pessoal de Teteu, juiz do Poder Judiciário, símbolo de justiça, integridade e respeito.'},
     {'nome': 'Golgos', 'cargo_id': 1565443033787277394, 'emoji': '🎥', 'titular_id': 525837977545605132, 'descricao_curta': 'Criatividade e influência.', 'descricao_completa': 'Distinção pessoal de Golgos, editor de vídeo e influenciador, associada à criatividade e à comunicação.'},
-    {'nome': 'Dark', 'cargo_id': 1565443625523880137, 'emoji': '🐦\u200d⬛', 'titular_id': 1089646065084534854, 'descricao_curta': 'Lealdade e consideração.', 'descricao_completa': 'Representa lealdade e consideração pessoal de um corregedor.'},
-    {'nome': 'PH', 'cargo_id': 1565942574676705330, 'emoji': '❄️', 'titular_id': 896496513251962992, 'descricao_curta': 'Esperança e perseverança', 'descricao_completa': 'Representa lealdade e consideração pessoal de um corregedor.'},
+    {'nome': 'Dark', 'cargo_id': 1565443625523880137, 'emoji': '🐦\u200d⬛', 'titular_id': 1089646065084534854, 'descricao_curta': 'Lealdade e consideração.', 'descricao_completa': 'Representa lealdade e consideração.'},
+    {'nome': 'PH', 'cargo_id': 1565942574676705330, 'emoji': '❄️', 'titular_id': 896496513251962992, 'descricao_curta': 'Esperança e perseverança', 'descricao_completa': 'Representa esperança e perseverança.'},
 ]
 
 INSIGNIAS_NATAL = {

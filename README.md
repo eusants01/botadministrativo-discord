@@ -15,7 +15,7 @@ O projeto reúne o **bot administrativo da Família Royal** e o **Portal Royal**
 | **Atendimento** | Organiza tickets por categoria e dá à equipe uma fila de chamados. Mantém histórico, transcrições, avaliações e relatórios de atendimento. |
 | **Auditoria** | Registra eventos configuráveis, como alterações em cargos, membros e canais. A equipe pode consultar o histórico e acompanhar a fila de entrega dos logs. |
 | **Sorteios** | Reúne criação, configuração e acompanhamento em painéis, com encerramento automático e ferramentas para a equipe. |
-| **Lucky Block** | Oferece aberturas por ciclo, coleção, ranking e metas comunitárias. Prêmios com estoque têm um fluxo de solicitação, validação e entrega. |
+| **Lucky Block** | Oferece 10 aberturas por ciclo, com recarga de 4 horas após a última abertura, além de coleção, ranking e metas comunitárias. Prêmios com estoque têm um fluxo de solicitação, validação e entrega. |
 | **Convites e portaria** | Recebe novos membros, acompanha convites e mostra rankings de indicações. |
 | **Benefícios e identidade da comunidade** | Reúne painéis de benefícios, histórico da Família, insígnias, notificações por cargos, eventos e votações. |
 
@@ -26,7 +26,7 @@ O bot usa comandos com prefixo **`!`** e painéis com **Discord Components V2** 
 O portal roda junto com o bot, via FastAPI, e usa o Discord como fonte de identidade.
 
 - **Área pública:** membros, equipe, perfis, insígnias, rankings, eventos e talentos da comunidade.
-- **Área autenticada:** login com Discord, edição do próprio perfil e ações como inscrição em eventos e interação com outros perfis.
+- **Área autenticada:** login com Discord para membros do servidor, edição do próprio perfil e ações como inscrição em eventos e interação com outros perfis.
 - **Gestão:** rotas restritas para administrar conteúdo e recursos do portal.
 
 O PostgreSQL guarda o estado de sistemas como tickets, sorteios, Lucky Block, auditoria e perfis. No módulo de auditoria, eventos ocorridos enquanto o bot está offline não são recuperados retroativamente.
