@@ -22,6 +22,8 @@
 <script defer="" src="/assets/noel/cards.js?v=3"></script>
 <script defer="" src="/assets/noel/v3.js?v=3"></script>
 <script defer="" src="/assets/noel/header.js?v=4"></script>
+<link rel="stylesheet" href="/assets/lucky-private.css?v=4.0"/>
+<script defer src="/assets/lucky-private.js?v=4.0"></script>
 </head>
 <body class="noel is-loading" data-royal-page="royal">
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
@@ -337,8 +339,16 @@
 
 <section class="section" id="lucky"><div class="wrap lucky-split">
 <img alt="Banner Lucky Block edição de Natal" class="lucky-art" loading="lazy" src="/assets/royal-christmas/lucky.webp"/>
-<div><span class="kicker">Lucky Block · Christmas Edition</span><h2>Uma caixa. <em>Uma surpresa.</em></h2><p>As Lucky Blocks da Royal estão no Discord. São 10 aberturas gratuitas por ciclo e renovação de 4 horas após a última abertura. As recompensas estão sujeitas ao estoque e às regras do servidor.</p><a class="btn btn-red" href="https://discord.gg/EfRaFAXgHb" rel="noopener noreferrer" target="_blank">Abrir no Discord <svg><use href="#i-arrow"></use></svg></a><p class="fine">O portal não abre caixas, não divulga probabilidades privadas e não acessa comprovantes.</p></div>
-</div></section>
+<div><span class="kicker">Lucky Block · Christmas Edition</span><h2>Uma caixa. <em>Uma surpresa.</em></h2><p>As Lucky Blocks da Royal estão no Discord. São 10 aberturas gratuitas por ciclo e renovação de 4 horas após a última abertura. As recompensas estão sujeitas ao estoque e às regras do servidor.</p><a class="btn btn-red" href="https://discord.gg/EfRaFAXgHb" rel="noopener noreferrer" target="_blank">Abrir no Discord <svg><use href="#i-arrow"></use></svg></a><p class="fine">As aberturas continuam no Discord. Seus presentes e resgates estão disponíveis na central privada abaixo.</p></div>
+</div>
+<div class="wrap lucky-private-wrap"><div class="lucky-private card-soft" id="lucky-private">
+<div class="page-head"><div><span class="kicker">Espaço individual · Discord</span><h2>Minha central de <em>presentes.</em></h2><p>Consulte suas conquistas e solicite a entrega de uma recompensa registrada.</p></div><button id="lucky-private-refresh" type="button" class="btn btn-line">Atualizar</button></div>
+<div id="lucky-private-auth" hidden><p>Entre com sua conta Discord para acessar suas recompensas.</p><a href="/auth/discord" class="btn btn-red">Entrar com Discord</a></div>
+<div id="lucky-private-controls" hidden><label for="lucky-private-filter">Situação da recompensa</label><select id="lucky-private-filter"><option value="pendentes">Pendentes</option><option value="revisao">Em revisão</option><option value="validados">Validados</option><option value="entregues">Entregues</option><option value="todos">Todos</option></select></div>
+<p id="lucky-private-status" role="status" aria-live="polite">Abra a central para consultar suas recompensas.</p><div id="lucky-private-list" class="lucky-private-grid"></div>
+<div id="lucky-private-pagination" hidden><button class="btn btn-line" type="button" id="lucky-private-prev">Anterior</button><span id="lucky-private-page"></span><button class="btn btn-line" type="button" id="lucky-private-next">Próxima</button></div>
+<div id="lucky-mementos" hidden><hr/><h3>Lembranças da Família</h3><p>Escolha lembranças gratuitas, sem abrir caixas. Você pode usar uma delas como título do seu perfil.</p><p id="lucky-memento-status" role="status"></p><div id="lucky-memento-list" class="lucky-private-grid"></div></div>
+</div></div></section>
 
 <section class="section" id="ao-vivo"><div class="wrap">
 <div class="page-head"><div><span class="kicker"><i class="live-dot"></i> Royal ao vivo</span><h2>Olha quem <em>ganhou!</em></h2><p>Os anúncios públicos de premiações do Discord chegam aqui em tempo real.</p></div><div class="live-controls"><span id="live-status" role="status">Conectando…</span><button aria-pressed="true" class="btn btn-line" id="live-alert-toggle" type="button">Avisos ligados</button><button aria-label="Atualizar conquistas" class="icon-btn" id="live-refresh" type="button">↻</button></div></div>

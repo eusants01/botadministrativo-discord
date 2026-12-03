@@ -388,3 +388,22 @@ FESTIVAL_ENIGMAS = {
     "renas": ("Renas de Natal", "Quais animais puxam o trenó nas histórias natalinas?", ("Pinguins", "Raposa", "Renas"), 2),
     "advento": ("Calendário Royal", "Em qual dia de dezembro se celebra a véspera de Natal?", ("24", "20", "31"), 0),
 }
+
+# ===============================================================
+# LUCKY BLOCK ROYAL 4.0 — administração e integração web
+# ===============================================================
+BANNER_ADMINISTRATIVO = "assets/lucky_block/painel_admin.webp"  # arte administrativa; troque o arquivo quando desejar
+CANAL_LOGS_RESGATES = 0  # canal PRIVADO; 0 mantém apenas auditoria no PostgreSQL
+CANAL_LOGS_TECNICOS = 0  # canal PRIVADO; 0 mantém apenas os logs no Railway
+PORTAL_RESGATES_ATIVO = True
+# Atividades de Natal continuam em natal.py e nos comandos anteriores, fora do painel principal.
+
+# Coleção opcional, independente das aberturas e das atividades da árvore.
+COLECIONAVEIS_V4 = {
+    "coroa": ("Coroa de Inverno", "👑"),
+    "borboleta": ("Borboleta da Tatah", "🦋"),
+    "melodia": ("Melodia da Kananda", "🎵"),
+    "bruna": ("Lembrança da Bruna", "🐾"),
+    "patinho": ("Patinho Natalino", "🦆"),
+    "memorias": ("Memórias do Golgos", "📸"),
+}

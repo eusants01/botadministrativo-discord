@@ -63,7 +63,10 @@ class PublicLuckyFeed:
             return self.cached
 
 async def setup(bot):
+    import painel
     from painel import app, GUILD_ID
+    from sistemas.lucky_block.portal import instalar
+    instalar(app,bot,painel)
     path = '/api/royal/lucky-live'
     if any(getattr(route, 'path', None) == path for route in app.routes):
         return

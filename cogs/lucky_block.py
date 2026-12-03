@@ -23,7 +23,8 @@ LOG = logging.getLogger("sants.bot.lucky_block")
 
 from copy import deepcopy
 from weakref import WeakValueDictionary
-from sistemas.lucky_block import config as configuracao, natal
+from sistemas.lucky_block import config as configuracao, natal, evolucao
+from sistemas.lucky_block.tickets_bridge import modulo_tickets, ticket_de_resgate
 from sistemas.lucky_block.config import *  # Configuração central editável, sem estado de execução.
 PREMIACOES = deepcopy(configuracao.PREMIACOES)
 
@@ -52,7 +53,7 @@ _ANUNCIOS_CODIGO = {codigo: premio["anunciar"] for codigo, premio in PREMIACOES.
 
 
 def anunciar_premio(codigo: str) -> bool:
-    return PREMIACOES.get(codigo, {}).get("anunciar", True)
+    return PREMIACOES.get(codigo, {}).get("anunciar", False)
 
 
 def normalizar_anuncio(codigo, dados, *, carregamento=False):
@@ -583,6 +584,8 @@ class ModalEstoque(discord.ui.Modal, title="Estoque • Lucky Block"):
             label="Unidades disponíveis", placeholder="Exemplo: 2 (0 para esgotar)",
             min_length=1, max_length=6, required=True)
         self.add_item(self.quantidade)
+        self.motivo = discord.ui.TextInput(label="Justificativa (obrigatória para redução)", required=False, max_length=180)
+        self.add_item(self.motivo)
 
     @proteger_interacao
     async def on_submit(self, interaction: discord.Interaction):
@@ -597,7 +600,7 @@ class ModalEstoque(discord.ui.Modal, title="Estoque • Lucky Block"):
         except ValueError:
             return await interaction.followup.send("❌ Informe um número de 0 a 100000.", ephemeral=True)
         try:
-            aviso = await cog.alterar_estoque(self.guild_id, self.codigo, quantidade, interaction.user.id)
+            aviso = await cog.alterar_estoque(self.guild_id, self.codigo, quantidade, interaction.user.id, motivo=str(self.motivo.value).strip())
             await interaction.followup.send(
                 f"✅ `{self.codigo}`: **{quantidade}** unidade(s) disponíveis. "
                 "O sorteio e as probabilidades não foram alterados. " + aviso, ephemeral=True)
@@ -1119,6 +1122,105 @@ async def confirmar_ticket_compativel(tickets) -> bool:
     return False
 
 
+class PresentesControle(discord.ui.Button):
+    def __init__(self, guild_id, user_id, filtro, pagina, label, disabled=False):
+        super().__init__(label=label, style=discord.ButtonStyle.secondary, disabled=disabled)
+        self.guild_id,self.user_id,self.filtro,self.pagina=guild_id,user_id,filtro,pagina
+
+    @proteger_interacao
+    async def callback(self, interaction):
+        cog=interaction.client.get_cog('LuckyBlockRoyal')
+        if not cog or interaction.user.id!=self.user_id:
+            return await interaction.response.send_message('❌ Central individual.',ephemeral=interaction.guild_id is not None)
+        await interaction.response.defer(thinking=True,ephemeral=interaction.guild_id is not None)
+        await enviar_layout(interaction.followup.send,await cog.central_pessoal(self.guild_id,self.user_id,self.filtro,self.pagina),ephemeral=interaction.guild_id is not None)
+
+
+class PresentesFiltro(discord.ui.Select):
+    def __init__(self,guild_id,user_id,filtro):
+        self.guild_id,self.user_id=guild_id,user_id
+        super().__init__(placeholder='☰ Filtrar minhas recompensas',options=[discord.SelectOption(label=n,value=c,default=c==filtro) for c,n in evolucao.LABELS.items()])
+
+    @proteger_interacao
+    async def callback(self,interaction):
+        cog=interaction.client.get_cog('LuckyBlockRoyal')
+        if not cog or interaction.user.id!=self.user_id:
+            return await interaction.response.send_message('❌ Central individual.',ephemeral=interaction.guild_id is not None)
+        await interaction.response.defer(thinking=True,ephemeral=interaction.guild_id is not None)
+        await enviar_layout(interaction.followup.send,await cog.central_pessoal(self.guild_id,self.user_id,self.values[0]),ephemeral=interaction.guild_id is not None)
+
+
+class PresenteDetalhes(discord.ui.Select):
+    def __init__(self,guild_id,user_id,rows):
+        self.guild_id,self.user_id=guild_id,user_id
+        super().__init__(placeholder='☰ Consultar presente / comprovante',options=[discord.SelectOption(label=f"LB-{r['opening_id']:06d} · {(r['reward_name'] or r['reward_code'])[:75]}",value=str(r['opening_id']),description=evolucao.estado(r)[:100]) for r in rows])
+
+    @proteger_interacao
+    async def callback(self,interaction):
+        cog=interaction.client.get_cog('LuckyBlockRoyal')
+        if not cog or interaction.user.id!=self.user_id:
+            return await interaction.response.send_message('❌ Central individual.',ephemeral=interaction.guild_id is not None)
+        await interaction.response.defer(thinking=True,ephemeral=interaction.guild_id is not None)
+        row=await cog.bot.pool.fetchrow('SELECT * FROM lucky_wins WHERE guild_id=$1 AND user_id=$2 AND opening_id=$3',self.guild_id,self.user_id,int(self.values[0]))
+        if not row:
+            return await interaction.followup.send('❌ Presente não encontrado.',ephemeral=interaction.guild_id is not None)
+        nome=row['reward_name'] or row['reward_code'];raridade=row['reward_rarity'] or 'legendary'
+        premio=dict(nome=nome,raridade=raridade,banner=row['reward_banner_url'] or '')
+        texto=recibo(dict(id=row['opening_id'],premio=premio,created_at=row['created_at'],status=row['status'],validated_at=row['validated_at'],validated_by=row['validated_by'],review_reason=None),self.user_id)
+        view=cartao('🎟️ MEU REGISTRO・ROYAL',texto,banner_individual_premio(premio['banner'],raridade),raridade=raridade)
+        if row['status']=='pending':
+            linha=discord.ui.ActionRow();linha.add_item(BotaoTicket(self.guild_id,row['opening_id']));view.children[0].add_item(linha)
+        await enviar_layout(interaction.followup.send,view,ephemeral=interaction.guild_id is not None,allowed_mentions=discord.AllowedMentions.none())
+
+
+class AdminLuckyMenu(discord.ui.Select):
+    def __init__(self,guild_id,user_id,permissoes,teste=False):
+        self.guild_id,self.user_id=guild_id,user_id
+        opcoes=[]
+        for key,label,emoji,perm in [('catalogo','Gerenciar premiações','🎁','dono'),('estoque','Gerenciar estoque','📦','estoque'),('resgates','Gerenciar resgates','🎟️','validar'),('avisos','Central de notificações','🔔','dono'),('relatorio','Relatório de sorteios','📊','dono'),('auditoria','Auditoria de resgates','📋','dono'),('permissoes','Permissões e configuração','🛡️','dono'),('diagnostico','Diagnóstico de integração','⚙️','dono'),('manutencao','Modo manutenção','🛠️','dono')]:
+            if permissoes.get(perm):opcoes.append(discord.SelectOption(label=label,value=key,emoji=emoji))
+        super().__init__(placeholder='☰ Selecione uma ferramenta administrativa',options=opcoes,disabled=teste)
+
+    @proteger_interacao
+    async def callback(self,interaction):
+        cog=interaction.client.get_cog('LuckyBlockRoyal')
+        if not cog or interaction.user.id!=self.user_id:
+            return await interaction.response.send_message('❌ Painel administrativo individual.',ephemeral=interaction.guild_id is not None)
+        await interaction.response.defer(thinking=True,ephemeral=interaction.guild_id is not None)
+        guild=cog.bot.get_guild(self.guild_id)
+        if not guild:
+            return await interaction.followup.send('❌ Servidor indisponível.',ephemeral=interaction.guild_id is not None)
+        perm=await cog.permissoes_admin(interaction.user,guild)
+        acao=self.values[0]
+        if not perm.get({'estoque':'estoque','resgates':'validar'}.get(acao,'dono')):
+            return await interaction.followup.send('❌ Sem autorização para esta ação.',ephemeral=interaction.guild_id is not None)
+        if acao=='catalogo': view=PainelCatalogo()
+        elif acao=='estoque': view=PainelEstoque(guild.id,await cog.resumo_estoques(guild.id,pagina=0))
+        elif acao=='resgates':
+            rows,txt=await cog.texto_pendentes(guild.id);view=PainelResgates(guild.id,txt,rows)
+        elif acao=='manutencao':
+            estado=bool(await cog.bot.pool.fetchval('SELECT maintenance FROM lucky_settings WHERE guild_id=$1',guild.id))
+            view=cartao('🛠️ MODO MANUTENÇÃO',f"Novas aberturas: **{'suspensas' if estado else 'habilitadas'}**. Resgates e entregas continuam funcionando.",BANNER_ADMINISTRATIVO)
+            linha=discord.ui.ActionRow();linha.add_item(AdminManutencao(guild.id,not estado));view.children[0].add_item(linha)
+        else: view=cartao('🛡️ CONTROLE・ROYAL',await cog.texto_admin(guild,acao),BANNER_ADMINISTRATIVO)
+        await enviar_layout(interaction.followup.send,view,ephemeral=interaction.guild_id is not None,allowed_mentions=discord.AllowedMentions.none())
+
+
+class AdminManutencao(discord.ui.Button):
+    def __init__(self,guild_id,estado):
+        self.guild_id,self.estado=guild_id,estado
+        super().__init__(label='Suspender aberturas' if estado else 'Reativar aberturas',style=discord.ButtonStyle.danger if estado else discord.ButtonStyle.success)
+
+    @proteger_interacao
+    async def callback(self,interaction):
+        cog=interaction.client.get_cog('LuckyBlockRoyal')
+        if not cog or interaction.user.id!=ID_DONO_DISCORD:
+            return await interaction.response.send_message('❌ Exclusivo do proprietário.',ephemeral=interaction.guild_id is not None)
+        await interaction.response.defer(thinking=True,ephemeral=interaction.guild_id is not None)
+        await cog.definir_manutencao(self.guild_id,self.estado,interaction.user.id)
+        await interaction.followup.send('✅ Aberturas suspensas.' if self.estado else '✅ Aberturas reativadas.',ephemeral=interaction.guild_id is not None)
+
+
 class LuckyBlockRoyal(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
@@ -1134,21 +1236,188 @@ class LuckyBlockRoyal(commands.Cog):
         self._painel_views = []
         self._tickets_recentes = {}
 
+    async def central_pessoal(self,guild_id,user_id,filtro='pendentes',pagina=0):
+        rows,mais=await evolucao.pagina_pessoal(self.bot.pool,guild_id,user_id,filtro,pagina)
+        linhas=[f"> `LB-{r['opening_id']:06d}` **{discord.utils.escape_markdown(r['reward_name'] or r['reward_code'])}**\n> {raridade_nome(r['reward_rarity'])} · {evolucao.estado(r)}" for r in rows]
+        texto=f"**☰・{evolucao.LABELS[filtro].upper()} — Página {pagina+1}**\n"+'\n\n'.join(linhas or ['Nenhuma recompensa neste filtro.'])+'\n\n-# Selecione uma recompensa para consultar o registro e solicitar o ticket.'
+        view=cartao('🎟️ CENTRAL DE PRESENTES・ROYAL',texto,banner_disponivel(BANNERS_NATAL['resgates'],BANNER_RESGATES))
+        c=view.children[0];linha=discord.ui.ActionRow();linha.add_item(PresentesFiltro(guild_id,user_id,filtro));c.add_item(linha)
+        if rows:
+            linha=discord.ui.ActionRow();linha.add_item(PresenteDetalhes(guild_id,user_id,rows));c.add_item(linha)
+        linha=discord.ui.ActionRow();linha.add_item(PresentesControle(guild_id,user_id,filtro,max(0,pagina-1),'Anterior',pagina==0));linha.add_item(PresentesControle(guild_id,user_id,filtro,pagina+1,'Próxima',not mais));c.add_item(linha)
+        return view
+
+    async def permissoes_admin(self,usuario,guild):
+        dono=usuario.id==ID_DONO_DISCORD
+        return {'dono':dono,'estoque':dono or await self.pode_abastecer(usuario,guild.id),'validar':dono or await self.pode_validar(usuario,guild)}
+
+    async def painel_admin(self,guild,usuario,teste=False):
+        perm=await self.permissoes_admin(usuario,guild)
+        if not any(perm.values()):raise ValueError('Sem autorização para a central administrativa.')
+        await self.garantir_guild(guild.id)
+        r=await evolucao.resumo(self.bot.pool,guild.id)
+        linhas=['**☰・CONTROLE OPERACIONAL**']
+        if perm['estoque']:linhas.extend([f'> `🎁` **Premiações cadastradas:** {len(PREMIACOES)}',f"> `📦` **Unidades disponíveis:** {r['disponiveis']}"])
+        if perm['validar']:linhas.extend([f"> `🎟️` **Entregas pendentes:** {r['reservados']}",f"> `✅` **Entregues:** {r['entregues']}"])
+        if perm['dono']:linhas.append(f"> `🔔` **DMs com tentativas esgotadas:** {r['falhas']}")
+        linhas.append(f"> `🛠️` **Aberturas:** {'Suspensas' if r['maintenance'] else 'Ativas'}")
+        linhas.append('\n-# Painel privado. Cada ferramenta revalida suas permissões.')
+        view=cartao('🛡️ LUCKY BLOCK・ADMINISTRAÇÃO','\n'.join(linhas),banner_disponivel(BANNER_ADMINISTRATIVO,BANNER_RESGATES,BANNER_PAINEL),teste=teste)
+        linha=discord.ui.ActionRow();linha.add_item(AdminLuckyMenu(guild.id,usuario.id,perm,teste));view.children[0].add_item(linha)
+        return view
+
+    async def texto_admin(self,guild,acao):
+        pool=self.bot.pool
+        if acao=='relatorio':
+            stock={r['code']:r['stock_available'] for r in await pool.fetch('SELECT code,stock_available FROM lucky_reward_stock WHERE guild_id=$1',guild.id)}
+            nominal,disponivel=evolucao.chances(PREMIACOES,stock)
+            rows=await pool.fetch("SELECT COALESCE(outcome_reason,'historico') AS motivo,COUNT(*) AS total FROM lucky_openings WHERE guild_id=$1 AND created_at>=NOW()-INTERVAL '30 days' GROUP BY 1 ORDER BY 2 DESC",guild.id)
+            return f'**☰・RELATÓRIO PRIVADO — 30 DIAS**\n> Chance nominal: **{nominal}%**\n> Chance com estoque (antes da elegibilidade): **{disponivel}%**\n\n'+('\n'.join(f"> `{r['motivo']}`: {r['total']}" for r in rows) or 'Sem registros.')+'\n-# Histórico anterior não contém motivo detalhado. Probabilidades não são redistribuídas.'
+        if acao=='avisos':
+            r=await pool.fetchrow('''SELECT COUNT(*) FILTER(WHERE winner_dm_pending AND winner_dm_attempts<$2) AS dm_fila,
+                COUNT(*) FILTER(WHERE winner_dm_pending AND winner_dm_attempts>=$2) AS dm_falha,
+                COUNT(*) FILTER(WHERE NOT winner_dm_pending AND dm_sent_at IS NULL AND winner_dm_attempts>0) AS dm_bloqueada,
+                COUNT(*) FILTER(WHERE public_pending AND public_message_id IS NULL) AS anuncio,
+                COUNT(*) FILTER(WHERE role_pending) AS cargos,COUNT(*) FILTER(WHERE public_refresh_pending) AS atualizar
+                FROM lucky_wins WHERE guild_id=$1''',guild.id,DM_MAX_TENTATIVAS)
+            return '**☰・FILAS PERSISTENTES**\n'+'\n'.join(f'> `{k}`: **{v}**' for k,v in dict(r).items())+'\n\n`!luckyreenviardm ID` — reativar DM de um registro específico (dono).'
+        if acao=='auditoria':
+            rows=await pool.fetch('SELECT * FROM lucky_events_v4 WHERE guild_id=$1 ORDER BY id DESC LIMIT 12',guild.id)
+            return '**☰・AUDITORIA DE RESGATES**\n'+('\n'.join(f"> `{r['kind']}` LB-{r['opening_id'] or 0:06d} · <@{r['actor_id']}> · <t:{int(r['created_at'].timestamp())}:R>" for r in rows) or 'Nenhum evento novo.')+'\n\n**☰・ESTOQUE**\n'+await self.resumo_auditoria(guild.id)
+        if acao=='permissoes':
+            return ('**☰・PERMISSÕES**\n> Proprietário: <@'+str(ID_DONO_DISCORD)+'>\n> Abastecedores: '+(', '.join(f'<@&{x}>' for x in CARGOS_ABASTECER_ESTOQUE) or 'Nenhum')+'\n> Validadores: '+(', '.join(f'<@&{x}>' for x in CARGOS_VALIDADORES) or 'Nenhum')+f'\n> Prioridade de catálogo: `{CATALOGO_PRIORIDADE}`\n\n`!luckycomparar CODIGO` — código x banco x efetivo\n`!luckyrestaurarcatalogo CODIGO CONFIRMAR` — restaurar configuração do Python, sem repor estoque.')
+        try:
+            modulo=modulo_tickets(self.bot);ticket=f'✅ {modulo.__name__}'
+        except Exception as exc:ticket=f'❌ {type(exc).__name__}'
+        return f'**☰・DIAGNÓSTICO**\n> Tickets: {ticket}\n> Banner administrativo: {"✅" if banner_arquivo(BANNER_ADMINISTRATIVO) else "⚠️ ausente"}\n> Portal: {"habilitado" if PORTAL_RESGATES_ATIVO else "desabilitado"}\n> Banco: ✅ consulta ativa\n\n`!luckydiagnostico` — diagnóstico completo de permissões e canais.'
+
+    async def definir_manutencao(self,guild_id,estado,actor_id):
+        if actor_id!=ID_DONO_DISCORD:raise ValueError('Exclusivo do proprietário.')
+        await self.garantir_guild(guild_id)
+        async with self.bot.pool.acquire() as con:
+            async with con.transaction():
+                await con.execute('UPDATE lucky_settings SET maintenance=$2 WHERE guild_id=$1',guild_id,estado)
+                await evolucao.evento(con,guild_id,'manutencao',actor_id,detail='suspenso' if estado else 'ativo')
+
+    @commands.command(name='luckycolecionaveis')
+    async def luckycolecionaveis(self,ctx):
+        guild=await self.guild_oficial()
+        if ctx.guild and ctx.guild.id!=guild.id:return
+        membro=guild.get_member(ctx.author.id)
+        if membro is None:
+            try:membro=await guild.fetch_member(ctx.author.id)
+            except discord.HTTPException:return await self.dm(ctx,texto='❌ Você precisa participar da Família ROYAL.')
+        if membro.bot:return
+        rows=await self.bot.pool.fetch('SELECT code FROM lucky_mementos WHERE guild_id=$1 AND user_id=$2',guild.id,membro.id)
+        obtidos={r['code'] for r in rows}
+        linhas=[f"{'✅' if c in obtidos else '▫️'} {emoji} **{nome}** — `{c}`" for c,(nome,emoji) in COLECIONAVEIS_V4.items()]
+        texto='**☰・LEMBRANÇAS DA FAMÍLIA**\n'+'\n'.join(linhas)+'\n\n`!luckycolecionar CODIGO` — guardar uma lembrança gratuitamente.\n-# Cosméticos opcionais; não concedem prêmios, cargos ou chances extras.'
+        await self.dm(ctx,view=cartao('🎨 COLEÇÃO COMEMORATIVA',texto,BANNER_COLECAO))
+
+    @commands.command(name='luckycolecionar')
+    async def luckycolecionar(self,ctx,codigo:str):
+        guild=await self.guild_oficial()
+        if ctx.guild and ctx.guild.id!=guild.id:return
+        membro=guild.get_member(ctx.author.id)
+        if membro is None:
+            try:membro=await guild.fetch_member(ctx.author.id)
+            except discord.HTTPException:return await self.dm(ctx,texto='❌ Você precisa participar da Família ROYAL.')
+        if membro.bot:return
+        codigo=codigo.casefold()
+        if codigo not in COLECIONAVEIS_V4:return await self.dm(ctx,texto='❌ Consulte os códigos em !luckycolecionaveis.')
+        novo=await evolucao.colecionar(self.bot.pool,guild.id,membro.id,codigo)
+        await self.dm(ctx,texto=('✅ Lembrança guardada: ' if novo else 'ℹ️ Você já possui: ')+COLECIONAVEIS_V4[codigo][0]+'. Escolha no site se deseja usar como título cosmético.')
+
+    @commands.command(name='paineladminlucky')
+    async def paineladminlucky(self,ctx):
+        guild=ctx.guild or await self.guild_oficial()
+        try:view=await self.painel_admin(guild,ctx.author)
+        except ValueError:return await ctx.send('❌ Acesso restrito.',delete_after=8)
+        await self.apagar_comando(ctx)
+        await self.dm(ctx,view=view)
+
+    @commands.command(name='luckymanutencao')
+    async def luckymanutencao(self,ctx,estado:str):
+        if not await self.exigir_dono(ctx):return
+        guild=ctx.guild or await self.guild_oficial()
+        if estado.lower() not in ('on','off'):return await self.dm(ctx,texto='Use !luckymanutencao on ou off.')
+        await self.definir_manutencao(guild.id,estado.lower()=='on',ctx.author.id)
+        await self.dm(ctx,texto='✅ Modo manutenção atualizado. Resgates continuam disponíveis.')
+
+    @commands.command(name='luckyadicionarestoque')
+    async def luckyadicionarestoque(self,ctx,codigo:str,delta:int,*,motivo:str=''):
+        guild=ctx.guild or await self.guild_oficial()
+        if not await self.exigir_abastecedor(ctx,guild):return
+        if not delta or (delta<0 and not motivo.strip()):return await self.dm(ctx,texto='❌ Informe uma variação diferente de zero; reduções exigem justificativa.')
+        try:msg=await self.alterar_estoque(guild.id,codigo_premiacao(codigo),delta,ctx.author.id,incremento=True,motivo=motivo)
+        except ValueError as exc:return await self.dm(ctx,texto=f'❌ {exc}')
+        await self.dm(ctx,texto=msg)
+
+    @commands.command(name='luckyreenviardm')
+    async def luckyreenviardm(self,ctx,abertura_id:int):
+        if not await self.exigir_dono(ctx):return
+        guild=ctx.guild or await self.guild_oficial()
+        row=await self.bot.pool.fetchval('''UPDATE lucky_wins SET winner_dm_pending=TRUE,winner_dm_attempts=0,winner_dm_claimed_at=NULL
+          WHERE guild_id=$1 AND opening_id=$2 AND dm_sent_at IS NULL AND (winner_dm_claimed_at IS NULL OR winner_dm_claimed_at<NOW()-INTERVAL '5 minutes') RETURNING opening_id''',guild.id,abertura_id)
+        if row:await evolucao.evento(self.bot.pool,guild.id,'reenvio_dm',ctx.author.id,abertura_id)
+        await self.dm(ctx,texto='✅ DM reativada na fila.' if row else 'ℹ️ Registro não encontrado, já enviado ou em processamento.')
+
+    @commands.command(name='luckycomparar')
+    async def luckycomparar(self,ctx,*,codigo:str):
+        if not await self.exigir_dono(ctx):return
+        codigo=codigo_premiacao(codigo)
+        if codigo not in PREMIACOES:return await self.dm(ctx,texto='❌ Código inexistente.')
+        override=await self.bot.pool.fetchval('SELECT data FROM lucky_catalog_overrides WHERE code=$1',codigo)
+        if isinstance(override,str):override=json.loads(override)
+        base=configuracao.PREMIACOES.get(codigo,{})
+        atual=PREMIACOES[codigo]
+        texto='**☰・CÓDIGO / BANCO / EFETIVO**\n'+'\n'.join(f"`{k}`: {base.get(k,'—')} / {(override or {}).get(k,'—')} / {atual.get(k,'—')}" for k in ('nome','raridade','chance','ativo','anunciar','banner','banner_anuncio','notificar_equipe'))
+        r=await self.bot.pool.fetchrow('SELECT actor_id,created_at FROM lucky_catalog_audit WHERE code=$1 ORDER BY id DESC LIMIT 1',codigo)
+        if r:texto+=f"\nÚltima alteração: <@{r['actor_id']}> em <t:{int(r['created_at'].timestamp())}:f>"
+        await self.dm(ctx,texto=texto)
+
+    @commands.command(name='luckyrestaurarcatalogo')
+    async def luckyrestaurarcatalogo(self,ctx,codigo:str,confirmacao:str=''):
+        if not await self.exigir_dono(ctx):return
+        codigo=codigo_premiacao(codigo)
+        if confirmacao!='CONFIRMAR' or codigo not in configuracao.PREMIACOES:return await self.dm(ctx,texto='Use !luckyrestaurarcatalogo CODIGO CONFIRMAR (somente prêmios definidos no Python).')
+        async with self._catalog_lock:
+            dados=normalizar_anuncio(codigo,dict(configuracao.PREMIACOES[codigo]))
+            dados['banner']=dados.get('banner') or codigo
+            candidato=dict(PREMIACOES);candidato[codigo]=dados
+            tabela=validar_configuracao(candidato)
+            async with self.bot.pool.acquire() as con:
+                async with con.transaction():
+                    await con.execute('DELETE FROM lucky_catalog_overrides WHERE code=$1',codigo)
+                    await con.execute('INSERT INTO lucky_catalog_audit(code,actor_id,before_data,after_data) VALUES($1,$2,$3::jsonb,$4::jsonb)',codigo,ctx.author.id,json.dumps(PREMIACOES.get(codigo),ensure_ascii=False),json.dumps(dados,ensure_ascii=False))
+            global _TABELA_SORTEIO
+            PREMIACOES[codigo]=dados;_TABELA_SORTEIO=tabela
+        await self.dm(ctx,texto='✅ Cadastro original restaurado. O estoque e o histórico foram preservados.')
+
+    async def fila_auditoria(self):
+        if not (CANAL_LOGS_RESGATES or CANAL_LOGS_TECNICOS):return
+        rows=await self.bot.pool.fetch('''SELECT * FROM lucky_events_v4 WHERE log_sent_at IS NULL
+          AND (log_claimed_at IS NULL OR log_claimed_at<NOW()-INTERVAL '5 minutes')
+          AND CASE WHEN kind='erro_resgate' THEN $1::bool ELSE $2::bool END
+          ORDER BY log_claimed_at NULLS FIRST,id LIMIT $3''',bool(CANAL_LOGS_TECNICOS),bool(CANAL_LOGS_RESGATES),LOTE_REENVIO_AVISOS)
+        for r in rows:
+            guild=self.bot.get_guild(r['guild_id'])
+            if not guild:continue
+            cid=CANAL_LOGS_TECNICOS if r['kind']=='erro_resgate' else CANAL_LOGS_RESGATES
+            try:
+                canal=await self.buscar_canal(guild,cid)
+                if canal.guild.id!=guild.id or canal.permissions_for(guild.default_role).view_channel:
+                    LOG.error('Canal de auditoria Lucky precisa ser privado: %s',cid);continue
+                claim=await self.bot.pool.fetchval("UPDATE lucky_events_v4 SET log_claimed_at=NOW() WHERE id=$1 AND log_sent_at IS NULL AND (log_claimed_at IS NULL OR log_claimed_at<NOW()-INTERVAL '5 minutes') RETURNING id",r['id'])
+                if not claim:continue
+                texto=f"> `📜` **Evento:** {r['kind']}\n> `🎟️` **Registro:** {r['opening_id'] or '—'}\n> `👤` **Autor:** {r['actor_id'] or '—'}\n> `📅` <t:{int(r['created_at'].timestamp())}:F>\n> {discord.utils.escape_markdown(r['detail'])}\n-# Auditoria {r['id']}"
+                await canal.send(view=cartao('🛡️ AUDITORIA LUCKY BLOCK',texto),allowed_mentions=discord.AllowedMentions.none())
+                await self.bot.pool.execute('UPDATE lucky_events_v4 SET log_sent_at=NOW() WHERE id=$1',r['id'])
+            except Exception:LOG.exception('Falha ao publicar auditoria %s',r['id'])
+
     async def painel_natal(self, guild_id, user_id, acao):
         if acao == "meus_resgates":
-            rows = await self.bot.pool.fetch("""SELECT opening_id,reward_name,reward_code,status,validated_at,review_reason,ticket_channel_id
-                FROM lucky_wins WHERE guild_id=$1 AND user_id=$2 ORDER BY (status='pending') DESC,opening_id DESC LIMIT 20""", guild_id,user_id)
-            linhas, opcoes = [], []
-            for r in rows:
-                nome = r['reward_name'] or r['reward_code']
-                estado = ('✅ Entregue' if r['status']=='delivered' else '🔎 Em revisão' if r['review_reason'] else '✅ Validado, aguardando entrega' if r['validated_at'] else '⏳ Aguardando resgate')
-                linhas.append(f"> `LB-{r['opening_id']:06d}` **{discord.utils.escape_markdown(nome)}** — {estado}")
-                if r['status']=='pending':
-                    opcoes.append(discord.SelectOption(label=nome[:100], value=str(r['opening_id']), description=f"LB-{r['opening_id']:06d} • Solicitar resgate"))
-            texto = "**☰・SEUS REGISTROS**\n" + ("\n".join(linhas) or "Você ainda não possui presentes registrados.") + "\n\n-# Até 20 registros recentes, pendentes primeiro. Resgate por menu ou !luckysolicitar LB-ID."
-            # Limite do TextDisplay e do total de caracteres da mensagem.
-            view = cartao("🎟️ MEUS PRESENTES・ROYAL", texto[:3800], banner_disponivel(BANNERS_NATAL['resgates'], BANNER_RESGATES))
-            return anexar_menu_natal(view,guild_id,user_id,acao,opcoes,"☰ Solicitar um presente pendente")
+            return await self.central_pessoal(guild_id,user_id)
         dias, itens, saldo, arvore = await natal.dados(self.bot.pool,guild_id,user_id)
         feitos = {r['dia'] for r in dias}
         inventario = {r['codigo']:r for r in itens}
@@ -1373,6 +1642,7 @@ class LuckyBlockRoyal(commands.Cog):
                 id BIGSERIAL PRIMARY KEY, code TEXT NOT NULL, actor_id BIGINT NOT NULL,
                 before_data JSONB, after_data JSONB NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())""")
             await con.execute(natal.SQL_NATAL)
+            await con.execute(evolucao.SQL_EVOLUCAO)
             await con.execute("ALTER TABLE lucky_wins ADD COLUMN IF NOT EXISTS winner_dm_pending BOOLEAN NOT NULL DEFAULT FALSE")
             await con.execute("ALTER TABLE lucky_wins ADD COLUMN IF NOT EXISTS winner_dm_attempts INTEGER NOT NULL DEFAULT 0")
             await con.execute("ALTER TABLE lucky_wins ADD COLUMN IF NOT EXISTS winner_dm_claimed_at TIMESTAMPTZ")
@@ -1585,7 +1855,7 @@ class LuckyBlockRoyal(commands.Cog):
             return ABERTURAS_POR_CICLO, None
         return max(0, ABERTURAS_POR_CICLO - usadas), None
 
-    async def abrir(self, guild_id: int, usuario_id: int, cargos_usuario=()) -> dict:
+    async def abrir(self, guild_id: int, usuario_id: int, cargos_usuario=(), *, interaction_id=None) -> dict:
         # Bloqueio por usuário + decremento condicional do estoque dentro da mesma transação.
         instante = agora()
         async with self.bot.pool.acquire() as con:
@@ -1594,6 +1864,12 @@ class LuckyBlockRoyal(commands.Cog):
                     VALUES($1,$2,$3,NULL,0) ON CONFLICT DO NOTHING""", guild_id, usuario_id, instante)
                 membro = await con.fetchrow("""SELECT opens_used,next_open_at,window_started_at
                     FROM lucky_users WHERE guild_id=$1 AND user_id=$2 FOR UPDATE""", guild_id, usuario_id)
+                if interaction_id is not None:
+                    anterior = await con.fetchval("SELECT id FROM lucky_openings WHERE interaction_id=$1 AND guild_id=$2 AND user_id=$3", interaction_id, guild_id, usuario_id)
+                    if anterior is not None:
+                        return {"duplicado": anterior}
+                if await con.fetchval("SELECT maintenance FROM lucky_settings WHERE guild_id=$1 FOR SHARE", guild_id):
+                    return {"manutencao": True}
                 instante = agora()
                 usadas = membro["opens_used"]
                 if usadas >= ABERTURAS_POR_CICLO and membro["next_open_at"] > instante:
@@ -1601,6 +1877,7 @@ class LuckyBlockRoyal(commands.Cog):
                 if usadas >= ABERTURAS_POR_CICLO:
                     usadas = 0
                 codigo = sortear_codigo()
+                selecionado = codigo
                 premio = PREMIACOES.get(codigo) if codigo else None
                 sem_estoque = False
                 cargo_repetido = bool(premio and premio['cargo_id'] and premio['cargo_id'] in cargos_usuario)
@@ -1626,9 +1903,10 @@ class LuckyBlockRoyal(commands.Cog):
                     window_started_at=$5 WHERE guild_id=$1 AND user_id=$2""",
                     guild_id, usuario_id, usadas, espera, instante if usadas == 1 else membro["window_started_at"])
                 raridade = premio["raridade"] if premio else "empty"
-                abertura_id = await con.fetchval("""INSERT INTO lucky_openings(guild_id,user_id,reward_code,rarity,reward_name)
-                    VALUES($1,$2,$3,$4,$5) RETURNING id""",
-                    guild_id, usuario_id, codigo, raridade, premio["nome"] if premio else None)
+                abertura_id = await con.fetchval("""INSERT INTO lucky_openings(guild_id,user_id,reward_code,rarity,reward_name,interaction_id,outcome_reason,selected_code)
+                    VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id""",
+                    guild_id, usuario_id, codigo, raridade, premio["nome"] if premio else None, interaction_id,
+                    "premio" if premio else "cargo_repetido" if cargo_repetido else "sem_estoque" if sem_estoque else "vazia", selecionado)
                 if premio:
                     await con.execute("""INSERT INTO lucky_stock_audit
                         (guild_id,reward_code,actor_id,before_stock,after_stock,change_reason,opening_id,dm_pending)
@@ -1781,82 +2059,98 @@ class LuckyBlockRoyal(commands.Cog):
 
     async def reenviar_avisos(self):
         await self.bot.wait_until_ready()
-        while not self.bot.is_closed():
+        async def worker(nome, fn):
+            while not self.bot.is_closed():
+                try:
+                    await fn()
+                except Exception:
+                    LOG.exception("Falha temporária na fila %s Lucky Block", nome)
+                await asyncio.sleep(INTERVALO_REENVIO_AVISOS)
+        await asyncio.gather(*(worker(nome, getattr(self, "fila_"+nome)) for nome in
+            ("dm","publico","reposicao","alertas","cargos","atualizacoes","auditoria")))
+
+    async def fila_dm(self):
+        dms = await self.bot.pool.fetch("""SELECT guild_id,user_id,opening_id FROM lucky_wins
+            WHERE winner_dm_pending AND dm_sent_at IS NULL AND winner_dm_attempts<$1
+            AND (winner_dm_claimed_at IS NULL OR winner_dm_claimed_at<NOW()-make_interval(mins => LEAST(60, 5 * GREATEST(1,winner_dm_attempts))))
+            ORDER BY winner_dm_claimed_at NULLS FIRST,opening_id LIMIT $2""", DM_MAX_TENTATIVAS, LOTE_REENVIO_AVISOS)
+        for r in dms:
+            g = self.bot.get_guild(r['guild_id'])
+            if g:
+                try:
+                    m = g.get_member(r['user_id']) or await g.fetch_member(r['user_id'])
+                    await self.enviar_dm_pendente(m, r['opening_id'])
+                except Exception:
+                    LOG.exception("DM de vitória pendente #%s",r['opening_id'])
+                    await self.bot.pool.execute("UPDATE lucky_wins SET winner_dm_claimed_at=NOW(),winner_dm_attempts=winner_dm_attempts+1 WHERE opening_id=$1 AND winner_dm_pending",r['opening_id'])
+
+    async def fila_publico(self):
+        wins = await self.bot.pool.fetch("""SELECT guild_id,opening_id FROM lucky_wins
+            WHERE public_pending AND public_message_id IS NULL
+              AND (public_claimed_at IS NULL OR public_claimed_at<NOW()-INTERVAL '5 minutes')
+            ORDER BY public_claimed_at NULLS FIRST, opening_id LIMIT $1""", LOTE_REENVIO_AVISOS)
+        for row in wins:
+            guild = self.bot.get_guild(row['guild_id'])
+            if guild is not None:
+                try:
+                    await self.anuncio(guild, row['opening_id'])
+                except Exception:
+                    LOG.exception("Falha no reenvio da vitória #%s", row['opening_id'])
+
+    async def fila_reposicao(self):
+        estoques = await self.bot.pool.fetch("""SELECT guild_id,id FROM lucky_stock_audit
+            WHERE notice_pending AND notice_message_id IS NULL
+              AND (notice_claimed_at IS NULL OR notice_claimed_at<NOW()-INTERVAL '5 minutes')
+            ORDER BY notice_claimed_at NULLS FIRST,id LIMIT $1""", LOTE_REENVIO_AVISOS)
+        for row in estoques:
             try:
-                dms = await self.bot.pool.fetch("""SELECT guild_id,user_id,opening_id FROM lucky_wins
-                    WHERE winner_dm_pending AND dm_sent_at IS NULL AND winner_dm_attempts<$1
-                    AND (winner_dm_claimed_at IS NULL OR winner_dm_claimed_at<NOW()-INTERVAL '5 minutes')
-                    ORDER BY winner_dm_claimed_at NULLS FIRST,opening_id LIMIT $2""", DM_MAX_TENTATIVAS, LOTE_REENVIO_AVISOS)
-                for r in dms:
-                    g = self.bot.get_guild(r['guild_id'])
-                    if g:
-                        try:
-                            m = g.get_member(r['user_id']) or await g.fetch_member(r['user_id'])
-                            await self.enviar_dm_pendente(m, r['opening_id'])
-                        except Exception:
-                            LOG.exception("DM de vitória pendente #%s",r['opening_id'])
-                            await self.bot.pool.execute("UPDATE lucky_wins SET winner_dm_claimed_at=NOW(),winner_dm_attempts=winner_dm_attempts+1 WHERE opening_id=$1 AND winner_dm_pending",r['opening_id'])
-                wins = await self.bot.pool.fetch("""SELECT guild_id,opening_id FROM lucky_wins
-                    WHERE public_pending AND public_message_id IS NULL
-                      AND (public_claimed_at IS NULL OR public_claimed_at<NOW()-INTERVAL '5 minutes')
-                    ORDER BY public_claimed_at NULLS FIRST, opening_id LIMIT $1""", LOTE_REENVIO_AVISOS)
-                for row in wins:
-                    guild = self.bot.get_guild(row['guild_id'])
-                    if guild is not None:
-                        try:
-                            await self.anuncio(guild, row['opening_id'])
-                        except Exception:
-                            LOG.exception("Falha no reenvio da vitória #%s", row['opening_id'])
-                estoques = await self.bot.pool.fetch("""SELECT guild_id,id FROM lucky_stock_audit
-                    WHERE notice_pending AND notice_message_id IS NULL
-                      AND (notice_claimed_at IS NULL OR notice_claimed_at<NOW()-INTERVAL '5 minutes')
-                    ORDER BY notice_claimed_at NULLS FIRST,id LIMIT $1""", LOTE_REENVIO_AVISOS)
-                for row in estoques:
-                    try:
-                        await self.avisar_reposicao(row['guild_id'], row['id'])
-                    except Exception:
-                        LOG.exception("Falha no reenvio do estoque #%s", row['id'])
-                alertas = await self.bot.pool.fetch("""SELECT guild_id,id FROM lucky_stock_audit
-                    WHERE dm_pending AND (dm_claimed_at IS NULL OR dm_claimed_at<NOW()-INTERVAL '5 minutes')
-                    ORDER BY id LIMIT $1""", LOTE_REENVIO_AVISOS)
-                for row in alertas:
-                    guild = self.bot.get_guild(row['guild_id'])
-                    if guild:
-                        try:
-                            await self.avisar_dono_sem_estoque(guild, row['id'])
-                        except Exception:
-                            LOG.exception("Alerta privado pendente %s", row['id'])
-                if CONCEDER_CARGOS_AUTOMATICAMENTE:
-                    cargos = await self.bot.pool.fetch("""SELECT guild_id,user_id,opening_id FROM lucky_wins
-                        WHERE role_pending AND status='pending' AND review_reason IS NULL
-                        AND (role_claimed_at IS NULL OR role_claimed_at<NOW()-INTERVAL '5 minutes')
-                        ORDER BY opening_id LIMIT $1""",LOTE_REENVIO_AVISOS)
-                    for r in cargos:
-                        g=self.bot.get_guild(r['guild_id'])
-                        if g:
-                            try:
-                                m=g.get_member(r['user_id']) or await g.fetch_member(r['user_id'])
-                                await self.ajustar_cargo(g,m,{'id':r['opening_id']})
-                            except discord.HTTPException:
-                                await self.bot.pool.execute('UPDATE lucky_wins SET role_claimed_at=NOW() WHERE opening_id=$1 AND role_pending',r['opening_id'])
-                atualizacoes=await self.bot.pool.fetch("""SELECT guild_id,opening_id FROM lucky_wins
-                    WHERE public_refresh_pending AND public_message_id IS NOT NULL ORDER BY opening_id LIMIT $1""",LOTE_REENVIO_AVISOS)
-                for r in atualizacoes:
-                    g=self.bot.get_guild(r['guild_id'])
-                    if g:
-                        try:
-                            await self.atualizar_anuncio(g,r['opening_id'])
-                        except Exception:
-                            LOG.exception('Atualização do anúncio pendente %s',r['opening_id'])
+                await self.avisar_reposicao(row['guild_id'], row['id'])
             except Exception:
-                LOG.exception("Falha temporária na fila de avisos Lucky Block")
-            await asyncio.sleep(INTERVALO_REENVIO_AVISOS)
+                LOG.exception("Falha no reenvio do estoque #%s", row['id'])
+
+    async def fila_alertas(self):
+        alertas = await self.bot.pool.fetch("""SELECT guild_id,id FROM lucky_stock_audit
+            WHERE dm_pending AND (dm_claimed_at IS NULL OR dm_claimed_at<NOW()-INTERVAL '5 minutes')
+            ORDER BY id LIMIT $1""", LOTE_REENVIO_AVISOS)
+        for row in alertas:
+            guild = self.bot.get_guild(row['guild_id'])
+            if guild:
+                try:
+                    await self.avisar_dono_sem_estoque(guild, row['id'])
+                except Exception:
+                    LOG.exception("Alerta privado pendente %s", row['id'])
+
+    async def fila_cargos(self):
+        if CONCEDER_CARGOS_AUTOMATICAMENTE:
+            cargos = await self.bot.pool.fetch("""SELECT guild_id,user_id,opening_id FROM lucky_wins
+                WHERE role_pending AND status='pending' AND review_reason IS NULL
+                AND (role_claimed_at IS NULL OR role_claimed_at<NOW()-INTERVAL '5 minutes')
+                ORDER BY opening_id LIMIT $1""",LOTE_REENVIO_AVISOS)
+            for r in cargos:
+                g=self.bot.get_guild(r['guild_id'])
+                if g:
+                    try:
+                        m=g.get_member(r['user_id']) or await g.fetch_member(r['user_id'])
+                        await self.ajustar_cargo(g,m,{'id':r['opening_id']})
+                    except discord.HTTPException:
+                        await self.bot.pool.execute('UPDATE lucky_wins SET role_claimed_at=NOW() WHERE opening_id=$1 AND role_pending',r['opening_id'])
+
+    async def fila_atualizacoes(self):
+        atualizacoes=await self.bot.pool.fetch("""SELECT guild_id,opening_id FROM lucky_wins
+            WHERE public_refresh_pending AND public_message_id IS NOT NULL ORDER BY opening_id LIMIT $1""",LOTE_REENVIO_AVISOS)
+        for r in atualizacoes:
+            g=self.bot.get_guild(r['guild_id'])
+            if g:
+                try:
+                    await self.atualizar_anuncio(g,r['opening_id'])
+                except Exception:
+                    LOG.exception('Atualização do anúncio pendente %s',r['opening_id'])
 
     async def enviar_dm_pendente(self, membro, abertura_id):
         row = await self.bot.pool.fetchrow("""UPDATE lucky_wins SET winner_dm_claimed_at=NOW(),
             winner_dm_attempts=winner_dm_attempts+1 WHERE opening_id=$1 AND guild_id=$2 AND user_id=$3
             AND winner_dm_pending AND dm_sent_at IS NULL AND winner_dm_attempts<$4
-            AND (winner_dm_claimed_at IS NULL OR winner_dm_claimed_at<NOW()-INTERVAL '5 minutes') RETURNING *""",
+            AND (winner_dm_claimed_at IS NULL OR winner_dm_claimed_at<NOW()-make_interval(mins => LEAST(60, 5 * GREATEST(1,winner_dm_attempts)))) RETURNING *""",
             abertura_id,membro.guild.id,membro.id,DM_MAX_TENTATIVAS)
         if not row:
             return False
@@ -1963,9 +2257,9 @@ class LuckyBlockRoyal(commands.Cog):
         await self.bot.pool.execute("UPDATE lucky_wins SET public_refresh_pending=FALSE WHERE opening_id=$1 AND status=$2",abertura_id,row['status'])
 
     async def verificar_e_publicar_comprovante(self, ticket: discord.TextChannel, abertura_id: int, usuario_id: int) -> bool:
-        tickets = importlib.import_module("cogs.tickets")
+        tickets = modulo_tickets(self.bot)
         estado_ticket = tickets.ler_ticket(ticket)
-        if not estado_ticket or estado_ticket.get("owner") != usuario_id or ticket_reservado(tickets, estado_ticket):
+        if not estado_ticket or estado_ticket.get("owner") != usuario_id or ticket_reservado(tickets, estado_ticket) or not ticket_de_resgate(ticket, estado_ticket):
             return False
         anterior = await self.bot.pool.fetchrow("SELECT ticket_channel_id,receipt_message_id FROM lucky_wins WHERE opening_id=$1 AND guild_id=$2 AND user_id=$3", abertura_id,ticket.guild.id,usuario_id)
         if anterior and anterior['ticket_channel_id'] == ticket.id and anterior['receipt_message_id']:
@@ -1980,12 +2274,14 @@ class LuckyBlockRoyal(commands.Cog):
             async with con.transaction():
                 row = await con.fetchrow("""SELECT * FROM lucky_wins
                     WHERE opening_id=$1 AND guild_id=$2 AND user_id=$3 FOR UPDATE""",abertura_id,ticket.guild.id,usuario_id)
-                if not row:
+                if not row or row['status'] != 'pending':
                     return False
                 if row['ticket_channel_id'] == ticket.id and row['receipt_message_id']:
                     return True
-                if row['ticket_channel_id'] and row['ticket_channel_id'] != ticket.id and ticket.guild.get_channel(row['ticket_channel_id']):
-                    return False
+                if row['ticket_channel_id'] and row['ticket_channel_id'] != ticket.id:
+                    antigo = ticket.guild.get_channel(row['ticket_channel_id'])
+                    if antigo and ticket_de_resgate(antigo, tickets.ler_ticket(antigo)):
+                        return False
                 if row['receipt_claimed_at'] and row['receipt_claimed_at'] > agora()-timedelta(minutes=5):
                     return False
                 reserva=await con.fetchval("""UPDATE lucky_wins SET receipt_claimed_at=NOW(),receipt_claim_channel=$2
@@ -2035,13 +2331,13 @@ class LuckyBlockRoyal(commands.Cog):
     async def comprovante_em_ticket_existente(self, guild: discord.Guild, usuario_id: int, abertura_id: int):
         """Se o usuário já tem ticket, anexa o comprovante imediatamente ao ganhar."""
         try:
-            tickets = importlib.import_module("cogs.tickets")
+            tickets = modulo_tickets(self.bot)
             if self.bot.get_cog("TicketsCog") is None:
                 return
             lock = self._ticket_locks.setdefault((guild.id, usuario_id), asyncio.Lock())
             async with lock:
                 for canal, estado in tickets.listar_tickets(guild):
-                    if estado.get("owner") == usuario_id and not ticket_reservado(tickets, estado):
+                    if estado.get("owner") == usuario_id and not ticket_reservado(tickets, estado) and ticket_de_resgate(canal, estado):
                         await self.verificar_e_publicar_comprovante(canal, abertura_id, usuario_id)
                         break
         except Exception:
@@ -2095,6 +2391,12 @@ class LuckyBlockRoyal(commands.Cog):
             if not resultado or tickets._POOL is None:
                 raise RuntimeError("Não foi possível inicializar o PostgreSQL da Central de Tickets")
 
+    async def registrar_erro_resgate(self,guild_id,abertura_id,usuario_id,etapa,exc):
+        try:
+            await evolucao.evento(self.bot.pool,guild_id,'erro_resgate',usuario_id,abertura_id,f'{etapa}: {type(exc).__name__}')
+        except Exception:
+            LOG.exception('Não foi possível registrar falha de resgate')
+
     async def resgatar_premio(self, guild_id: int, abertura_id: int, usuario_id: int) -> str:
         """Única implementação de resgate para DM, botão e comando de contingência."""
         if abertura_id <= 0 or usuario_id <= 0:
@@ -2125,7 +2427,7 @@ class LuckyBlockRoyal(commands.Cog):
                 if row['status'] == 'delivered':
                     return "✅ Esta premiação já foi entregue. Consulte seu histórico."
                 etapa = "carregar a Central de Tickets"
-                tickets = importlib.import_module("cogs.tickets")
+                tickets = modulo_tickets(self.bot)
                 if self.bot.get_cog("TicketsCog") is None:
                     return "❌ A Central de Tickets está indisponível. Sua premiação continua registrada."
                 etapa = "inicializar o armazenamento de tickets"
@@ -2136,9 +2438,7 @@ class LuckyBlockRoyal(commands.Cog):
                     membro = await asyncio.wait_for(guild.fetch_member(usuario_id), timeout=15)
                 etapa = "localizar atendimento existente"
                 existentes = [(c, st) for c, st in tickets.listar_tickets(guild) if st.get("owner") == usuario_id]
-                vinculados = [c for c, st in existentes if not ticket_reservado(tickets, st)]
-                if existentes and not vinculados:
-                    return "🔒 Você possui um atendimento reservado. Por segurança, a premiação não será anexada a ele. Consulte a equipe para organizar o resgate após o encerramento."
+                vinculados = [c for c, st in existentes if not ticket_reservado(tickets, st) and ticket_de_resgate(c, st)]
                 vinculado_id = row['ticket_channel_id'] or row['receipt_claim_channel']
                 recente = self._tickets_recentes.get(chave)
                 if recente and monotonic()-recente[1] > 60:
@@ -2155,7 +2455,8 @@ class LuckyBlockRoyal(commands.Cog):
                             vinculado = None
                     if (isinstance(vinculado, discord.TextChannel) and vinculado.guild.id == guild_id
                             and tickets.ler_ticket(vinculado).get('owner') == usuario_id
-                            and not ticket_reservado(tickets, tickets.ler_ticket(vinculado))):
+                            and not ticket_reservado(tickets, tickets.ler_ticket(vinculado))
+                            and ticket_de_resgate(vinculado, tickets.ler_ticket(vinculado))):
                         vinculados.insert(0, vinculado)
                 if vinculados:
                     canal = next((c for c in vinculados if c.id == vinculado_id), vinculados[0])
@@ -2170,7 +2471,7 @@ class LuckyBlockRoyal(commands.Cog):
                     etapa = "verificar as regras de abertura"
                     erro = tickets.checar_pode_abrir(guild, membro)
                     if erro:
-                        return erro
+                        return erro + "\nSeu prêmio continua registrado. Por segurança, não anexamos comprovantes a atendimentos de outra finalidade."
                     etapa = "localizar a categoria de atendimento"
                     cat = tickets.CATEGORIAS["outros"]
                     painel = guild.get_channel(CANAL_PAINEL)
@@ -2190,7 +2491,7 @@ class LuckyBlockRoyal(commands.Cog):
                             manage_channels=True, manage_roles=True, manage_messages=True,
                             attach_files=True, embed_links=True, read_message_history=True),
                     }
-                    cargos_staff = set(tickets.CARGOS_STAFF) | set(tickets.CARGOS_NOTIFICAR)
+                    cargos_staff = set(tickets.CARGOS_STAFF)
                     for cargo_id in cargos_staff | set(CARGOS_VALIDADORES):
                         cargo = guild.get_role(cargo_id)
                         if cargo is not None:
@@ -2202,7 +2503,7 @@ class LuckyBlockRoyal(commands.Cog):
                     etapa = "criar o canal no Discord"
                     canal = await guild.create_text_channel(
                         name=f"resgate-lucky-{numero:04d}", category=categoria,
-                        topic=f"owner={usuario_id};cat=outros;num={numero};confidencial=0",
+                        topic=f"owner={usuario_id};cat=outros;num={numero};confidencial=0;lucky=1",
                         overwrites=overwrites, reason=f"Resgate Lucky Block #{abertura_id} / {usuario_id}")
                     criado = True
                     # Protege contra o atraso da atualização do cache do gateway.
@@ -2214,7 +2515,7 @@ class LuckyBlockRoyal(commands.Cog):
                         prio="normal", claim=None, claim_ts=None, locked=False, decisao=None,
                         respostas=[["Assunto", f"Resgate Lucky Block LB-{abertura_id:06d}"],
                                   ["Solicitação", "Validação de premiação do Lucky Block"]],
-                        notas=[], card_id=None, status="aguardando", confidencial=False)
+                        notas=[], card_id=None, status="aguardando", confidencial=False, lucky_resgate=True)
                     etapa = "confirmar a persistência do ticket"
                     if not await confirmar_ticket_compativel(tickets):
                         LOG.warning("Ticket Lucky %s criado com persistência inicial pendente", canal.id)
@@ -2230,19 +2531,23 @@ class LuckyBlockRoyal(commands.Cog):
                 if reserva_ticket:
                     tickets.CRIANDO.discard(usuario_id)
                 lock.release()
-        except discord.Forbidden:
+        except discord.Forbidden as exc:
+            await self.registrar_erro_resgate(guild_id,abertura_id,usuario_id,etapa,exc)
             LOG.exception("Resgate LB-%06d: permissão insuficiente ao %s", abertura_id, etapa)
             return "❌ Não consegui acessar ou criar o ticket. Avise a equipe para revisar as permissões do bot. Sua premiação continua registrada."
-        except discord.NotFound:
+        except discord.NotFound as exc:
+            await self.registrar_erro_resgate(guild_id,abertura_id,usuario_id,etapa,exc)
             LOG.exception("Resgate LB-%06d: membro/canal não localizado ao %s", abertura_id, etapa)
             return "❌ Não consegui localizar seu atendimento ou sua conta no servidor. Sua premiação continua registrada."
         except discord.HTTPException as exc:
+            await self.registrar_erro_resgate(guild_id,abertura_id,usuario_id,etapa,exc)
             LOG.exception("Resgate LB-%06d: erro HTTP %s / código %s ao %s", abertura_id, exc.status, exc.code, etapa)
             link = f"\n[Acessar meu ticket](https://discord.com/channels/{guild_id}/{canal.id})" if canal is not None else ""
             return (f"❌ Não consegui concluir o resgate `LB-{abertura_id:06d}` ao {etapa} "
                     f"(Discord HTTP {exc.status}, código {exc.code}). Avise a equipe. Sua premiação continua registrada." + link)
         except Exception as exc:
             LOG.exception("Resgate LB-%06d: falha ao %s (%s)", abertura_id, etapa, type(exc).__name__)
+            await self.registrar_erro_resgate(guild_id,abertura_id,usuario_id,etapa,exc)
             if canal is not None:
                 return (f"⚠️ Ticket disponível, mas não consegui confirmar o comprovante `LB-{abertura_id:06d}`. "
                         f"Tente solicitar novamente.\n[Acessar meu ticket](https://discord.com/channels/{guild_id}/{canal.id})")
@@ -2310,7 +2615,11 @@ class LuckyBlockRoyal(commands.Cog):
             if acao == "abrir":
                 await self.garantir_guild(guild_id)
                 resultado = await self.abrir(guild_id, interaction.user.id,
-                    {r.id for r in getattr(interaction.user, "roles", [])})
+                    {r.id for r in getattr(interaction.user, "roles", [])}, interaction_id=interaction.id)
+                if resultado.get("manutencao"):
+                    return await interaction.followup.send("🛠️ Novas aberturas estão temporariamente suspensas. Seus resgates continuam disponíveis.", ephemeral=True)
+                if "duplicado" in resultado:
+                    return await interaction.followup.send(f"ℹ️ Esta abertura já foi registrada: `LB-{resultado['duplicado']:06d}`. Consulte seu histórico.", ephemeral=True)
                 if "limite" in resultado:
                     return await interaction.followup.send(
                         f"⏳ Você usou suas {ABERTURAS_POR_CICLO} aberturas. "
@@ -2414,17 +2723,18 @@ class LuckyBlockRoyal(commands.Cog):
 
     async def resumo_estoques(self, guild_id: int, pagina=None) -> str:
         await self.garantir_guild(guild_id)
-        rows = await self.bot.pool.fetch("""SELECT code,stock_total,stock_available
-            FROM lucky_reward_stock WHERE guild_id=$1""", guild_id)
+        rows = await self.bot.pool.fetch("""SELECT s.code,s.stock_total,s.stock_available,COALESCE(w.reservados,0) AS reservados,COALESCE(w.entregues,0) AS entregues
+            FROM lucky_reward_stock s LEFT JOIN (SELECT reward_code,COUNT(*) FILTER(WHERE status='pending') AS reservados,
+                COUNT(*) FILTER(WHERE status='delivered') AS entregues FROM lucky_wins WHERE guild_id=$1 GROUP BY reward_code) w ON w.reward_code=s.code
+            WHERE s.guild_id=$1""", guild_id)
         mapa = {row["code"]: row for row in rows}
         codigos = list(PREMIACOES)
         if pagina is not None:
             codigos = codigos[pagina*20:(pagina+1)*20]
-        return "\n".join(f"`{codigo}` — **{mapa[codigo]['stock_available']} disponíveis** "
-              f"(total histórico: {mapa[codigo]['stock_total']})" for codigo in codigos if codigo in mapa)
+        return "\n".join(f"{'🔴' if mapa[codigo]['stock_available']==0 else '🟠' if mapa[codigo]['stock_available']<=1 else '🟢'} `{codigo}` — **{mapa[codigo]['stock_available']} disponíveis** · {mapa[codigo]['reservados']} reservados · {mapa[codigo]['entregues']} entregues" for codigo in codigos if codigo in mapa)
 
     async def alterar_estoque(self, guild_id: int, codigo: str, quantidade: int,
-                              actor_id: int) -> str:
+                              actor_id: int, *, incremento=False, motivo="") -> str:
         if actor_id != ID_DONO_DISCORD:
             guild = self.bot.get_guild(guild_id)
             if guild is None:
@@ -2437,7 +2747,7 @@ class LuckyBlockRoyal(commands.Cog):
                     raise ValueError("Membro não localizado") from exc
             if not await self.pode_abastecer(membro, guild_id):
                 raise ValueError("Sem autorização para abastecer estoque")
-        if codigo not in PREMIACOES or not 0 <= quantidade <= 100_000:
+        if codigo not in PREMIACOES or not (-100_000 if incremento else 0) <= quantidade <= 100_000:
             raise ValueError("Código ou quantidade inválida")
         await self.garantir_guild(guild_id)
         audit_id = None
@@ -2445,17 +2755,26 @@ class LuckyBlockRoyal(commands.Cog):
             async with con.transaction():
                 anterior = await con.fetchval("""SELECT stock_available FROM lucky_reward_stock
                     WHERE guild_id=$1 AND code=$2 FOR UPDATE""", guild_id, codigo)
+                if anterior is None:
+                    raise ValueError("Estoque não inicializado")
+                if incremento:
+                    quantidade = anterior + quantidade
+                if not 0 <= quantidade <= 100_000:
+                    raise ValueError("Quantidade final fora do limite")
                 if actor_id != ID_DONO_DISCORD and quantidade < anterior:
                     raise ValueError("Somente o proprietário pode reduzir estoque")
+                if quantidade < anterior and not motivo.strip():
+                    raise ValueError("Informe a justificativa para reduzir estoque")
                 await con.execute("""UPDATE lucky_reward_stock
                     SET stock_total=GREATEST(0,stock_total-stock_available)+$3,
                         stock_available=$3 WHERE guild_id=$1 AND code=$2""", guild_id, codigo, quantidade)
                 if anterior is not None and anterior != quantidade:
                     audit_id = await con.fetchval("""INSERT INTO lucky_stock_audit
                         (guild_id,reward_code,actor_id,before_stock,after_stock,change_reason,notice_pending,dm_pending)
-                        VALUES($1,$2,$3,$4,$5,'reposicao_manual',$6,$7) RETURNING id""",
+                        VALUES($1,$2,$3,$4,$5,$8,$6,$7) RETURNING id""",
                         guild_id, codigo, actor_id, anterior, quantidade, quantidade > anterior,
-                        PREMIACOES[codigo].get("notificar_equipe", True) and cruzou_limiar(anterior, quantidade))
+                        PREMIACOES[codigo].get("notificar_equipe", True) and cruzou_limiar(anterior, quantidade),
+                        ("reposicao_manual" + (": " + motivo[:180] if motivo else "")))
         if audit_id is not None:
             if quantidade > anterior:
                 self.executar_em_fundo(self.avisar_reposicao(guild_id, audit_id), f"reposicao-{audit_id}")
@@ -2467,21 +2786,18 @@ class LuckyBlockRoyal(commands.Cog):
         return "ℹ️ Sem aumento de estoque; nenhum anúncio público foi gerado."
 
     async def texto_perfil(self, guild_id, user_id):
-        (saldo, recarga), total, desafios, dados_natal = await asyncio.gather(
+        (saldo, recarga), total, desafios = await asyncio.gather(
             self.obter_saldo(guild_id, user_id),
             self.bot.pool.fetchval("SELECT total FROM lucky_fragments WHERE guild_id=$1 AND user_id=$2", guild_id, user_id),
-            self.bot.pool.fetch("SELECT title FROM lucky_challenges WHERE guild_id=$1 AND user_id=$2 ORDER BY created_at DESC LIMIT 10",guild_id,user_id),
-            natal.dados(self.bot.pool,guild_id,user_id),
+            self.bot.pool.fetch("SELECT title FROM lucky_challenges WHERE guild_id=$1 AND user_id=$2 AND event_id NOT LIKE $3 ORDER BY created_at DESC LIMIT 10",guild_id,user_id,NATAL_ID+":festival:%"),
         )
         total = total or 0
-        dias, enfeites, disponiveis, _ = dados_natal
         selos = '\n'.join(f"{'✅' if total >= n else '🔒'} {titulo} — {n} fragmentos" for n,titulo in SELOS_FRAGMENTOS)
         if desafios:
             selos += '\n\n**☰ EVENTOS CONCLUÍDOS**\n' + '\n'.join('✅ '+r['title'] for r in desafios)
         return (f"**☰ TEMPORADA {TEMA_TEMPORADA.upper()}**\n> `🎟️` **Aberturas:** {saldo}/{ABERTURAS_POR_CICLO}\n"
                 + (f"> `⏳` **Recarga:** <t:{int(recarga.timestamp())}:R>\n" if recarga else "")
-                + f"> `💎` **Fragmentos obtidos:** {total}\n> `🧸` **Disponíveis na oficina:** {max(0,disponiveis)}\n"
-                + f"> `📅` **Advento:** {len(dias)}/24\n> `🎄` **Enfeites:** {len(enfeites)}/{len(ENFEITES)} • {sum(bool(r['colocado']) for r in enfeites)} na árvore\n\n**☰・SELOS COSMÉTICOS**\n{selos}\n"
+                + f"> `💎` **Fragmentos obtidos:** {total}\n\n**☰・SELOS COSMÉTICOS**\n{selos}\n"
                 + "-# Fragmentos não podem ser comprados, trocados ou convertidos em prêmios ou chances.")
 
     async def album(self, guild_id, user_id, pagina=0):
@@ -2777,13 +3093,13 @@ class LuckyBlockRoyal(commands.Cog):
         await self.dm(ctx, texto="📦 **Estoques atuais:**\n" + await self.resumo_estoques(guild.id))
 
     @commands.command(name="luckyestoque")
-    async def luckyestoque(self, ctx: commands.Context, codigo: str, quantidade: int):
+    async def luckyestoque(self, ctx: commands.Context, codigo: str, quantidade: int, *, motivo: str = ""):
         guild = ctx.guild or await self.guild_oficial()
         if not await self.exigir_abastecedor(ctx, guild):
             return
         await self.apagar_comando(ctx)
         try:
-            aviso = await self.alterar_estoque(guild.id, codigo_premiacao(codigo), quantidade, ctx.author.id)
+            aviso = await self.alterar_estoque(guild.id, codigo_premiacao(codigo), quantidade, ctx.author.id, motivo=motivo)
             await self.dm(ctx, texto=f"✅ `{codigo}`: estoque disponível atualizado para {quantidade}.\n{aviso}")
         except ValueError as exc:
             await self.dm(ctx, texto=f"❌ {exc}")
@@ -3056,7 +3372,7 @@ class LuckyBlockRoyal(commands.Cog):
                   f"Resgate por listener: ativo • Central Tickets: {'OK' if self.bot.get_cog('TicketsCog') else 'INDISPONÍVEL'}",
                   f"Anúncios habilitados: {sum(anunciar_premio(c) for c in PREMIACOES)}/{len(PREMIACOES)}"]
         try:
-            tickets = importlib.import_module("cogs.tickets")
+            tickets = modulo_tickets(self.bot)
             funcoes = ("listar_tickets", "ler_ticket", "checar_pode_abrir", "resolver_categoria",
                        "proximo_numero", "salvar_estado", "atualizar_card", "cargos_para_notificar")
             ausentes = [f for f in funcoes if not callable(getattr(tickets, f, None))]
@@ -3131,9 +3447,13 @@ class LuckyBlockRoyal(commands.Cog):
                       "\n`!luckyperfil` · `!luckyalbum` · `!luckymarcos` · `!luckydesafio` · `!luckycatalogo`"
                       "\n`!luckysolicitar LB-ID` (resgate real por DM, somente do próprio vencedor)"
                       "\n`!luckypremiacoes` · `!luckycatalogolog`"
+                      "\n`!paineladminlucky` · `!testarlucky admin` · `!luckycolecionaveis`"
                       "\n`!luckycalendario` · `!luckyoficina` · `!luckyarvore` · `!luckynatalcolecao` · `!luckyfestival` · `!luckymeusresgates`"
                       "\n`!testarlucky calendario` · `!testarlucky oficina` · `!testarlucky arvore` · `!testarlucky natal_colecao` · `!testarlucky festival` · `!testarlucky meus_resgates`")
             return await self.dm(ctx, texto=texto)
+        if codigo == "admin":
+            guild=ctx.guild or await self.guild_oficial()
+            return await self.dm(ctx,view=await self.painel_admin(guild,ctx.author,teste=True))
         if codigo in NATAL_TELAS:
             guild = ctx.guild or await self.guild_oficial()
             view = await self.painel_natal(guild.id, ctx.author.id, codigo)
@@ -3183,7 +3503,7 @@ class LuckyBlockRoyal(commands.Cog):
             return await self.dm(ctx, texto=("🧪 **Teste do fluxo:**\n"
                 "1. Resultado no painel, com banner específico.\n"
                 "2. DM privada com botão persistente de resgate.\n"
-                "3. Ticket em `cogs.tickets` usando categoria Outros.\n"
+                "3. Ticket na Central TicketsCog usando categoria Outros.\n"
                 "4. Comprovante de protocolo único publicado no ticket.\n"
                 "5. Anúncio público em `Registros` (secretos com @everyone em ganhos reais).\n"
                 "6. Painel do dono altera estoque. **Este teste não abre ticket.**"))
