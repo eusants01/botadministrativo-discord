@@ -224,15 +224,7 @@ def install(app, *, get_pool, authenticated, guild, member_data, insignias, staf
         await p.execute('INSERT INTO royal_admin_audit(actor_id,action,detail) VALUES($1,$2,$3)',m.id,action,detail[:450])
 
     async def add_xp(p, uid, n, reason, *, cooldown=None):
-        if cooldown:
-            # Last activity is checked from DB, so it works across bot restarts.
-            result=await p.fetchval("""INSERT INTO royal_xp(user_id,points,reason)
-                SELECT $1,$2,$3 WHERE NOT EXISTS(
-                SELECT 1 FROM royal_xp WHERE user_id=$1 AND reason=$3
-                AND created_at > now()-($4::int * interval '1 second')) RETURNING id""",uid,n,reason,cooldown)
-        else:
-            result=await p.fetchval('INSERT INTO royal_xp(user_id,points,reason) VALUES($1,$2,$3) RETURNING id',uid,n,reason)
-        return bool(result)
+        return False  # XP web desativado
 
     async def profile(p,uid):
         return await p.fetchrow('SELECT * FROM royal_site_profiles WHERE user_id=$1',uid)
@@ -258,14 +250,14 @@ def install(app, *, get_pool, authenticated, guild, member_data, insignias, staf
         if r and (not r['is_public'] or r['suspended']) and (not viewer or (viewer.id!=m.id and not is_staff(viewer))):
             raise HTTPException(404,'Este perfil não está público.')
         info=member_data(m)
-        earned=await badges(p,m.id,m.roles)
         o=profile_fields(r)
         # Staff suspension is not leaked to normal visitors.
         o.pop('suspended',None)
         counts=await p.fetchrow('''SELECT (SELECT COUNT(*) FROM royal_follows WHERE target_id=$1) followers,
             (SELECT COUNT(*) FROM royal_visits WHERE target_id=$1) visits''',m.id)
         reacts=await p.fetch('SELECT emoji,COUNT(*) total FROM royal_profile_reactions WHERE target_id=$1 GROUP BY emoji',m.id)
-        o['badges']=earned; o['stats']=await stats(p,m.id);o['followers']=counts['followers'];o['visits']=counts['visits']
+        o.pop('badge_slots',None); o.pop('badge_a',None); o.pop('badge_b',None)
+        o['followers']=counts['followers'];o['visits']=counts['visits']
         o['reactions']={r['emoji']:r['total'] for r in reacts};o['joined_at']=info.get('ingresso_servidor')
         return {**info,'oficial':any(r.id==1554367619463913582 for r in m.roles),'perfil':o}
 
@@ -293,12 +285,9 @@ def install(app, *, get_pool, authenticated, guild, member_data, insignias, staf
             raise HTTPException(422,'Aniversário deve ser MM-DD.')
         accent=clean(d,'color',16) or 'gold';frame=clean(d,'frame',16) or 'gold';fx=clean(d,'fx',16) or 'sparks'
         if accent not in _ACCENTS or frame not in _FRAMES or fx not in _FX: raise HTTPException(422,'Personalização inválida.')
-        socials=d.get('socials',{});slots=d.get('badge_slots',[])
+        socials=d.get('socials',{});slots=profile_fields(old).get('badge_slots',[]) or []
         if not isinstance(socials,dict) or set(socials)-set(_SOCIALS):raise HTTPException(422,'Redes sociais inválidas.')
         socials={k:safe_https(clean({'url':v},'url',240)) for k,v in socials.items() if v}
-        if not isinstance(slots,list) or len(slots)>3 or len(set(slots))!=len(slots):raise HTTPException(422,'Escolha até três insígnias diferentes.')
-        earned={b['id'] for b in await badges(p,m.id,m.roles)}
-        if any(not isinstance(s,str) or s not in earned for s in slots):raise HTTPException(422,'Insígnia não conquistada.')
         if not isinstance(d.get('is_public',True),bool):raise HTTPException(422,'Visibilidade inválida.')
         banner=d.get('banner_id')
         if banner is not None and not isinstance(banner,int):raise HTTPException(422,'Banner inválido.')
@@ -368,30 +357,7 @@ def install(app, *, get_pool, authenticated, guild, member_data, insignias, staf
         if not r:raise HTTPException(404,'Imagem não encontrada.')
         return Response(content=bytes(r['bytes']),media_type=r['mime'],headers={'Cache-Control':'public, max-age=604800','X-Content-Type-Options':'nosniff'})
 
-    @app.get('/api/kingdom/ranking')
-    async def rankings(period:str='geral'):
-        p=await pool()
-        if period not in ('geral','semanal','mensal'):raise HTTPException(422,'Período inválido.')
-        window={'geral':'','semanal':"AND created_at>=now()-interval '7 days'",'mensal':"AND created_at>=now()-interval '30 days'"}[period]
-        rows=await p.fetch(f'SELECT user_id,SUM(points)::int xp FROM royal_xp WHERE TRUE {window} GROUP BY user_id ORDER BY xp DESC,user_id LIMIT 40')
-        g=guild();out=[]
-        for r in rows:
-            m=g.get_member(r['user_id']) if g else None
-            if m and not m.bot:out.append({'member':member_data(m),'xp':r['xp'],**level_for(r['xp'])})
-        return {'period':period,'ranking':out,'tiers':['Plebeu','Cavaleiro','Barão','Conde','Duque','Rei / Rainha']}
 
-    @app.get('/api/kingdom/badges')
-    async def catalog():
-        p=await pool();rows=await p.fetch('''SELECT b.id,b.name,b.icon,b.description,b.rarity,COUNT(a.user_id)::int holders
-          FROM royal_badges b LEFT JOIN royal_badge_awards a ON a.badge_id=b.id WHERE b.secret=FALSE
-          GROUP BY b.id ORDER BY b.id DESC''')
-        g=guild(); official=[]
-        for item in insignias():
-            entry=dict(item)
-            role=g.get_role(int(entry['cargo_id'])) if g else None
-            entry['holders']=len([m for m in role.members if not m.bot]) if role else 0
-            official.append(entry)
-        return {'badges':[dict(r) for r in rows], 'official':official}
 
     @app.get('/api/kingdom/events')
     async def events(req:Request):
@@ -516,7 +482,7 @@ def install(app, *, get_pool, authenticated, guild, member_data, insignias, staf
          (SELECT COUNT(*) FROM royal_visits)::int visits,
          (SELECT COUNT(*) FROM royal_events)::int events''')
         recent=await p.fetch('SELECT id,user_id,title,category,image_id FROM royal_talents WHERE approved=FALSE ORDER BY id DESC LIMIT 25')
-        activity=await p.fetch("SELECT created_at::date day,COUNT(*)::int total FROM royal_xp WHERE created_at>now()-interval '14 days' GROUP BY day ORDER BY day")
+        activity=[]  # XP web desativado
         most=await p.fetch('SELECT target_id,COUNT(*)::int total FROM royal_visits GROUP BY target_id ORDER BY total DESC LIMIT 8')
         logs=await p.fetch('SELECT actor_id,action,detail,created_at FROM royal_admin_audit ORDER BY id DESC LIMIT 20')
         growth=await p.fetch('SELECT day,members,staff FROM royal_growth_snapshots ORDER BY day DESC LIMIT 30')
@@ -584,34 +550,7 @@ def install(app, *, get_pool, authenticated, guild, member_data, insignias, staf
         await audit(p,m,'publicação_removida',str(post_id))
         return {'ok':True}
 
-    @app.post('/api/kingdom/admin/badge')
-    async def create_badge(req:Request):
-        m=await staff(req);d=await body(req);p=await pool()
-        name=clean(d,'name',60,optional=False);icon=clean(d,'icon',12) or '✦'
-        desc=clean(d,'description',300);rarity=clean(d,'rarity',24)
-        if rarity not in ('Comum','Rara','Épica','Lendária'):raise HTTPException(422,'Raridade inválida.')
-        bid=d.get('id')
-        if bid:await p.execute('UPDATE royal_badges SET name=$1,icon=$2,description=$3,rarity=$4 WHERE id=$5 AND secret=FALSE',name,icon,desc,rarity,int(bid))
-        else:bid=await p.fetchval('INSERT INTO royal_badges(name,icon,description,rarity) VALUES($1,$2,$3,$4) RETURNING id',name,icon,desc,rarity)
-        await audit(p,m,'insígnia_criada',str(bid));return {'ok':True,'id':bid}
 
-    @app.post('/api/kingdom/admin/award')
-    async def grant_badge(req:Request):
-        m=await staff(req);d=await body(req);p=await pool()
-        try:bid=int(d['badge_id']);uid=int(d['user_id'])
-        except (KeyError,ValueError,TypeError):raise HTTPException(422,'Selecione insígnia e usuário.')
-        if not await p.fetchval('SELECT 1 FROM royal_badges WHERE id=$1 AND secret=FALSE',bid):raise HTTPException(404,'Insígnia não encontrada.')
-        g=guild()
-        if not g or not (g.get_member(uid)):
-            try:
-                if not g: raise RuntimeError
-                await g.fetch_member(uid)
-            except Exception: raise HTTPException(422,'Usuário não pertence à comunidade Royal.')
-        if d.get('grant',True):
-            await p.execute('INSERT INTO royal_badge_awards(badge_id,user_id,granted_by) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',bid,uid,m.id)
-            await notify(p,uid,'Você recebeu uma nova insígnia Royal!')
-        else: await p.execute('DELETE FROM royal_badge_awards WHERE badge_id=$1 AND user_id=$2',bid,uid)
-        await audit(p,m,'insígnia_entregue',f'{bid}:{uid}');return {'ok':True}
 
     @app.post('/api/kingdom/admin/profile/{uid}')
     async def moderate_profile(uid:int,req:Request):
@@ -636,27 +575,12 @@ def install(app, *, get_pool, authenticated, guild, member_data, insignias, staf
         await p.execute('UPDATE royal_notifications SET seen=TRUE WHERE user_id=$1',m.id)
         return {'ok':True}
 
-    @app.post('/api/kingdom/easter-egg')
-    async def easter(req:Request):
-        m=await current(req);await body(req);p=await pool()
-        badge=await p.fetchval("SELECT id FROM royal_badges WHERE name='Chama Oculta' AND secret=TRUE")
-        first=await p.fetchval('INSERT INTO royal_badge_awards(badge_id,user_id) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING badge_id',badge,m.id)
-        if first:await notify(p,m.id,'Você despertou a Chama Oculta da Fênix!')
-        return {'ok':True,'new':bool(first)}
 
     return initialize
 
 
 async def award_message(bot, message):
-    """Listener opcional, limitado para impedir farm por mensagens curtas."""
-    if message.author.bot or not message.guild or len((message.content or '').strip())<12:
-        return
-    from painel import GUILD_ID, profile_db
-    if message.guild.id!=GUILD_ID: return
-    p=await profile_db();await initialize(p)
-    try:
-        await p.execute("""INSERT INTO royal_xp(user_id,points,reason)
-             SELECT $1,5,'discord' WHERE NOT EXISTS(SELECT 1 FROM royal_xp
-             WHERE user_id=$1 AND reason='discord' AND created_at>now()-interval '5 minutes')""",message.author.id)
-    except Exception:
-        LOG.exception('Falha ao contabilizar XP do Discord')
+    """XP web desativado. Os registros históricos permanecem no banco."""
+    return None
+
+# ROYAL_STUDIO_WEB_V2

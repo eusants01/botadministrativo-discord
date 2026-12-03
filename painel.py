@@ -175,19 +175,19 @@ async def public_member_page(slug: str, request: Request):
         raise HTTPException(404, 'Perfil indisponível.')
     safe_name=html.escape(r['display_name'] or 'Integrante Royal', quote=True)
     safe_text=html.escape((r['motto'] or r['bio'] or 'Uma identidade no Reino Royal.')[:180], quote=True)
-    image = f'/api/kingdom/media/{r["banner_id"]}' if r['banner_id'] else '/assets/royal_portal_banner.png'
+    image = f'/api/kingdom/media/{r["banner_id"]}' if r['banner_id'] else '/assets/royal-christmas/familia.webp'
     origin_url = oauth_status()['redirect_uri']
     parsed = urlsplit(origin_url)
     absolute_origin = f'{parsed.scheme}://{parsed.netloc}' if parsed.scheme=='https' else str(request.base_url).rstrip('/')
     image = html.escape(absolute_origin+image, quote=True)
     markup=(BASE / 'royal_site.html').read_text(encoding='utf-8')
-    markup=markup.replace('<title>Família Royal | Um legado real</title>',
+    markup=markup.replace('<title>Família ROYAL · Christmas Studio</title>',
         f'<title>{safe_name} | Família Royal</title>')
-    markup=markup.replace('content="Família Royal · Mais que uma família. Um legado real."',
+    markup=markup.replace('content="Família ROYAL · Christmas Studio"',
         f'content="{safe_name} · Família Royal"')
-    markup=markup.replace('content="Honra · União · Lealdade · Fundada em 28.01.2026, com raízes no E.B do ALPHA."',
+    markup=markup.replace('content="Uma família, muitas histórias. Conheça a Royal neste Natal."',
         f'content="{safe_text}"')
-    markup=markup.replace('content="/assets/royal_portal_banner.png"',f'content="{image}"')
+    markup=markup.replace('content="/assets/royal-christmas/familia.webp"',f'content="{image}"')
     return HTMLResponse(markup,headers={'Cache-Control':'no-store'})
 
 
@@ -238,9 +238,11 @@ async def royal_data():
     influencers = members_of(g, INFLUENCER_ID)
     try:
         pool = await profile_db()
+        from royal_features import initialize as royal_initialize
+        await royal_initialize(pool)
         ids = list({int(m['id']) for m in members + influencers})
         if ids:
-            profiles = await pool.fetch('SELECT user_id,display_name,bio,title,motto,color,link,badge_a,badge_b,signature FROM royal_site_profiles WHERE user_id=ANY($1::bigint[])',ids)
+            profiles = await pool.fetch('SELECT user_id,display_name,bio,title,motto,color,link,badge_a,badge_b,signature FROM royal_site_profiles WHERE user_id=ANY($1::bigint[]) AND is_public=TRUE AND suspended=FALSE',ids)
             indexed = {str(p['user_id']): {k:p[k] for k in ('display_name','bio','title','motto','color','link','badge_a','badge_b','signature')} for p in profiles}
             for m in members + influencers:
                 m['perfil'] = indexed.get(m['id'])
@@ -264,15 +266,7 @@ async def royal_data():
 
 def insignias():
     # A configuração oficial é importada do cog, sem duplicar IDs ou descrições.
-    try:
-        from cogs.insignias_royal import INSIGNIAS
-        return [{"nome": i["nome"], "cargo_id": str(i["cargo_id"]),
-                 "emoji": i["emoji"], "descricao": i["descricao_curta"],
-                 "destaque": i["nome"] in {"Bruna", "Pietra", "Kananda", "Tatah", "Lívia", "Livia", "Nathy"}}
-                for i in INSIGNIAS]
-    except Exception:
-        LOG.exception("Não foi possível carregar as insígnias do cog")
-        return []
+    return []  # Catálogo web desativado
 
 
 @app.get("/api/royal/membro/{user_id}")
@@ -563,3 +557,5 @@ async def start_painel(client: discord.Client):
                             log_level="warning", proxy_headers=True, forwarded_allow_ips="*")
     asyncio.create_task(uvicorn.Server(config).serve(), name="royal_public_portal")
     LOG.info("Portal público Royal iniciado, sem painel administrativo")
+
+# ROYAL_STUDIO_WEB_V2
