@@ -1,0 +1,12 @@
+/* Small visual enhancements, no extra backend calls. */
+(()=>{'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const intro=$('#wonder-intro');let seen=false;try{seen=sessionStorage.getItem('royal-wonder-intro')==='1';sessionStorage.setItem('royal-wonder-intro','1')}catch{}if(intro)setTimeout(()=>{intro.classList.add('done');setTimeout(()=>intro.remove(),500)},seen||matchMedia('(prefers-reduced-motion: reduce)').matches?0:950);
+let selected='carta';window.RoyalPostBanner=()=>selected;
+$$('[data-post-banner]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.postBanner;$$('[data-post-banner]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.dispatchEvent(new Event('royal-post-banner-change'))}));
+$$('[data-message]').forEach(b=>b.addEventListener('click',()=>{const msg=$('#card-form textarea[name=msg]');msg.value=b.dataset.message;msg.dispatchEvent(new Event('input',{bubbles:true}));msg.focus()}));
+$$('[data-royal-title]').forEach(b=>b.addEventListener('click',()=>{const title=$('#profile-form input[name=title]');if(!title)return;title.value=b.dataset.royalTitle;title.dispatchEvent(new Event('input',{bubbles:true}));$$('[data-royal-title]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
+const cf=$('#card-form');if(cf){try{const d=JSON.parse(localStorage.getItem('royal-card-draft')||'null');if(d){for(const k of ['msg','tpl','sticker'])if(typeof d[k]==='string'&&cf.elements.namedItem(k))cf.elements.namedItem(k).value=d[k];cf.dispatchEvent(new Event('input',{bubbles:true}))}}catch{}$('#card-draft')?.addEventListener('click',()=>{try{localStorage.setItem('royal-card-draft',JSON.stringify({msg:cf.elements.namedItem('msg').value,tpl:cf.elements.namedItem('tpl').value,sticker:cf.elements.namedItem('sticker').value}));$('#card-draft-status').textContent='Rascunho salvo neste navegador.'}catch{$('#card-draft-status').textContent='Não foi possível salvar o rascunho.'}})}
+$('#profile-search')?.addEventListener('submit',e=>{e.preventDefault();const q=$('#profile-search-input').value;location.hash='membros';requestAnimationFrame(()=>{const f=$('#search-members');if(f){f.value=q;f.dispatchEvent(new Event('input',{bubbles:true}));f.focus()}})});
+const updateDays=()=>{let d=$('#stat-days');if(!d)return;const y=Number(new Intl.DateTimeFormat('en',{timeZone:'America/Sao_Paulo',year:'numeric'}).format(new Date()));d.textContent=Math.max(0,Math.ceil((Date.UTC(y,11,25,3)-Date.now())/86400000))};updateDays();setInterval(updateDays,60000);
+})();

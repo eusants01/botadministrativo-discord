@@ -32,6 +32,8 @@ BASE = Path(__file__).resolve().parents[1]
 ART = BASE / 'assets' / 'royal-studio-art'
 LOG = logging.getLogger('royal.cartinhas')
 TEMPLATES = {'neve', 'royal', 'foto', 'bruna'}
+POST_BANNERS = {'carta', 'neve', 'arvore'}
+POST_ART = BASE / 'assets' / 'royal-wonder'
 STICKERS = {'estrela', 'presente', 'coracao', 'floquinho', 'nenhum'}
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS royal_mail_preferences(
@@ -50,6 +52,7 @@ CREATE TABLE IF NOT EXISTS royal_mail_cards(
  channel_message_id BIGINT, dm_message_id BIGINT,
  channel_attempt_at TIMESTAMPTZ, dm_attempt_at TIMESTAMPTZ,
  seen_at TIMESTAMPTZ, UNIQUE(guild_id,sender_id,request_id));
+ALTER TABLE royal_mail_cards ADD COLUMN IF NOT EXISTS post_banner TEXT NOT NULL DEFAULT 'carta';
 CREATE INDEX IF NOT EXISTS royal_mail_due ON royal_mail_cards(guild_id,deliver_at,id)
  WHERE channel_status='pending' OR dm_status='pending';
 CREATE INDEX IF NOT EXISTS royal_mail_sender ON royal_mail_cards(guild_id,sender_id,created_at DESC);
@@ -110,7 +113,7 @@ def render_card(data):
                'foto':('#202d31','#fff2df','#ecbe79'), 'bruna':('#562539','#fff2df','#ecbe79')}
     bg, ink, accent = palette[data['template']]
     im = Image.new('RGB',(w,h),bg)
-    art = ART / {'neve':'winter.webp','royal':'royal.webp','foto':'family.webp','bruna':'bruna-card.webp'}[data['template']]
+    art = POST_ART / {'neve':'feature-tree.webp','royal':'village.webp','foto':'family.webp','bruna':'mail.webp'}[data['template']]
     if art.is_file():
         with Image.open(art) as src:
             photo = ImageOps.fit(src.convert('RGB'),(430,h),centering=(.52,.5))
@@ -251,6 +254,8 @@ class Correio(commands.Cog):
 
     async def api_send(self,request:Request):
         sender=await self.current(request);d=await self.body(request);info=await self.payload(sender,d)
+        post_banner=d.get('post_banner','carta')
+        if not isinstance(post_banner,str) or post_banner not in POST_BANNERS: raise HTTPException(422,'Banner inválido.')
         mode=d.get('mode');public=mode in ('channel','both');dm=mode in ('dm','both')
         if not(public or dm):raise HTTPException(422,'Escolha a entrega.')
         if public and (not PERMITIR_ENVIO_PUBLICO or not self.channel()):raise HTTPException(503,'Canal de cartinhas ainda não configurado.')
@@ -279,8 +284,8 @@ class Correio(commands.Cog):
                 if limit['total']>=LIMITE_CARTAS_DIARIAS:raise HTTPException(429,'Limite de cartinhas das últimas 24 horas atingido.')
                 if limit['last'] and (now()-limit['last']).total_seconds()<COOLDOWN_ENVIO_SEGUNDOS:raise HTTPException(429,'Aguarde um minuto entre envios.')
                 await self.check_recipient(con,info['recipient_id'],info['anonymous'])
-                cid=await con.fetchval('''INSERT INTO royal_mail_cards(guild_id,sender_id,recipient_id,request_id,sender_name,recipient_name,message,template,sticker,anonymous,image,deliver_at,channel_status,dm_status)
-                  VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id''',self.guild_id,sender.id,info['recipient_id'],request_id,info['sender_name'],info['recipient_name'],info['message'],info['template'],info['sticker'],info['anonymous'],png,deliver,'pending' if public else 'disabled','pending' if dm else 'disabled')
+                cid=await con.fetchval('''INSERT INTO royal_mail_cards(guild_id,sender_id,recipient_id,request_id,sender_name,recipient_name,message,template,sticker,anonymous,image,deliver_at,channel_status,dm_status,post_banner)
+                  VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id''',self.guild_id,sender.id,info['recipient_id'],request_id,info['sender_name'],info['recipient_name'],info['message'],info['template'],info['sticker'],info['anonymous'],png,deliver,'pending' if public else 'disabled','pending' if dm else 'disabled',post_banner)
         LOG.info('Cartinha %s registrada; remetente=%s destinatário=%s',cid,sender.id,info['recipient_id'])
         return {'id':str(cid),'queued':True}
 
@@ -332,9 +337,18 @@ class Correio(commands.Cog):
             view=discord.ui.LayoutView(timeout=None)
             container=discord.ui.Container(accent_colour=discord.Colour.from_rgb(139,30,45))
             container.add_item(discord.ui.TextDisplay('## 💌・UMA CARTINHA CHEGOU!\n> `🎄` **Para:** '+name+'\n> `✉️` **De:** '+sender+'\n\nUma entrega do Correio Natalino ROYAL.'))
-            gallery=discord.ui.MediaGallery();gallery.add_item(media='attachment://cartinha.png',description='Cartão natalino ROYAL');container.add_item(gallery)
+            banner_key = row['post_banner'] if row['post_banner'] in POST_BANNERS else 'carta'
+            if kind == 'dm' and banner_key == 'neve':
+                banner_key = 'carta'  # a arte 'neve' menciona postagem no canal
+            banner = POST_ART / ('post-' + banner_key + '.png')
+            files = [discord.File(io.BytesIO(row['image']),filename='cartinha.png')]
+            gallery=discord.ui.MediaGallery()
+            if banner.is_file():
+                gallery.add_item(media='attachment://entrega.png',description='Correio Natalino Royal')
+                files.append(discord.File(banner,filename='entrega.png'))
+            gallery.add_item(media='attachment://cartinha.png',description='Cartão natalino ROYAL');container.add_item(gallery)
             actions=discord.ui.ActionRow();actions.add_item(discord.ui.Button(label='Criar cartinha',style=discord.ButtonStyle.link,url=os.getenv('ROYAL_MAIL_PUBLIC_URL',PUBLIC_URL).rstrip('/')+'/#cartoes'));container.add_item(actions);view.add_item(container)
-            msg=await asyncio.wait_for(dest.send(view=view,file=discord.File(io.BytesIO(row['image']),filename='cartinha.png'),allowed_mentions=discord.AllowedMentions.none()),timeout=30)
+            msg=await asyncio.wait_for(dest.send(view=view,files=files,allowed_mentions=discord.AllowedMentions.none()),timeout=30)
             status='delivered';message_id=msg.id
         except asyncio.TimeoutError:status='unknown'
         except discord.Forbidden:status='blocked'

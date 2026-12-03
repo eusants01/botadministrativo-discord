@@ -30,15 +30,15 @@ function toast(title,detail=''){const box=document.createElement('div');box.clas
 
 /* ------------------------------------------------------------------ Abas */
 const groups={
-  inicio:['inicio','contagem','home-live','entrar'],
+  inicio:['inicio','home-live','entrar'],
   familia:['membros','personagens'],equipe:['equipe','circulo'],historia:['historia'],
-  natal:['natal'],advento:['advento'],amigo:['amigo-secreto'],revelar:['revelar'],cartoes:['cartoes'],arvore:['arvore'],jogos:['jogos'],
-  eventos:['eventos'],mural:['mural'],talentos:['talentos'],live:['lucky','ao-vivo'],galeria:['galeria','royal-tv'],
+  natal:['natal'],amigo:['amigo-secreto'],revelar:['revelar'],cartoes:['cartoes'],arvore:['arvore'],jogos:['jogos'],
+  eventos:['eventos'],mural:['mural'],live:['lucky','ao-vivo'],galeria:['galeria'],tv:['royal-tv'],
   perfil:['meu-perfil','administracao']
 };
-const tabOf={inicio:'inicio',familia:'familia',equipe:'familia',historia:'familia',natal:'natal',advento:'natal',amigo:'natal',revelar:'natal',cartoes:'natal',arvore:'natal',jogos:'natal',eventos:'comunidade',mural:'comunidade',talentos:'comunidade',live:'comunidade',galeria:'comunidade',perfil:'perfil'};
-const aliases={'explorar-natal':'natal','bastidores':'talentos','tv':'royal-tv','principal':'inicio'};
-const titles={inicio:'Família ROYAL · Vila de Natal',familia:'Integrantes',equipe:'Equipe',historia:'Nossa história',natal:'Vila de Natal',advento:'Calendário do Advento',amigo:'Amigo secreto',revelar:'Seu amigo secreto',cartoes:'Cartões de Natal',arvore:'Minha árvore',jogos:'Jogos',eventos:'Eventos',mural:'Diário da Família',talentos:'Talentos',live:'Lucky ao vivo',galeria:'Galeria',perfil:'Meu perfil'};
+const tabOf={inicio:'inicio',familia:'familia',equipe:'familia',historia:'familia',natal:'natal',amigo:'natal',revelar:'natal',cartoes:'cartoes',arvore:'arvore',jogos:'jogos',eventos:'eventos',mural:'comunidade',live:'live',galeria:'galeria',tv:'tv',perfil:'perfil'};
+const aliases={'explorar-natal':'natal','bastidores':'mural','talentos':'inicio','advento':'natal','tv':'royal-tv','principal':'inicio'};
+const titles={inicio:'Família ROYAL · Vila de Natal',familia:'Integrantes',equipe:'Equipe',historia:'Nossa história',natal:'Vila de Natal',amigo:'Amigo secreto',revelar:'Seu amigo secreto',cartoes:'Cartões de Natal',arvore:'Minha árvore',jogos:'Jogos',eventos:'Eventos',mural:'Diário da Família',live:'Lucky ao vivo',galeria:'Galeria',tv:'Royal TV',perfil:'Meu perfil'};
 const allIds=new Set(Object.values(groups).flat());
 const groupOf=id=>Object.keys(groups).find(g=>groups[g].includes(id))||'inicio';
 let currentGroup=null;const routeListeners=[];
@@ -59,11 +59,10 @@ function route(initial=false){
   loadGroup(g);routeListeners.forEach(fn=>{try{fn(g,id)}catch(e){console.error(e)}});
 }
 function loadGroup(g){
-  if(['inicio','familia','equipe','talentos'].includes(g))loadCommunity();
+  if(['inicio','familia','equipe'].includes(g))loadCommunity();
   if(g==='eventos')once('events',loadEvents);
   if(g==='mural')once('posts',loadPosts);
-  if(g==='talentos')once('talents',loadTalents);
-  if(g==='galeria')once('videos',loadVideos);
+  if(g==='tv')once('videos',loadVideos);
   if(g==='perfil')once('me',loadMe);
 }
 function once(key,fn){if(state.loaded.has(key))return;state.loaded.add(key);Promise.resolve(fn()).catch(()=>state.loaded.delete(key))}
@@ -85,8 +84,9 @@ function drawCommunity(){
   set('#stat-members',c.online?mem.length:'—');set('#stat-staff',c.online?new Set(staff.map(m=>m.id)).size:'—');set('#member-count',c.online?mem.length:'—');
   set('#member-status',c.online?'Sincronizado com o Discord':'Discord temporariamente indisponível');
   $('#benefits-grid').innerHTML=(c.beneficios||[]).map(x=>`<article class="benefit"><span>${esc(x.emoji)}</span><h3>${esc(x.nome)}</h3><p>${esc(x.descricao)}</p></article>`).join('')||empty('Benefícios indisponíveis no momento.');
-  $('#team-groups').innerHTML=[['Equipe administrativa',c.staff||[]],['Funções especializadas',c.apoio||[]]].map(([title,roles])=>`<div class="team-group card-soft"><h3>${title}</h3>${roles.map(r=>`<div class="team-role"><div class="team-role-head"><span>${esc(r.simbolo)}</span><div><h4>${esc(r.nome)}</h4><small>${esc(r.descricao)}</small></div></div><div class="team-people">${(r.pessoas||[]).map(m=>`<button type="button" class="team-person" data-member="${esc(m.id)}"><img src="${esc(avatar(m.avatar))}" loading="lazy" alt="">${esc(m.nome)}</button>`).join('')||'<span class="subtle">Sem integrantes listados</span>'}</div></div>`).join('')||'<p class="subtle">A lista aparece quando o Discord sincronizar.</p>'}</div>`).join('');
-  $('#official-creators').innerHTML=(c.influencers||[]).map(m=>`<button type="button" data-member="${esc(m.id)}"><img src="${esc(avatar(m.avatar))}" alt="" loading="lazy">${esc(m.nome)}</button>`).join('')||'<span class="subtle">Criadores serão sincronizados pelo Discord.</span>';
+  const roleIcons={'1553923854877990945':'manager','1562909560430264420':'administrador','1553832097255260260':'coordenador','1562950237117481000':'supervisor','1553832097905377422':'moderador','1553832098404499516':'estagiario'};
+  const roleCards=roles=>roles.map(r=>`<article class="wonder-role"><img class="wonder-role-icon" src="/assets/royal-wonder/${roleIcons[String(r.id)]?'role-'+roleIcons[String(r.id)]: 'equipe'}.png" alt=""><h4>${esc(r.nome)}</h4><small>${esc(r.descricao)}</small><div class="team-people">${(r.pessoas||[]).map(m=>`<button type="button" class="team-person" data-member="${esc(m.id)}"><img src="${esc(avatar(m.avatar))}" loading="lazy" alt="">${esc(m.nome)}</button>`).join('')||'<span class="subtle">Sem integrantes listados</span>'}</div></article>`).join('')||empty(c.online?'Nenhum cargo listado.':'Aguardando Discord.');
+  $('#team-groups').innerHTML=[['Equipe administrativa',c.staff||[]],['Funções especializadas',c.apoio||[]]].map(([t,roles])=>`<section class="wonder-role-section"><h3>${t}</h3><div class="wonder-team-grid">${roleCards(roles)}</div></section>`).join('');$('#home-team').innerHTML=roleCards(c.staff||[]);
   drawMembers();
 }
 function drawMembers(){
@@ -127,9 +127,7 @@ async function loadPosts(){
   try{const d=await api('/api/kingdom/posts');$('#posts-grid').innerHTML=(d.posts||[]).map(p=>`<article class="post-card"><small>${esc(p.kind)} · ${esc(dateText(p.created_at))}</small><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p></article>`).join('')||empty('O próximo capítulo será publicado aqui.')}catch{$('#posts-grid').innerHTML=empty('Diário indisponível.')}
   try{const d=await api('/api/kingdom/birthdays');$('#birthdays').innerHTML=(d.birthdays||[]).map(b=>`<div class="birthday-item"><span>🎂 ${esc(b.name||'Membro')}</span><b>dia ${esc(b.day)}</b></div>`).join('')||'Nenhum aniversário divulgado neste mês.'}catch{set('#birthdays','Aniversários indisponíveis.')}
 }
-async function loadTalents(){
-  try{const d=await api('/api/kingdom/talents');state.liked=d.liked||[];$('#talents-grid').innerHTML=(d.talents||[]).map(t=>`<article class="talent-card"><div class="talent-media">${media(t.image_id)?`<img src="${media(t.image_id)}" alt="${esc(t.title)}" loading="lazy">`:'<span>✦</span>'}</div><div class="talent-body"><h3>${esc(t.title)}</h3><small>${esc(t.category)}</small><div class="talent-bottom"><button class="mini-button" type="button" data-like="${esc(t.id)}" aria-label="Curtir criação">${state.liked.includes(t.id)?'♥':'♡'} ${esc(t.likes)}</button>${safeUrl(t.url)?`<a href="${esc(safeUrl(t.url))}" target="_blank" rel="noopener noreferrer">Ver ↗</a>`:''}</div></div></article>`).join('')||empty('Nenhuma criação publicada ainda.')}catch{$('#talents-grid').innerHTML=empty('Talentos temporariamente indisponíveis.')}
-}
+
 async function loadVideos(){
   if(preview)return;
   try{const d=await api(ART+'conteudo.json');const nodes=[];for(const v of (d.videos||[]).slice(0,12)){const u=safeUrl(v.url);if(!u||!['youtube.com','www.youtube.com','youtu.be','twitch.tv','www.twitch.tv'].includes(new URL(u).hostname))continue;const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.textContent='▶ '+String(v.titulo||'Vídeo').slice(0,120)+' ↗';nodes.push(a)}if(nodes.length)$('#christmas-videos').replaceChildren(...nodes)}catch{}
@@ -150,7 +148,7 @@ function payload(){const f=$('#profile-form'),d={};editFields.forEach(k=>d[k]=St
 function refreshPreview(){
   if(!state.me?.authenticated)return;const m=state.me,p=payload(),card=$('#identity-card');
   card.dataset.color=p.color;card.dataset.frame=p.frame;card.dataset.fx=p.fx;
-  set('#identity-name',p.display_name||m.nome);set('#identity-title',p.title||'Integrante da Família');set('#identity-motto',p.motto?'“'+p.motto+'”':'');set('#identity-bio',p.bio||'Sua história começa aqui.');
+  set('#identity-name',p.display_name||m.nome);set('#identity-title',p.title||'Integrante da Família');$('#identity-title').classList.add('royal-animated-title');$('#identity-title').dataset.title=p.title;set('#identity-motto',p.motto?'“'+p.motto+'”':'');set('#identity-bio',p.bio||'Sua história começa aqui.');
   $('#identity-avatar').src=avatar(m.avatar);$('#identity-banner').style.backgroundImage=media(state.banner)?`url("${media(state.banner)}")`:'';
   set('#identity-joined',m.perfil?.joined_at?'Na comunidade desde '+new Date(m.perfil.joined_at).toLocaleDateString('pt-BR'):'Integrante da Família Royal');
   const count=['display_name','title','motto','bio','games','signature','link'].filter(k=>p[k].trim()).length+Object.keys(p.socials).length+(p.banner_id?1:0),pct=Math.min(100,Math.round(count/14*100));
@@ -171,13 +169,12 @@ async function openMember(uid){
   const seq=++memberRequest;state.modalMember=uid;showModal('member-modal');$('#member-detail').innerHTML=empty('Abrindo perfil…');
   try{const m=await api('/api/kingdom/membro/'+encodeURIComponent(uid)),p=m.perfil||{};if(seq!==memberRequest)return;state.modalMember=m.id;
     const cover=media(p.banner_id),socials=Object.entries(p.socials||{}).filter(([,v])=>safeUrl(v)).map(([k,v])=>`<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener noreferrer">${esc(k)} ↗</a>`).join(''),link='/membro/'+encodeURIComponent(p.slug||m.id);
-    $('#member-detail').innerHTML=`<div class="public-card"><div class="public-cover" ${cover?`style="background-image:url('${cover}')"`:''}></div><img src="${esc(avatar(m.avatar))}" alt=""><span class="kicker">Perfil Royal</span><h3 id="modal-title">${esc(p.display_name||m.nome)}</h3><small>@${esc(m.usuario)} · ${m.oficial?'Membro oficial':'Integrante'}</small><p><strong>${esc(p.title||'Integrante da comunidade')}</strong></p>${p.motto?`<p class="hand" style="font-size:1.4rem">“${esc(p.motto)}”</p>`:''}<p>${esc(p.bio||'')}</p>${p.games?`<p class="subtle">🎮 ${esc(p.games)}</p>`:''}<div class="social-links">${socials}${safeUrl(p.link)?`<a href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener noreferrer">site ↗</a>`:''}</div><div class="reactions">${['👑','🔥','⚔️'].map(emoji=>`<button type="button" data-react="${emoji}">${emoji} ${esc(p.reactions?.[emoji]||0)}</button>`).join('')}</div><div class="modal-actions"><button class="btn btn-line" id="follow-member" type="button" data-follow="${!m.following}">${m.following?'✓ Seguindo':'Seguir'}</button><button class="btn btn-line" id="copy-member" type="button" data-link="${esc(link)}">Copiar link</button><a class="btn btn-red" href="#cartoes" data-card-to="${esc(p.display_name||m.nome)}">Mandar cartão ♥</a></div><div class="guestbook"><h3>Recados</h3><div>${(m.recados||[]).map(r=>`<p class="guestbook-item">${esc(r.body)}</p>`).join('')||'<p class="subtle">Este perfil ainda não tem recados públicos.</p>'}</div><form id="send-recado"><label>Deixe um recado (sujeito à aprovação)<textarea name="body" maxlength="300" required rows="2"></textarea></label><button class="btn btn-red" type="submit">Enviar recado</button></form></div></div>`;
+    $('#member-detail').innerHTML=`<div class="public-card"><div class="public-cover" ${cover?`style="background-image:url('${cover}')"`:''}></div><img src="${esc(avatar(m.avatar))}" alt=""><span class="kicker">Perfil Royal</span><h3 id="modal-title">${esc(p.display_name||m.nome)}</h3><small>@${esc(m.usuario)} · ${m.oficial?'Membro oficial':'Integrante'}</small><p class="royal-animated-title" data-title="${esc(p.title||'')}">${esc(p.title||'Integrante da comunidade')}</p>${p.motto?`<p class="hand" style="font-size:1.4rem">“${esc(p.motto)}”</p>`:''}<p>${esc(p.bio||'')}</p>${p.games?`<p class="subtle">🎮 ${esc(p.games)}</p>`:''}<div class="social-links">${socials}${safeUrl(p.link)?`<a href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener noreferrer">site ↗</a>`:''}</div><div class="reactions">${['👑','🔥','⚔️'].map(emoji=>`<button type="button" data-react="${emoji}">${emoji} ${esc(p.reactions?.[emoji]||0)}</button>`).join('')}</div><div class="modal-actions"><button class="btn btn-line" id="follow-member" type="button" data-follow="${!m.following}">${m.following?'✓ Seguindo':'Seguir'}</button><button class="btn btn-line" id="copy-member" type="button" data-link="${esc(link)}">Copiar link</button><a class="btn btn-red" href="#cartoes" data-card-to="${esc(p.display_name||m.nome)}" data-card-id="${esc(m.id)}" data-card-user="${esc(m.usuario)}">Mandar cartão ♥</a></div><div class="guestbook"><h3>Recados</h3><div>${(m.recados||[]).map(r=>`<p class="guestbook-item">${esc(r.body)}</p>`).join('')||'<p class="subtle">Este perfil ainda não tem recados públicos.</p>'}</div><form id="send-recado"><label>Deixe um recado (sujeito à aprovação)<textarea name="body" maxlength="300" required rows="2"></textarea></label><button class="btn btn-red" type="submit">Enviar recado</button></form></div></div>`;
   }catch(err){if(seq===memberRequest)$('#member-detail').innerHTML=empty(err.message)}
 }
 async function loadAdmin(){
   try{const d=await api('/api/kingdom/admin');
-    $('#admin-stats').innerHTML=[['Perfis',d.stats.profiles],['Visitas',d.stats.visits],['Eventos',d.stats.events],['Talentos pendentes',d.stats.pending_talents]].map(([n,v])=>`<div><strong>${esc(v)}</strong><small>${n}</small></div>`).join('');
-    $('#pending-talents').innerHTML=(d.pending_talents||[]).map(t=>`<div class="pending-talent"><strong>${esc(t.title)}</strong><div><button class="mini-button" type="button" data-modtalent="${esc(t.id)}" data-approve="true" aria-label="Aprovar">✓</button><button class="mini-button" type="button" data-modtalent="${esc(t.id)}" data-approve="false" aria-label="Recusar">×</button></div></div>`).join('')||'<p class="subtle">Sem envios pendentes.</p>';
+    $('#admin-stats').innerHTML=[['Perfis',d.stats.profiles],['Visitas',d.stats.visits],['Eventos',d.stats.events]].map(([n,v])=>`<div><strong>${esc(v)}</strong><small>${n}</small></div>`).join('');
     const growth=d.growth||[],max=Math.max(1,...growth.map(x=>x.members));$('#admin-growth').innerHTML=growth.map(x=>`<span style="height:${Math.max(3,Number(x.members)/max*100)}%" title="${esc(x.day)}: ${esc(x.members)} membros"></span>`).join('')||'<p class="subtle">Sem registros.</p>';
     $('#admin-popular').innerHTML='<h3>Perfis mais visitados</h3>'+(d.popular||[]).map((x,i)=>`<div class="audit-line">#${i+1} · ${esc(x.visits)} visitas</div>`).join('');
     $('#audit-list').innerHTML=(d.audit||[]).map(x=>`<div class="audit-line">${esc(x.action)} · ${esc(x.detail)} · ${esc(dateText(x.created_at))}</div>`).join('');
@@ -203,23 +200,19 @@ function bind(){
   const pf=$('#profile-form');pf.addEventListener('input',()=>{refreshPreview();scheduleSave()});pf.addEventListener('change',()=>{refreshPreview();scheduleSave()});pf.addEventListener('submit',saveMe);
   $('#banner-file').addEventListener('change',async e=>{try{const d=await upload(e.target.files[0],'banner');if(d){state.banner=d.id;refreshPreview();scheduleSave()}}catch(err){toast('Banner não enviado',err.message)}e.target.value=''});
   $('#logout').addEventListener('click',async()=>{try{await put('/auth/logout',{});location.assign('/')}catch(err){toast('Não foi possível sair',err.message)}});
-  $('#open-talent').addEventListener('click',()=>{if(!needLogin())showModal('talent-modal')});
   document.addEventListener('click',async e=>{const t=e.target.closest('button, a, [data-close]');if(!t)return;try{
     if(t.matches('[data-member]'))return openMember(t.dataset.member);
     if(t.matches('[data-close]'))return closeModal();
-    if(t.matches('[data-card-to]')){closeModal();window.RoyalNoel.cardTo=t.dataset.cardTo;return}
+    if(t.matches('[data-card-to]')){closeModal();window.RoyalNoel.cardTo=t.dataset.cardTo;window.RoyalMailSelectMember?.({id:t.dataset.cardId,name:t.dataset.cardTo,username:t.dataset.cardUser});return}
     if(t.matches('[data-rsvp]')){if(needLogin())return;const id=Number(t.dataset.rsvp);t.disabled=true;try{await put(`/api/kingdom/events/${id}/rsvp`,{join:!state.joined.includes(id)});state.loaded.delete('events');await loadEvents();toast(state.joined.includes(id)?'Presença confirmada!':'Presença cancelada')}finally{t.disabled=false}}
-    else if(t.matches('[data-like]')){if(needLogin())return;await put(`/api/kingdom/talents/${t.dataset.like}/like`,{});await loadTalents()}
     else if(t.matches('[data-react]')){if(needLogin())return;await put(`/api/kingdom/member/${state.modalMember}/react`,{emoji:t.dataset.react});await openMember(state.modalMember)}
     else if(t.id==='follow-member'){if(needLogin())return;await put(`/api/kingdom/member/${state.modalMember}/follow`,{follow:t.dataset.follow==='true'});await openMember(state.modalMember)}
     else if(t.id==='copy-member'){const url=location.origin+t.dataset.link;try{await navigator.clipboard.writeText(url);toast('Link copiado')}catch{toast('Compartilhar perfil',url)}}
     else if(t.matches('[data-recado]')){await put(`/api/kingdom/recados/${t.dataset.recado}`,{approve:t.dataset.approve==='true'});await loadPending()}
-    else if(t.matches('[data-modtalent]')){await put(`/api/kingdom/admin/talent/${t.dataset.modtalent}`,{approve:t.dataset.approve==='true'});await loadAdmin();await loadTalents()}
   }catch(err){toast('Ação não concluída',err.message)}});
-  document.addEventListener('submit',async e=>{const f=e.target;if(!['send-recado','talent-form','admin-post','admin-event','admin-moderate'].includes(f.id))return;e.preventDefault();if(needLogin())return;const b=f.querySelector('button[type=submit]');if(b)b.disabled=true;try{
+  document.addEventListener('submit',async e=>{const f=e.target;if(!['send-recado','admin-post','admin-event','admin-moderate'].includes(f.id))return;e.preventDefault();if(needLogin())return;const b=f.querySelector('button[type=submit]');if(b)b.disabled=true;try{
     const d=Object.fromEntries(new FormData(f));
     if(f.id==='send-recado'){await put(`/api/kingdom/member/${state.modalMember}/recado`,{body:d.body});f.reset();toast('Recado enviado','Aguardando aprovação do destinatário.');return}
-    if(f.id==='talent-form'){const img=await upload($('#talent-image').files[0],'talent');await put('/api/kingdom/talents',{title:d.title,category:d.category,url:d.url,image_id:img?.id||null});f.reset();closeModal();toast('Talento enviado','A equipe vai analisar sua criação.');return}
     if(!state.me.staff)return;
     if(f.id==='admin-post'){await put('/api/kingdom/admin/post',d);state.loaded.delete('posts')}
     if(f.id==='admin-event'){const img=await upload($('#event-image').files[0],'event');const body={title:d.title,description:d.description,starts_at:new Date(d.starts_at).toISOString(),image_id:img?.id||null};if(d.id)body.id=Number(d.id);await put('/api/kingdom/admin/event',body);state.loaded.delete('events')}
@@ -238,7 +231,7 @@ window.RoyalNoel={toast,store,esc,avatar,api,preview,reduce,showModal,closeModal
 
 function init(){
   set('#year',new Date().getFullYear());
-  applyTheme(store.get('theme',matchMedia('(prefers-color-scheme: dark)').matches?'noite':'dia'));
+  applyTheme(store.get('theme','dia'));
   applyMotion();snow();bind();updateAlerts();route(true);once('me',loadMe);
   if(preview){set('#live-status','Prévia local');set('#home-live-status','O mural será preenchido pelo servidor.');$('#live-feed').innerHTML=empty('Sem conexão com o bot nesta prévia.')}else pollLive();
 }
