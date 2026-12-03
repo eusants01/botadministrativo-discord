@@ -1,0 +1,139 @@
+/* Família Royal · cabeçalho v4 — faixa de neve com borda de nuvem, ícones ilustrados e animados */
+:root,html[data-theme=dia]{--hdr:#fffaf3;--hdr-ink:#3b1f27}
+html[data-theme=noite]{--hdr:#2b1e30;--hdr-ink:#fff4ee}
+body.noel{padding-top:104px}
+
+.header{pointer-events:none}
+.header>*{pointer-events:auto}
+.hdr-skin{position:absolute;left:0;right:0;top:0;height:88px;background:var(--hdr);filter:drop-shadow(0 10px 12px rgba(120,40,70,.18));pointer-events:none;z-index:0}
+html[data-theme=noite] .hdr-skin{filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.hdr-stripe{position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(-45deg,#e0435a 0 14px,#fff 14px 28px);background-size:40px 40px;animation:stripeMove 5s linear infinite}
+.hdr-scallop{position:absolute;left:0;right:0;top:100%;height:14px;margin-top:-1px;background:radial-gradient(circle at 14px 0,var(--hdr) 13.4px,transparent 14.4px) 0 0/28px 14px repeat-x}
+@keyframes stripeMove{to{background-position:40px 0}}
+.header.scrolled .hdr-skin{height:74px}
+.header .garland{z-index:1;top:6px;opacity:.95}
+
+.nav-bar{z-index:3;max-width:1500px;margin:0 auto;padding:10px 26px 0;min-height:88px;align-items:center;transition:min-height .3s}
+.header.scrolled .nav-bar{margin-top:0;min-height:74px;padding-top:8px}
+
+/* marca */
+.header .brand,.header .dock,.header .header-actions{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0}
+.header .brand{padding:0;gap:12px;position:relative}
+.header .brand-badge{position:relative;width:58px;height:58px;border-radius:50%;background:#fff;border:3px solid #e0435a;box-shadow:0 6px 0 rgba(224,67,90,.25),0 12px 18px -8px rgba(120,35,50,.5);display:grid;place-items:center;transition:transform .4s var(--ease)}
+.header .brand:hover .brand-badge{transform:rotate(-6deg) scale(1.06)}
+.header .brand-badge img{width:42px;height:42px}
+.brand-hat{position:absolute;left:-12px;top:-20px;width:40px;height:34px;transform:rotate(-18deg);transform-origin:80% 90%;animation:hatWob 3.6s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+@keyframes hatWob{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(-12deg) translateY(-1px)}}
+.header .brand-name{font:700 1.45rem/1 var(--display);color:var(--hdr-ink);letter-spacing:-.01em}
+.header .brand-name small{display:block;font:800 .62rem/1 var(--body);letter-spacing:.2em;text-transform:uppercase;color:#e0435a;margin-top:3px}
+.brand-heart{width:18px;height:18px;color:#e0435a;fill:#e0435a;stroke:none;animation:icBeat 1.6s ease-in-out infinite;vertical-align:-2px}
+
+/* navegação */
+.header .dock{display:flex;gap:4px;padding:0}
+.dock>a,.dock>button{--c:#e0435a;gap:10px;padding:6px 16px 6px 6px;border-radius:20px;color:var(--hdr-ink);font:700 1.02rem/1 var(--display);transition:color .25s,background .25s,transform .3s var(--ease)}
+.dock>[data-tab=inicio]{--c:#e0435a}.dock>[data-tab=familia]{--c:#e0719a}.dock>[data-tab=natal]{--c:#2f9e7a}.dock>[data-tab=cartoes]{--c:#4a8fe0}.dock>[data-tab=comunidade]{--c:#9b6fe0}.dock>[data-tab=perfil]{--c:#e8a91f}
+.ni{width:46px;height:46px;border-radius:16px;background:color-mix(in srgb,var(--c) 17%,#fff);border:2px solid color-mix(in srgb,var(--c) 38%,#fff);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 32%,transparent);color:var(--c);transition:transform .35s var(--ease),box-shadow .25s,background .25s}
+.ni svg,.ni .ico{width:34px;height:34px}
+.dock>a:hover,.dock>button:hover,.dock>button[aria-expanded=true]{color:var(--c);background:color-mix(in srgb,var(--c) 7%,transparent)}
+.dock>a:hover .ni,.dock>button:hover .ni,.dock>button[aria-expanded=true] .ni{transform:translateY(-3px) rotate(-6deg) scale(1.06);box-shadow:0 7px 0 color-mix(in srgb,var(--c) 32%,transparent)}
+.dock [aria-current=true]{color:var(--c)}
+.dock [aria-current=true] .ni{background:color-mix(in srgb,var(--c) 28%,#fff);color:var(--c);border-color:var(--c);transform:translateY(-2px)}
+.dock [aria-current=true] .nav-new{background:var(--pine);color:#fff}
+.nav-ind{top:auto;bottom:-9px;height:7px;border-radius:7px;background:repeating-linear-gradient(-45deg,#e0435a 0 6px,#fff 6px 12px);box-shadow:0 0 0 2px #e0435a inset;transition:transform .45s var(--ease),width .45s var(--ease),opacity .2s}
+.nav-ind::before,.nav-ind::after{display:none}
+.dock .caret{opacity:.6}
+
+/* ações */
+.header .header-actions{gap:8px;padding:0}
+.header-actions .icon-btn{width:46px;height:46px;border-radius:16px;background:color-mix(in srgb,var(--c,#e0435a) 14%,#fff);border:2px solid color-mix(in srgb,var(--c,#e0435a) 34%,#fff);box-shadow:0 4px 0 color-mix(in srgb,var(--c,#e0435a) 28%,transparent);color:var(--c,#e0435a);transition:transform .3s var(--ease),box-shadow .2s}
+.header-actions .icon-btn .ico,.header-actions .icon-btn svg{width:30px;height:30px}
+#search-open{--c:#4a8fe0}#radio-toggle{--c:#9b6fe0}#theme-toggle{--c:#e8a91f}#notifications-toggle{--c:#e0435a}
+.header-actions .icon-btn:hover,.header-actions .icon-btn[aria-pressed=true]{background:color-mix(in srgb,var(--c) 26%,#fff);transform:translateY(-3px) rotate(-5deg);box-shadow:0 7px 0 color-mix(in srgb,var(--c) 28%,transparent);color:var(--c)}
+.header-actions .head-login{padding:12px 20px;border-radius:16px;border:2.5px solid #3b1f27;background:linear-gradient(#ffd966,#f6b93b);color:#3b1f27;font:700 1rem/1 var(--display);box-shadow:0 5px 0 #3b1f27;transition:transform .2s,box-shadow .2s}
+.header-actions .head-login:hover{transform:translateY(-2px);box-shadow:0 7px 0 #3b1f27;color:#3b1f27}
+.header-actions .head-login:active{transform:translateY(3px);box-shadow:0 2px 0 #3b1f27}
+.header-actions .head-login svg{stroke:#3b1f27}
+.notif-count{border:2px solid var(--hdr)}
+
+/* enfeites pendurados na borda */
+.hdr-orn{position:absolute;top:100%;margin-top:6px;z-index:2;pointer-events:none;width:26px;height:50px;transform-origin:50% 0;animation:ornSwing 4.2s ease-in-out infinite}
+.hdr-orn::before{content:'';position:absolute;left:50%;top:-8px;width:2px;height:20px;background:#3b1f27;opacity:.55}
+.hdr-orn i{position:absolute;left:0;top:12px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff9,transparent 30%),var(--oc,#e0435a);border:2px solid #3b1f27;box-shadow:0 6px 8px -4px rgba(0,0,0,.35)}
+.hdr-orn i::before{content:'';position:absolute;left:8px;top:-7px;width:8px;height:7px;border-radius:2px 2px 0 0;background:#f6c244;border:2px solid #3b1f27;border-bottom:0}
+@keyframes ornSwing{0%,100%{transform:rotate(9deg)}50%{transform:rotate(-9deg)}}
+
+/* trenó que cruza a tela de tempos em tempos */
+.hdr-fly{position:absolute;left:0;top:100px;width:120px;height:56px;pointer-events:none;z-index:2;transform:translateX(-160px);animation:flyBy 52s linear infinite;animation-delay:6s}
+.hdr-fly .fly-in{position:relative;width:100%;height:100%;animation:flyBob 2.4s ease-in-out infinite}
+.hdr-fly .fly-floq{position:absolute;left:36px;top:-12px;width:42px}
+.hdr-fly .fly-sleigh{position:absolute;left:0;bottom:0;width:100%;height:auto}
+.hdr-fly .fly-trail{position:absolute;right:100%;top:30px;width:90px;height:10px;background:linear-gradient(90deg,transparent,rgba(255,217,102,.8));border-radius:10px;opacity:.7}
+@keyframes flyBy{0%{transform:translateX(-160px)}9%{transform:translateX(calc(100vw + 40px))}100%{transform:translateX(calc(100vw + 40px))}}
+@keyframes flyBob{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -8px;rotate:3deg}}
+
+/* mega painel */
+.mega{top:96px;border-radius:30px;background:var(--hdr);border:2.5px solid color-mix(in srgb,#e0435a 30%,var(--hdr));box-shadow:0 30px 60px -24px rgba(90,20,40,.55)}
+.mega::before{height:10px;background:repeating-linear-gradient(-45deg,#e0435a 0 12px,#fff 12px 24px)}
+.mi{width:60px;height:60px;border-radius:20px;background:color-mix(in srgb,var(--tc) 15%,#fff);border:2px solid color-mix(in srgb,var(--tc) 36%,#fff);box-shadow:0 4px 0 color-mix(in srgb,var(--tc) 28%,transparent);transition:transform .35s var(--ease)}
+.mi svg,.mi .ico{width:44px;height:44px}
+.mtile:hover .mi{transform:translateY(-3px) rotate(-7deg) scale(1.08)}
+.mtile{border-radius:22px;border-width:2px}
+
+/* ícones ilustrados */
+svg.ico{fill:none;stroke:none;overflow:visible;flex:none}
+.ico .an{transform-box:fill-box;transform-origin:center;animation-duration:1.3s;animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-play-state:paused}
+.ico .a-bob{animation-name:icBob}.ico .a-bob2{animation-name:icBob;animation-delay:.25s}
+.ico .a-puff{animation-name:icPuff;animation-duration:2.2s}
+.ico .a-glow{animation-name:icGlow}
+.ico .a-beat{animation-name:icBeat;transform-origin:center}
+.ico .a-twinkle{animation-name:icTwinkle;animation-duration:2.6s;animation-play-state:running}
+.ico .a-spin{animation-name:icSpin;animation-duration:9s;animation-timing-function:linear}
+.ico .a-swing{animation-name:icSwing;transform-origin:50% 8%}
+.ico .a-wave{animation-name:icGlow;animation-duration:1.1s}
+.ico .a-pop{animation-name:icPop}
+.ico .a-snow{animation-name:icSnow;animation-duration:1.8s}.ico .a-snow2{animation-name:icSnow;animation-duration:2.3s;animation-delay:.5s}
+.ico .a-note{animation-name:icNote}
+.ico .a-tilt{animation-name:icTilt}
+.ico .a-door{animation-name:icDoor;transform-origin:0 50%}
+.ico .a-bow{animation-name:icBow}
+.ico .a-flame{animation-name:icFlame}
+.ico .a-pulse{animation-name:icBeat}
+:is(.dock>a,.dock>button,.mtile,.mobile-dock>a,.mobile-dock>button,.icon-btn):is(:hover,:focus-visible,[aria-current=true],[aria-pressed=true]) .ico .an{animation-play-state:running}
+@keyframes icBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+@keyframes icPuff{0%{transform:translate(0,2px) scale(.6);opacity:0}30%{opacity:1}100%{transform:translate(3px,-9px) scale(1.5);opacity:0}}
+@keyframes icGlow{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes icBeat{0%,100%{transform:scale(1)}45%{transform:scale(1.22)}}
+@keyframes icTwinkle{0%,100%{transform:scale(1) rotate(0);opacity:1}50%{transform:scale(1.25) rotate(18deg);opacity:.8}}
+@keyframes icSpin{to{transform:rotate(360deg)}}
+@keyframes icSwing{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes icPop{0%,100%{transform:scale(.85)}50%{transform:scale(1.18)}}
+@keyframes icSnow{0%{transform:translateY(-3px);opacity:0}30%{opacity:1}100%{transform:translateY(9px);opacity:0}}
+@keyframes icNote{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(2px,-4px) rotate(10deg)}}
+@keyframes icTilt{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes icDoor{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.3)}}
+@keyframes icBow{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes icFlame{0%,100%{transform:scale(1,1)}50%{transform:scale(.8,1.3)}}
+
+/* responsivo */
+@media (max-width:1380px){.dock>a,.dock>button{padding-right:12px;gap:8px}.header .brand-name small{display:none}.nav-new{display:none}.header-actions .head-login{display:none}}
+@media (max-width:1180px){.dock .nl{display:none}.dock>a,.dock>button{padding:6px}.dock .caret{display:none}.nav-ind{display:none}.dock [aria-current=true]{background:color-mix(in srgb,var(--c) 10%,transparent)}}
+@media (max-width:900px){
+  body.noel{padding-top:84px;padding-bottom:104px}
+  .hdr-skin{height:68px}.header.scrolled .hdr-skin{height:62px}
+  .nav-bar{min-height:70px;padding:8px 14px 0}.header.scrolled .nav-bar{min-height:62px}
+  .header .brand-badge{width:46px;height:46px}.header .brand-badge img{width:34px;height:34px}
+  .brand-hat{width:32px;height:27px;left:-10px;top:-16px}
+  .header .brand-name{font-size:1.2rem}
+  .header-actions .icon-btn{width:40px;height:40px;border-radius:14px}.header-actions .icon-btn .ico{width:26px;height:26px}
+  .header-actions .head-login{display:inline-flex;padding:10px 14px;font-size:.88rem;border-radius:14px}
+  .header .dock{display:none}
+  .hdr-fly,.hdr-orn{display:none}
+  .mobile-dock{border-radius:28px;background:var(--hdr);border:2.5px solid color-mix(in srgb,#e0435a 28%,var(--hdr));box-shadow:0 20px 40px -14px rgba(80,15,30,.55)}
+  .mobile-dock .ico{width:34px;height:34px}
+  .mobile-dock>a,.mobile-dock>button{color:var(--hdr-ink);font-weight:800}
+  .mega{top:auto}
+}
+@media (max-width:420px){.header .brand-name{font-size:1.05rem}.header-actions .icon-btn#radio-toggle{display:none}}
+@media (prefers-reduced-motion:reduce){.hdr-fly,.hdr-orn,.hdr-stripe,.brand-hat{animation:none!important}.hdr-fly{display:none}.ico .an{animation:none!important}}
+@media (max-width:1560px){.nav-new{display:none}.dock>a,.dock>button{padding-right:11px;gap:8px;font-size:.96rem}.ni{width:42px;height:42px}.ni .ico{width:31px;height:31px}.header-actions .icon-btn{width:42px;height:42px}.header .brand-name{font-size:1.3rem}.nav-bar{padding-left:20px;padding-right:20px;gap:8px}.header .header-actions{gap:6px}.header-actions .head-login{padding:11px 16px;white-space:nowrap}}
+@media (max-width:1380px){.header-actions .head-login{display:none}}

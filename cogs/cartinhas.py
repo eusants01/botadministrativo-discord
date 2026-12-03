@@ -9,8 +9,8 @@ validação/reencode da imagem (PIL), allowed_mentions restrito (nunca @everyone
 opt-out de DM por pessoa e bloqueio de remetentes pela equipe.
 
 Configuração (opcional):
-  CARTINHAS_CHANNEL_ID  → ID do canal. Sem isso, usa `!cartinhascanal #canal` ou procura um
-                          canal de texto com "cartinha" no nome.
+  Canal padrão: 1554189668319502426 (pode ser trocado com `!cartinhascanal #canal`
+  ou pela variável CARTINHAS_CHANNEL_ID). CARTINHAS_EMOJI troca o emoji do título.
 """
 from __future__ import annotations
 
@@ -33,6 +33,8 @@ from PIL import Image, UnidentifiedImageError
 LOG = logging.getLogger('royal.cartinhas')
 COR = discord.Colour.from_rgb(224, 67, 90)
 
+DEFAULT_CHANNEL_ID = 1554189668319502426      # canal de cartinhas da Família Royal
+EMOJI_NATAL = os.getenv('CARTINHAS_EMOJI', '<a:05_christmas:1578141616579944698>')
 MAX_MSG = 600
 MAX_NAME = 40
 MAX_IMG_BYTES = 6 * 1024 * 1024        # data URL decodificada
@@ -41,8 +43,7 @@ MAX_PER_HOUR = 6
 MAX_PER_DAY = 20
 MAX_TO_SAME_PER_DAY = 3
 ALLOWED_FMT = {'PNG', 'JPEG', 'WEBP'}
-DISCORD_FILE_LIMIT = 7_800_000 
-CARTINHA_CHANNEL_ID = 1554189668319502426
+DISCORD_FILE_LIMIT = 7_800_000          # margem abaixo de 8 MB (limite mínimo do Discord)
 
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS royal_cartinhas (
@@ -278,7 +279,7 @@ class Cartinhas(commands.Cog):
                 cid = await pool.fetchval('SELECT channel_id FROM royal_cartinhas_cfg WHERE guild_id=$1', g.id)
         except Exception:
             LOG.exception('Falha lendo canal de cartinhas')
-        cid = cid or int(os.getenv('CARTINHAS_CHANNEL_ID', '0') or 0)
+        cid = cid or int(os.getenv('CARTINHAS_CHANNEL_ID', '0') or 0) or DEFAULT_CHANNEL_ID
         ch = g.get_channel(cid) if cid else None
         if ch is None:
             ch = next((c for c in g.text_channels if 'cartinha' in c.name.lower()), None)
@@ -345,23 +346,23 @@ class Cartinhas(commands.Cog):
             if await p.fetchval("SELECT 1 FROM royal_cartinhas WHERE sender_id=$1 AND image_hash=$2 AND created_at>now()-interval '2 minutes'", remetente.id, digest):
                 raise HTTPException(429, 'Essa cartinha acabou de ser enviada.')
 
-            arquivo = discord.File(io.BytesIO(img), filename=f'cartinha-royal.{ext}', description='Cartinha de Natal da Família Royal')
-            de = 'Alguém especial da Família' if anon else assinatura
-            texto_acessivel = neutralizar(msg)
-            embed = discord.Embed(colour=COR, description=texto_acessivel[:1500],
-                                  title='💌 Uma cartinha de Natal chegou!' if modo == 'dm' else '💌 Cartinha de Natal')
-            embed.set_image(url=f'attachment://cartinha-royal.{ext}')
-            embed.set_footer(text=f'De: {neutralizar(de)} · Família Royal')
+            arquivo = discord.File(io.BytesIO(img), filename=f'cartinha-royal.{ext}', description=neutralizar(msg)[:1000])
+            quem = 'Alguém especial' if anon else remetente.mention
+            if dest is not None:
+                texto = (f'## {EMOJI_NATAL} Feliz Natal {dest.mention}\n\n'
+                         f'{quem} enviou uma cartinha para você!')
+            else:
+                texto = (f'## {EMOJI_NATAL} Feliz Natal, Família!\n\n'
+                         f'{quem} enviou uma cartinha para todos vocês!')
             status, mid = 'ok', None
             try:
                 if modo == 'canal':
                     permitidos = discord.AllowedMentions(everyone=False, roles=False, replied_user=False,
                                                          users=[dest] if dest else False)
-                    aviso = f'💌 Para {dest.mention}' if dest else None
-                    enviada = await canal.send(content=aviso, embed=embed, file=arquivo, allowed_mentions=permitidos)
+                    enviada = await canal.send(content=texto, file=arquivo, allowed_mentions=permitidos)
                     mid = enviada.id
                 else:
-                    enviada = await dest.send(embed=embed, file=arquivo, allowed_mentions=discord.AllowedMentions.none())
+                    enviada = await dest.send(content=texto, file=arquivo, allowed_mentions=discord.AllowedMentions.none())
                     mid = enviada.id
             except discord.Forbidden:
                 status = 'falhou'

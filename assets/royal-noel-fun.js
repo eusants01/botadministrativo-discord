@@ -10,7 +10,7 @@ const reduce=R.reduce;
 const rand=(seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296});
 const shuffle=(arr,rng=Math.random)=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
-const CAST=$$('#cast-grid .cast-card').map(c=>({nome:c.querySelector('b').textContent.trim(),desc:c.querySelector('p').textContent.trim()}));
+const CAST=[];
 const COUPLES=[['Bruna','Sants'],['Bebeca','Kiev'],['Nathy','Golgos'],['Naty','Gostosaodanaty']];
 
 /* ================================================================ Pixel art */
@@ -84,7 +84,7 @@ const ADVENT=[
  {k:'Desafio',i:'i-cal',t:'Bora pro evento?',x:'Confira a agenda da Família e confirme presença no próximo encontro.',a:['Ver eventos','#eventos']},
  {k:'Curiosidade',i:'i-gift',t:'Meias na lareira',x:'A tradição de pendurar meias vem de lendas sobre São Nicolau, que teria deixado moedas de ouro em meias secando perto do fogo.'},
  {k:'Jogo',i:'i-book',t:'Você conhece a Royal?',x:'Faça o Quiz da Família e tente gabaritar. Quem é a esposa do Kiev mesmo?',a:['Fazer quiz','#jogos=quiz']},
- {k:'Desafio',i:'i-spark',t:'Apoie um talento',x:'Passe na página de Talentos e curta uma criação de alguém da comunidade.',a:['Ver talentos','#talentos']},
+ {k:'Desafio',i:'i-spark',t:'Espalhe carinho',x:'Mande uma cartinha de Natal para alguém da Família.',a:['Criar cartinha','#cartoes']},
  {k:'Curiosidade',i:'i-crown',t:'Nosso primeiro Natal',x:'A Família Royal nasceu em 28 de janeiro de 2026. Este é o nosso primeiro Natal juntos, e você faz parte dele!'},
  {k:'Mimo',i:'i-music',t:'Clima de Natal',x:'Coloque a Rádio Royal para tocar enquanto conversa no Discord. Cinco faixas originais de Natal, com bateria e sinos.',a:['Ligar rádio','radio']},
  {k:'Desafio',i:'i-gift',t:'Amigo secreto',x:'Organize o amigo secreto da sua turma: monte a lista, sorteie e mande os links no privado.',a:['Organizar','#amigo-secreto']},
@@ -210,8 +210,15 @@ function sledIdle(){const cv=$('#sled-canvas');if(!cv)return;const ctx=cv.getCon
 // Quiz
 let quiz=null;
 function buildQuiz(){
-  const rich=CAST.filter(c=>!/^Integrante da Família\.?$/i.test(c.desc)),names=CAST.map(c=>c.nome),rng=Math.random;
-  const qs=shuffle(rich).slice(0,7).map(c=>({q:`Quem é: “${c.desc}”`,a:c.nome,opts:shuffle([c.nome,...shuffle(names.filter(n=>n!==c.nome)).slice(0,3)])}));
+  const qs=[
+   {q:'Qual país é famoso por ter dado origem à árvore de Natal decorada?',a:'Alemanha',opts:shuffle(['Alemanha','Japão','Egito','Peru'])},
+   {q:'Em que cidade vive o Papai Noel, segundo a tradição do Polo Norte?',a:'Polo Norte',opts:shuffle(['Polo Norte','Rio de Janeiro','Paris','Sydney'])},
+   {q:'Quantas janelinhas tem um calendário do Advento tradicional?',a:'24',opts:shuffle(['24','12','31','7'])},
+   {q:'Quais são os nomes das cores clássicas do Natal?',a:'Vermelho, verde e dourado',opts:shuffle(['Vermelho, verde e dourado','Azul, roxo e preto','Rosa, laranja e cinza','Marrom, branco e lilás'])},
+   {q:'Em que ano “Noite Feliz” foi cantada pela primeira vez?',a:'1818',opts:shuffle(['1818','1950','1492','2001'])},
+   {q:'O que se pendura na árvore de Natal para enfeitar?',a:'Bolas e estrelas',opts:shuffle(['Bolas e estrelas','Guarda-chuvas','Chaves','Relógios de parede'])},
+   {q:'Qual bebida costuma esquentar as noites de neve?',a:'Chocolate quente',opts:shuffle(['Chocolate quente','Suco gelado','Água com gás','Limonada'])},
+   {q:'Quem puxa o trenó do Papai Noel?',a:'Renas',opts:shuffle(['Renas','Cavalos','Pinguins','Ursos'])}];
   qs.push({q:'Em que dia nasceu a Família Royal?',a:'28 de janeiro de 2026',opts:shuffle(['28 de janeiro de 2026','25 de dezembro de 2025','1º de março de 2026','12 de junho de 2026'])});
   qs.push({q:'Quantas aberturas gratuitas de Lucky Block existem por ciclo?',a:'10',opts:shuffle(['10','3','5','24'])});
   qs.push({q:'Qual é o lema que aparece no rodapé do portal?',a:'Honra · União · Lealdade',opts:shuffle(['Honra · União · Lealdade','Paz · Amor · Natal','Força · Coragem · Glória','Família · Festa · Futuro'])});
@@ -240,7 +247,6 @@ R.radioUi=radioUi;
 const PAGES=[
  ['Início','Página inicial e contagem para o Natal','#inicio','i-home','home inicio casa'],
  ['Integrantes','Membros oficiais sincronizados com o Discord','#membros','i-users','membros familia pessoas turma'],
- ['Personagens','Os 19 personagens da nossa história','#personagens','i-book','personagens lista bruna sants'],
  ['Equipe','Quem cuida da comunidade','#equipe','i-crown','staff equipe adm moderação círculo benefícios'],
  ['Nossa história','Desde 28 de janeiro de 2026','#historia','i-book','historia origem eb alpha'],
  ['Vila de Natal','Todas as atrações da temporada','#natal','i-tree','natal vila'],
@@ -254,7 +260,6 @@ const PAGES=[
  ['Rádio Royal','Músicas de Natal em caixinha de música','radio','i-music','radio musica som jingle bells noite feliz'],
  ['Eventos','Agenda e confirmação de presença','#eventos','i-cal','eventos agenda encontro rsvp'],
  ['Diário da Família','Avisos, novidades e aniversários','#mural','i-book','diario mural avisos noticias aniversario'],
- ['Talentos','Criações da comunidade','#talentos','i-spark','talentos arte video criadores'],
  ['Lucky ao vivo','Quem ganhou o quê nas Lucky Blocks','#ao-vivo','i-live','lucky block premio ao vivo ganhou'],
  ['Galeria e Royal TV','Artes oficiais e vídeos','#galeria','i-photo','galeria fotos artes tv videos'],
  ['Meu perfil','Editar sua identidade Royal','#meu-perfil','i-user','perfil conta login editar identidade'],
@@ -264,7 +269,7 @@ let searchSel=0,searchItems=[];
 function searchIndex(q){
   q=norm(q);const out=[];
   for(const [t,d,h,i,k] of PAGES){const hay=norm(t+' '+d+' '+k);if(!q||q.split(/\s+/).every(w=>hay.includes(w)))out.push({t,d,h,i})}
-  if(q){CAST.forEach(c=>{if(norm(c.nome).includes(q)||norm(c.desc).includes(q))out.push({t:c.nome,d:`Personagem · ${c.desc}`,h:'cast:'+c.nome,i:'i-heart'})});
+  if(q){
     (R.community?.membros||[]).forEach(m=>{if(norm(m.nome+' '+m.usuario).includes(q))out.push({t:m.nome,d:'@'+m.usuario+' · abrir perfil',h:'member:'+m.id,img:R.avatar(m.avatar)})})}
   return out.slice(0,12);
 }
@@ -273,7 +278,6 @@ function openSearch(){R.showModal('search-modal');$('#search-input').value='';se
 function goSearch(i){const r=searchItems[i];if(!r)return;R.closeModal();
   if(r.h==='radio')return radioToggle();if(r.h==='theme')return $('#theme-toggle').click();
   if(r.h.startsWith('member:'))return R.openMember(r.h.slice(7));
-  if(r.h.startsWith('cast:')){location.hash='#personagens';setTimeout(()=>{const card=$$('#cast-grid .cast-card').find(c=>c.querySelector('b').textContent===r.h.slice(5));if(card){card.classList.add('open');card.scrollIntoView({block:'center',behavior:'smooth'});card.focus()}},80);return}
   if(location.hash===r.h)window.dispatchEvent(new HashChangeEvent('hashchange'));else location.hash=r.h}
 
 /* ============================================================ Ligações */
@@ -285,13 +289,10 @@ function onRoute(g){
   if(g==='jogos'){const sub=(location.hash.split('=')[1]||'').toLowerCase();selectGame(['quiz','memoria','treno'].includes(sub)?sub:($('.seg [aria-selected=true]')?.dataset.game||'treno'))}
 }
 function bind(){
-  // personagens
-  $$('#cast-grid .cast-card').forEach((c,i)=>{const n=c.querySelector('b').textContent.trim();c.dataset.initial=n[0];c.style.setProperty('--hue',String((i*47+350)%360));c.setAttribute('aria-expanded','false');c.addEventListener('click',()=>{const o=c.classList.toggle('open');c.setAttribute('aria-expanded',String(o))})});
   // advento
   $('#advent-grid').addEventListener('click',e=>{const d=e.target.closest('[data-door]');if(d)clickDoor(+d.dataset.door)});
   // amigo secreto
   $('#ss-add').addEventListener('submit',e=>{e.preventDefault();const i=$('#ss-name');if(ssAdd(i.value)){ssSave();ssRender()}else if(i.value.trim())toast('Esse nome já está na lista');i.value='';i.focus()});
-  $('#ss-import-cast').addEventListener('click',()=>{let n=0;CAST.forEach(c=>{if(ssAdd(c.nome))n++});ssSave();ssRender();toast(n?`${n} personagens adicionados`:'Todos os personagens já estão na lista')});
   $('#ss-import-members').addEventListener('click',async()=>{const c=await R.loadCommunity();if(!c?.online||!(c.membros||[]).length){toast('Discord indisponível','Não foi possível buscar os integrantes agora.');return}let n=0;c.membros.forEach(m=>{if(ssAdd(m.nome))n++});ssSave();ssRender();toast(`${n} integrantes adicionados`)});
   $('#ss-clear').addEventListener('click',()=>{if(!ss.people.length)return;if(!confirm('Limpar a lista e o sorteio atual?'))return;ss.people=[];ss.result=null;ssSave();ssRender()});
   $('#ss-list').addEventListener('click',e=>{const b=e.target.closest('[data-ss-remove]');if(!b)return;ss.people.splice(+b.dataset.ssRemove,1);ssSave();ssRender()});
@@ -338,5 +339,5 @@ function init(){
   onRoute(R.group);
 }
 try{init()}catch(err){console.error('Royal Noel fun',err)}
-R.px={FLOQ,PAL,drawGrid,landRows,rand,shuffle,download,roundRect,CAST,norm};
+R.px={FLOQ,PAL,drawGrid,landRows,rand,shuffle,download,roundRect,norm};
 })();

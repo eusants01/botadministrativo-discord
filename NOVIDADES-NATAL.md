@@ -57,3 +57,9 @@ Arquivos novos/alterados: `royal_site.html`, `assets/royal-noel.js`, `assets/roy
 - **Floquinho** novo, vetorial e animado. Estética pixel removida do site.
 - **Personagens** saiu de Família e foi para Comunidade.
 - **Rádio Royal**: 5 faixas originais sintetizadas (lobby, batalha, trenó, Noite Feliz, chefe final), com baixo, bateria e guizos.
+
+## v3.2
+- **Cabeçalho novo**: faixa de neve com borda de nuvem, logo com gorro, enfeites balançando, trenó do Floquinho que cruza a tela e botão "Entrar" em estilo adesivo. Funciona no modo noite e no celular.
+- **30 ícones exclusivos** desenhados para o site (casa, família, árvore, correio, coroa, coroa de Natal, globo de neve, advento, presente, bolinha, controle, rádio, confete, cupcake, Lucky Block, ao vivo, polaroid, TV, headset...). Cada um anima ao passar o mouse ou quando a aba está ativa (`assets/noel/header.css` e `header.js`; o desenho está no sprite `#ic-sprite` dentro do `royal_site.html`).
+- **Removidos**: abas Personagens e Talentos (menu, rodapé, busca, quiz e painel da equipe) e o cargo Organizador de Leilões (`painel.py`). As rotas de talentos no `royal_features.py` continuam existindo no servidor, mas nada no site chama elas.
+- **Cartinhas**: canal padrão 1554189668319502426. A mensagem sai assim: `## <a:05_christmas:1578141616579944698> Feliz Natal @pessoa` + `@remetente enviou uma cartinha para você!` e a imagem anexada. O emoji pode ser trocado pela variável `CARTINHAS_EMOJI`.

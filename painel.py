@@ -40,7 +40,6 @@ STAFF = [
 OTHER = [
     ("Analista de Famílias", 1556295901293715486, "Fiscalização independente da hierarquia administrativa", "◎"),
     ("Organizador de Eventos", 1561231585993293864, "Planejamento de eventos e atividades", "✧"),
-    ("Organizador de Leilões", 1559771638025691178, "Organização de leilões e premiações", "♢"),
 ]
 BENEFITS = [
     ("Sorteios exclusivos", "Premiações reservadas aos integrantes oficiais.", "🎁"),
