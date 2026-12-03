@@ -1,10 +1,11 @@
 <!DOCTYPE html>
+
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Painel · Família Sant's</title>
-<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700;800&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<title>Administração ROYAL · Christmas Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700;800&amp;family=Chakra+Petch:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <style>
 :root{--ink:#050b1f;--navy:#0a1a45;--panel:#10265f;--line:#2a4a9a;--ice:#cfe9ff;--blue:#2f7bff;--cy:#5fd4ff;--mute:#9db3da;--red:#ff4d5e;--ok:#5fe0a8;--gold:#ffd166;color-scheme:dark}
 *{box-sizing:border-box}
@@ -43,77 +44,74 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--cy)}
 @media(max-width:860px){#app{padding-left:0;padding-bottom:84px}.tabs{top:auto;right:0;width:auto;height:68px;flex-direction:row;padding:6px;border-right:0;border-top:1px solid rgba(95,212,255,.3);overflow:auto hidden;gap:2px}.tabs::before{display:none}.tabs .btn{flex-direction:column;gap:0;justify-content:center;min-width:78px;font-size:.62rem;padding:4px 6px;min-height:54px}.tabs .btn::before{width:auto}#msg{bottom:84px}.w{padding:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="/assets/portal-admin.css?v=3.1">
-<script defer src="/assets/portal-admin.js?v=3.1"></script>
-</head>
-<body><div class="w">
-<div id="out" class="login hide"><img src="/assets/logo.webp" width="150" alt=""><h1>Painel da Administração</h1><p>Área restrita à equipe administrativa da Família Sant's. Entre com o seu Discord.</p><a class="btn p" href="/login">Entrar com Discord</a></div>
-<div id="app" class="hide">
-<header><div class="hd"><img src="/assets/logo.webp" alt=""><div><h1>Painel · Família Sant's</h1><small id="who"></small></div></div><span><a class="btn" href="/">Ver site</a> <a class="btn" href="/logout">Sair</a></span></header>
-<div class="tabs"><button class="btn on" data-t="v">Visão geral</button><button class="btn" data-t="m">Membros</button><button class="btn" data-t="a" id="tAviso">Aviso</button><button class="btn" data-t="h">Histórico</button><button class="btn hide" data-t="p" id="tPost">Publicar</button><button class="btn hide" data-t="y" id="tHist">História</button><button class="btn" data-t="l">Legislação</button><button class="btn hide" data-t="r" id="tRoles">Hierarquia visual</button><button class="btn hide" data-t="b" id="tBrand">Banners & evento</button><button class="btn hide" data-t="o" id="tProfiles">Perfis públicos</button></div>
-
+<link href="/assets/portal-admin.css?v=3.1" rel="stylesheet"/>
+<script defer="" src="/assets/portal-admin.js?v=3.1"></script>
+<link href="/assets/royal-christmas/royal-crest-natal.svg" rel="icon" type="image/svg+xml"/><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Permanent+Marker&amp;display=swap" rel="stylesheet"/><link href="/assets/royal-christmas.css?v=2026.1" rel="stylesheet"/><script defer="" src="/assets/royal-christmas.js?v=2026.1"></script></head>
+<body data-royal-page="admin"><div class="w">
+<div class="login hide" id="out"><img alt="" src="/assets/royal-christmas/royal-crest-natal.svg" width="150"/><h1>Painel da Administração</h1><p>Área restrita à equipe administrativa da Família Royal. Entre com o seu Discord.</p><a class="btn p" href="/login">Entrar com Discord</a><p class="fine">Christmas Edition · acesso restrito à equipe autorizada.</p></div>
+<div class="hide" id="app">
+<header><div class="hd"><img alt="" src="/assets/royal-christmas/royal-crest-natal.svg"/><div><h1>Painel · Família Royal</h1><small id="who"></small><span class="admin-season">DEZEMBRO 2026 · CHRISTMAS EDITION</span></div></div><span><a class="btn" href="/">Ver site</a> <a class="btn" href="/logout">Sair</a></span></header>
+<div class="tabs"><button class="btn on" data-t="v">Visão geral</button><button class="btn" data-t="m">Membros</button><button class="btn" data-t="a" id="tAviso">Aviso</button><button class="btn" data-t="h">Histórico</button><button class="btn hide" data-t="p" id="tPost">Publicar</button><button class="btn hide" data-t="y" id="tHist">História</button><button class="btn" data-t="l">Legislação</button><button class="btn hide" data-t="r" id="tRoles">Hierarquia visual</button><button class="btn hide" data-t="b" id="tBrand">Banners &amp; evento</button><button class="btn hide" data-t="o" id="tProfiles">Perfis públicos</button></div>
 <div id="v"><div class="hello"><h2 id="vh"></h2><p>Resumo da Família e atalhos do dia a dia.</p></div>
 <div class="stat"><div><b id="vm">–</b><span>Membros</span></div><div><b id="vs">–</b><span>Na administração</span></div><div><b id="vp">–</b><span>Publicações no site</span></div><div><b id="vr">–</b><span>Sorteios ativos</span></div></div>
 <h3 class="st">Atalhos</h3><div class="quick"><button class="btn p" data-go="p">Nova publicação</button><button class="btn" data-go="m">Membros</button><button class="btn" data-go="a">Aviso</button><a class="btn" href="/" target="_blank">Ver o site</a></div>
 <h3 class="st">Últimas ações</h3><div id="vl"></div></div>
-<div id="m" class="hide"><input id="q" type="search" placeholder="Buscar membro por nome ou usuário" aria-label="Buscar membro">
+<div class="hide" id="m"><input aria-label="Buscar membro" id="q" placeholder="Buscar membro por nome ou usuário" type="search"/>
 <div class="box hide" id="f"><b id="ft"></b>
-<select id="fa"></select><input id="fmin" type="number" min="1" max="40320" value="10" placeholder="Minutos">
-<select id="fc"></select><input id="fmo" placeholder="Motivo (opcional)" maxlength="300">
+<select id="fa"></select><input id="fmin" max="40320" min="1" placeholder="Minutos" type="number" value="10"/>
+<select id="fc"></select><input id="fmo" maxlength="300" placeholder="Motivo (opcional)"/>
 <div><button class="btn p" id="go">Executar</button> <button class="btn" id="no">Cancelar</button></div></div>
 <div id="list" style="margin-top:12px"></div></div>
-
-<div id="a" class="hide"><div class="box"><textarea id="at" rows="5" maxlength="1800" placeholder="Texto do aviso"></textarea><div><button class="btn p" id="sa">Enviar aviso</button></div></div></div>
-<div id="p" class="hide"><div class="box"><b id="pht">Nova publicação</b>
+<div class="hide" id="a"><div class="box"><textarea id="at" maxlength="1800" placeholder="Texto do aviso" rows="5"></textarea><div><button class="btn p" id="sa">Enviar aviso</button></div></div></div>
+<div class="hide" id="p"><div class="box"><b id="pht">Nova publicação</b>
 <select id="pt"><option value="evento">Evento (com contagem)</option><option value="noticia">Notícia</option><option value="novidade">Novidade</option><option value="embreve">Em breve</option><option value="sorteio">Sorteio</option><option value="tecnologia">Tecnologia</option><option value="projeto">Projeto</option><option value="guia">Guia / Tutorial</option><option value="jogos">Jogos / Roblox</option></select>
-<input id="ptt" placeholder="Título" maxlength="120"><textarea id="ptx" rows="6" maxlength="4000" placeholder="Texto"></textarea>
-<input id="pb" placeholder="Banner (opcional): link https:// ou /assets/arquivo.jpg">
-<small style="color:var(--mute)">Data e hora (opcional): fim do sorteio ou dia do evento</small><input id="pf" type="datetime-local">
-<label><input type="checkbox" id="pd" style="width:auto"> Fixar no topo do site</label>
-<label><input type="checkbox" id="pdc" style="width:auto"> Avisar também no Discord (só ao criar)</label>
+<input id="ptt" maxlength="120" placeholder="Título"/><textarea id="ptx" maxlength="4000" placeholder="Texto" rows="6"></textarea>
+<input id="pb" placeholder="Banner (opcional): link https:// ou /assets/arquivo.jpg"/>
+<small style="color:var(--mute)">Data e hora (opcional): fim do sorteio ou dia do evento</small><input id="pf" type="datetime-local"/>
+<label><input id="pd" style="width:auto" type="checkbox"/> Fixar no topo do site</label>
+<label><input id="pdc" style="width:auto" type="checkbox"/> Avisar também no Discord (só ao criar)</label>
 <div><button class="btn p" id="ps">Publicar</button> <button class="btn" id="pc">Limpar</button></div></div><div id="pl"></div></div>
-<div id="y" class="hide"><div class="box"><b>Nossa história</b><small style="color:var(--mute)">Separe os parágrafos com uma linha em branco.</small><textarea id="yt" rows="12" maxlength="8000"></textarea><div><button class="btn p" id="ys">Salvar história</button></div></div></div>
-<div id="l" class="hide">
-<div class="card" style="display:block"><b>Diretor Geral</b><br><small>Decide, aprova projetos e sistemas, nomeia, promove e remove a equipe. Limite: não usa autoridade para benefício pessoal ou perseguição.</small></div>
-<div class="card" style="display:block"><b>Administrador</b><br><small>Gere a equipe, analisa denúncias e acompanha projetos. Limite: mudanças grandes na estrutura precisam do Diretor Geral.</small></div>
-<div class="card" style="display:block"><b>Moderador</b><br><small>Mantém a ordem, aplica punições e encaminha casos graves. Limite: nunca usa permissões por vingança ou benefício próprio.</small></div>
-<div class="card" style="display:block"><b>Estagiário</b><br><small>Aprende e apoia a equipe. Limite: não toma decisões acima da sua autoridade.</small></div>
-<div class="card" style="display:block"><b>Supervisor de Famílias</b><br><small>Função externa do E.B do Alpha: fiscaliza e reporta, sem autoridade administrativa.</small></div>
+<div class="hide" id="y"><div class="box"><b>Nossa história</b><small style="color:var(--mute)">Separe os parágrafos com uma linha em branco.</small><textarea id="yt" maxlength="8000" rows="12"></textarea><div><button class="btn p" id="ys">Salvar história</button></div></div></div>
+<div class="hide" id="l">
+<div class="card" style="display:block"><b>Diretor Geral</b><br/><small>Decide, aprova projetos e sistemas, nomeia, promove e remove a equipe. Limite: não usa autoridade para benefício pessoal ou perseguição.</small></div>
+<div class="card" style="display:block"><b>Administrador</b><br/><small>Gere a equipe, analisa denúncias e acompanha projetos. Limite: mudanças grandes na estrutura precisam do Diretor Geral.</small></div>
+<div class="card" style="display:block"><b>Moderador</b><br/><small>Mantém a ordem, aplica punições e encaminha casos graves. Limite: nunca usa permissões por vingança ou benefício próprio.</small></div>
+<div class="card" style="display:block"><b>Estagiário</b><br/><small>Aprende e apoia a equipe. Limite: não toma decisões acima da sua autoridade.</small></div>
+<div class="card" style="display:block"><b>Supervisor de Famílias</b><br/><small>Função externa do E.B do Alpha: fiscaliza e reporta, sem autoridade administrativa.</small></div>
 <div class="box" style="border-color:var(--red)"><b style="color:var(--red)">Proibido pedir promoção</b><small style="color:var(--mute)">Promoção não se pede: a direção decide. Pedir, insinuar, cobrar, comparar-se ou pressionar leva a advertência, perda de consideração ou remoção.</small></div>
 <div class="box"><b>Princípios</b><small style="color:var(--mute)">Respeito, imparcialidade, responsabilidade, transparência, hierarquia e bom senso. O desconhecimento da legislação não isenta ninguém de responsabilidade.</small></div></div>
-<div id="h" class="hide"></div>
-<section id="r" class="hide admin-s3"><h2>Hierarquia oficial</h2><p>Personalize as descrições, categorias e ícones dos cargos reais do Discord. Nenhuma alteração concede permissões ou cargos no servidor.</p>
+<div class="hide" id="h"></div>
+<section class="hide admin-s3" id="r"><h2>Hierarquia oficial</h2><p>Personalize as descrições, categorias e ícones dos cargos reais do Discord. Nenhuma alteração concede permissões ou cargos no servidor.</p>
 <div class="s3-form-grid"><div class="box"><h3>Editar cargo</h3>
 <label>Cargo do Discord<select id="s3-role-id"><option value="">Escolha um cargo…</option></select></label>
 <label>Categoria<select id="s3-role-cat"><option value="administrativo">Administrativo</option><option value="exclusivo">Exclusivo</option><option value="heroina">Heroínas</option><option value="campeao">Campeões</option><option value="medalha">Medalhas</option><option value="outro">Outros</option></select></label>
-<label>Símbolo ou emoji<input id="s3-role-icon" maxlength="10" value="✦"></label>
-<label>Descrição<textarea id="s3-role-desc" rows="4" maxlength="300" placeholder="Descreva a função ou como conquistar o cargo"></textarea></label>
-<label>Ordem de exibição<input id="s3-role-order" type="number" min="0" max="9999" value="100"></label>
-<label class="s3-check"><input id="s3-role-visible" type="checkbox" checked> Exibir publicamente</label>
-<button id="s3-save-role" type="button" class="btn p">Salvar na hierarquia</button></div>
+<label>Símbolo ou emoji<input id="s3-role-icon" maxlength="10" value="✦"/></label>
+<label>Descrição<textarea id="s3-role-desc" maxlength="300" placeholder="Descreva a função ou como conquistar o cargo" rows="4"></textarea></label>
+<label>Ordem de exibição<input id="s3-role-order" max="9999" min="0" type="number" value="100"/></label>
+<label class="s3-check"><input checked="" id="s3-role-visible" type="checkbox"/> Exibir publicamente</label>
+<button class="btn p" id="s3-save-role" type="button">Salvar na hierarquia</button></div>
 <div class="box"><h3>Cargos cadastrados</h3><div class="s3-admin-scroll" id="s3-role-list"><p>Abra esta seção para carregar o catálogo.</p></div></div></div></section>
-<section id="b" class="hide admin-s3"><h2>Identidade visual e evento</h2><p>Gerencie banners, textos do teaser e o spoiler do próximo evento. Banners aceitam URL HTTPS ou arquivo em /assets/.</p>
+<section class="hide admin-s3" id="b"><h2>Identidade visual e evento</h2><p>Gerencie banners, textos do teaser e o spoiler do próximo evento. Banners aceitam URL HTTPS ou arquivo em /assets/.</p>
 <div class="box s3-brand-form"><div class="s3-field-grid">
-<label>Banner da página inicial<input id="s3-brand-hero_banner" placeholder="/assets/portal-capa.webp"></label>
-<label>Banner dos membros<input id="s3-brand-membros_banner" placeholder="/assets/banner.jpg"></label>
-<label>Banner da hierarquia<input id="s3-brand-hierarquia_banner" placeholder="/assets/banner.jpg"></label>
-<label>Banner do evento<input id="s3-brand-evento_banner" placeholder="/assets/evento-teaser.webp"></label>
-<label>Título do próximo evento<input id="s3-brand-evento_titulo" maxlength="300"></label>
-<label>Subtítulo do evento<input id="s3-brand-evento_subtitulo" maxlength="300"></label>
-<label>Organizador<input id="s3-brand-evento_promotor" maxlength="100" placeholder="Kael"></label>
-<label>Texto do spoiler<input id="s3-brand-spoiler_texto" maxlength="300"></label>
-</div><label class="s3-check"><input id="s3-brand-spoiler_ativo" type="checkbox" checked> Mostrar o botão secreto de spoiler</label>
-<button id="s3-save-brand" class="btn p" type="button">Salvar identidade visual</button></div></section>
-<section id="o" class="hide admin-s3"><h2>Moderação dos perfis</h2><p>Encontre perfis de integrantes e controle a visibilidade pública quando necessário.</p>
-<div class="box"><label>Buscar membro<input id="s3-profile-query" type="search" maxlength="80" placeholder="Nome ou usuário no Discord"></label>
-<div id="s3-profile-results" class="s3-admin-scroll"><p>Pesquise para encontrar um perfil.</p></div></div></section>
-
+<label>Banner da página inicial<input id="s3-brand-hero_banner" placeholder="/assets/portal-capa.webp"/></label>
+<label>Banner dos membros<input id="s3-brand-membros_banner" placeholder="/assets/banner.jpg"/></label>
+<label>Banner da hierarquia<input id="s3-brand-hierarquia_banner" placeholder="/assets/banner.jpg"/></label>
+<label>Banner do evento<input id="s3-brand-evento_banner" placeholder="/assets/evento-teaser.webp"/></label>
+<label>Título do próximo evento<input id="s3-brand-evento_titulo" maxlength="300"/></label>
+<label>Subtítulo do evento<input id="s3-brand-evento_subtitulo" maxlength="300"/></label>
+<label>Organizador<input id="s3-brand-evento_promotor" maxlength="100" placeholder="Equipe Royal"/></label>
+<label>Texto do spoiler<input id="s3-brand-spoiler_texto" maxlength="300"/></label>
+</div><label class="s3-check"><input checked="" id="s3-brand-spoiler_ativo" type="checkbox"/> Mostrar o botão secreto de spoiler</label>
+<button class="btn p" id="s3-save-brand" type="button">Salvar identidade visual</button></div></section>
+<section class="hide admin-s3" id="o"><h2>Moderação dos perfis</h2><p>Encontre perfis de integrantes e controle a visibilidade pública quando necessário.</p>
+<div class="box"><label>Buscar membro<input id="s3-profile-query" maxlength="80" placeholder="Nome ou usuário no Discord" type="search"/></label>
+<div class="s3-admin-scroll" id="s3-profile-results"><p>Pesquise para encontrar um perfil.</p></div></div></section>
 </div></div>
 <div id="msg" role="status"></div>
 <script>
 var $=function(s){return document.querySelector(s)},ME,alvo=null,NOMES={timeout:'Silenciar (timeout)',kick:'Expulsar',ban:'Banir',cargo_add:'Dar cargo',cargo_remove:'Remover cargo'};
 function say(t,ok){var m=$('#msg');m.textContent=t;m.style.background=ok?'var(--ok)':'var(--red)';m.style.color=ok?'#04140c':'#fff';m.style.display='block';setTimeout(function(){m.style.display='none'},3200)}
-async function api(u,b){var r=await fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json','X-Panel':'1'},body:JSON.stringify(b)}:{});var j=await r.json().catch(function(){return{}});if(!r.ok)throw{s:r.status,m:j.detail||'Erro'};return j}
+async function api(u,b){var r=await fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json','X-Panel':'1'},body:JSON.stringify(b)}:{});var j=await r.json().catch(function(){return{}});if(!r.ok)throw{s:r.status,m:typeof j.detail==='string'?j.detail:'Não foi possível concluir a operação.'};return j}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 async function init(){try{ME=await api('/api/me')}catch(e){$('#out').classList.remove('hide');if(e.s==403)$('#out p').textContent=e.m;return}
 $('#app').classList.remove('hide');$('#who').textContent=ME.nome+' · '+ME.cargo;
@@ -136,8 +134,8 @@ $('#sa').onclick=async function(){if(!confirm('Enviar este aviso?'))return;try{v
 document.querySelectorAll('.tabs .btn').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tabs .btn').forEach(function(x){x.classList.toggle('on',x==b)});['v','m','a','h','p','y','l','r','b','o'].forEach(function(k){$('#'+k).classList.toggle('hide',k!=b.dataset.t)});if(b.dataset.t=='v')overview();if(b.dataset.t=='h')hist();if(b.dataset.t=='p')posts();if(b.dataset.t=='y')histor()}});
 async function hist(){var H=$('#h');try{var r=await api('/api/audit');H.replaceChildren();if(!r.length)H.append(el('p','','Nenhuma ação registrada ainda.'));
 r.forEach(function(x){var d=el('div','log');d.append(el('b','',x.ator+' · '+x.acao+(x.alvo?' → '+x.alvo:'')),el('br'),el('small','',new Date(x.ts).toLocaleString('pt-BR')+(x.detalhe?' · '+x.detalhe:'')));H.append(d)})}catch(e){say(e.m)}}
-function cnt(e,n){var t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/900);e.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}
-async function overview(){try{var r=await api('/api/public'),a=await api('/api/audit');
+function cnt(e,n){n=Number(n);if(!Number.isFinite(n)){e.textContent='—';return}if(matchMedia('(prefers-reduced-motion: reduce)').matches){e.textContent=n;return}var t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/900);e.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}
+async function overview(){try{var results=await Promise.all([api('/api/public'),api('/api/audit')]),r=results[0],a=results[1];
 $('#vh').textContent='Olá, '+ME.nome;cnt($('#vm'),r.membros);cnt($('#vs'),r.staff.length);cnt($('#vp'),r.posts.length);
 cnt($('#vr'),r.posts.filter(function(p){return p.tipo=='sorteio'&&(!p.fim||new Date(p.fim)>new Date())}).length);
 var L=$('#vl');L.replaceChildren();if(!a.length)L.append(el('p','','Nenhuma ação registrada ainda.'));

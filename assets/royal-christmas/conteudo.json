@@ -1,0 +1,81 @@
+{
+  "integrantes": [
+    {
+      "nome": "Bruna",
+      "descricao": "Rainha da Família e esposa de Sants."
+    },
+    {
+      "nome": "Nayanna",
+      "descricao": "Loira, elegante e luxuosa."
+    },
+    {
+      "nome": "Bebeca",
+      "descricao": "Esposa de Kiev."
+    },
+    {
+      "nome": "Kananda",
+      "descricao": "Música, canto e um pouco de caos."
+    },
+    {
+      "nome": "Soso",
+      "descricao": "Integrante da Família."
+    },
+    {
+      "nome": "Tatah",
+      "descricao": "Apaixonada por borboletas."
+    },
+    {
+      "nome": "Lívia",
+      "descricao": "Ruiva e madame da Família."
+    },
+    {
+      "nome": "Nathy",
+      "descricao": "Nordestina e esposa de Golgos."
+    },
+    {
+      "nome": "Naty",
+      "descricao": "Esposa de Gostosaodanaty."
+    },
+    {
+      "nome": "Sants",
+      "descricao": "Fundador, proprietário e marido de Bruna."
+    },
+    {
+      "nome": "Golgos",
+      "descricao": "Influencer e marido de Nathy."
+    },
+    {
+      "nome": "Kiev",
+      "descricao": "Marido de Bebeca."
+    },
+    {
+      "nome": "Rafael",
+      "descricao": "Integrante da Família."
+    },
+    {
+      "nome": "Ph",
+      "descricao": "Integrante da Família."
+    },
+    {
+      "nome": "Pato",
+      "descricao": "Integrante da Família."
+    },
+    {
+      "nome": "Mateus",
+      "descricao": "Administrador geral do E.B e o melhor vendedor."
+    },
+    {
+      "nome": "Hanz",
+      "descricao": "Integrante da Família."
+    },
+    {
+      "nome": "Gostosaodanaty",
+      "descricao": "Marido de Naty."
+    },
+    {
+      "nome": "Snow",
+      "descricao": "Agente da CGEx."
+    }
+  ],
+  "videos": []
+}
