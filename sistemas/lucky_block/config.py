@@ -1,4 +1,4 @@
-CANAL_PAINEL = 1572785659108917439
+CANAL_PAINEL = 1572639152737091654
 CANAL_REGISTROS = 1572355776377266176
 CANAL_ESTOQUE = 1573584140719357972  
 ID_DONO_DISCORD = 925863471902503033  # Proprietário; catálogo e entregas manuais
@@ -337,7 +337,7 @@ PREMIACOES = {
 # CHRISTMAS EDITION — temporada cosmética independente dos sorteios.
 NATAL_ANO = 2026
 NATAL_ID = f"natal_{NATAL_ANO}"
-CANAL_ARVORE_NATAL = 0  # ID opcional do canal da árvore existente; não altera outro cog.
+CANAL_ARVORE_NATAL = 1572639152737091654  # ID opcional do canal da árvore existente; não altera outro cog.
 CATALOGO_PRIVADO = True  # Só o proprietário consulta probabilidades pelo comando.
 CATALOGO_PRIORIDADE = "banco"  # "codigo" prioriza campos dos prêmios definidos aqui.
 DM_MAX_TENTATIVAS = 5

@@ -25,8 +25,6 @@ from weakref import WeakValueDictionary
 from sistemas.lucky_block import config as configuracao, natal
 from sistemas.lucky_block.config import *  # Configuração central editável, sem estado de execução.
 PREMIACOES = deepcopy(configuracao.PREMIACOES)
-
-# Alias para comandos sem aspas; preserva a chave original no PostgreSQL.
 _ALIASES_PREMIACOES = {"vaga_na_familia": "Vaga na Família"}
 _TABELA_SORTEIO: tuple[tuple[int, ...], tuple[str, ...]] | None = None
 
