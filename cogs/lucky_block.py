@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 import importlib
+import inspect
 import logging
 import secrets
 import re
@@ -25,11 +26,13 @@ from weakref import WeakValueDictionary
 from sistemas.lucky_block import config as configuracao, natal
 from sistemas.lucky_block.config import *  # Configuração central editável, sem estado de execução.
 PREMIACOES = deepcopy(configuracao.PREMIACOES)
+
+# Alias para comandos sem aspas; preserva a chave original no PostgreSQL.
 _ALIASES_PREMIACOES = {"vaga_na_familia": "Vaga na Família"}
 _TABELA_SORTEIO: tuple[tuple[int, ...], tuple[str, ...]] | None = None
 
-TOTAL_SORTEIO = 10_000_000  # 0.00001% por bilhete
-CORES = discord.Colour.from_rgb(24, 85, 64)
+TOTAL_SORTEIO = 10_000_000 
+CORES = discord.Colour.from_rgb(139, 30, 45)
 RARIDADES = {"empty": ("Caixa vazia", 0), "epic": ("Épica", 100),
              "legendary": ("Lendária", 1000), "secret": ("Secreta", 10000),
              "rare": ("Rara", 10)}
@@ -312,7 +315,6 @@ def texto_anuncio_premio(usuario_id: int, nome: str, raridade: str, protocolo: s
         f"> `📜` **Protocolo:** `{protocolo}`\n"
         f"> `📋` **Situação:** {situacao}\n"
         "> `🎟️` O comprovante é exclusivo do vencedor e fica disponível no ticket.\n\n"
-        "-# 👑 Família ROYAL・Christmas Edition | Registro oficial de premiações"
     )
 
 
@@ -417,13 +419,18 @@ _ACOES_LUCKY = (
 )
 
 
+# Atividades natalinas serão publicadas separadamente. Seus comandos e dados
+# permanecem disponíveis; somente a navegação do painel principal é alterada.
+_ACOES_FORA_PAINEL = {"perfil", "calendario", "oficina", "arvore", "natal_colecao", "festival"}
+
+
 class MenuLucky(discord.ui.Select):
     def __init__(self, *, teste=False):
         super().__init__(custom_id="royal_lucky:v1:menu", placeholder="☰ Explore o Natal ROYAL",
                          disabled=teste, options=[discord.SelectOption(label=label, value=acao,
                              emoji=emoji, description=descricao)
                              for acao,label,emoji,descricao in _ACOES_LUCKY
-                             if acao not in {"perfil", "calendario"} and (acao != "desafio" or DESAFIO_ATIVO)])
+                             if acao not in _ACOES_FORA_PAINEL and (acao != "desafio" or DESAFIO_ATIVO)])
 
     @proteger_interacao
     async def callback(self, interaction):
@@ -451,9 +458,8 @@ class PainelLucky(discord.ui.LayoutView):
         self._lucky_banner = adicionar_banner(cont, BANNER_PAINEL)
         aviso = "🧪 **PRÉVIA, SEM ABERTURAS REAIS**\n" if teste else ""
         cont.add_item(discord.ui.TextDisplay(
-            aviso + "## <:luckblock:1572868783725609083> __LUCKY BLOCKS__・__CHRISTMAS EDITION__\n"
-            f"-# <a:Sg21_Sparkles:1576120732419891251> Família ROYAL • Natal {NATAL_ANO}\n"
-            "O Natal chegou! Descubra presentes, reúna lembranças e participe da decoração da árvore da Família."
+            aviso + "## <:luckblock:1572868783725609083> __LUCKY BLOCKS__\n"
+            "Descubra presentes, reúna lembranças e participe da decoração da árvore da Família."
         ))
         cont.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
         cont.add_item(discord.ui.TextDisplay(
@@ -465,15 +471,14 @@ class PainelLucky(discord.ui.LayoutView):
             "> `💜` Nitros\n"
             "> `💸` Robux\n"
             "> `🔑` Steam Keys\n"
-            "> `🎨` Decorações\n"
-            "> `🎖️` Cargos exclusivos\n"
-            "> `🎬` Netflix\n\n"
+            "> `🎬` Netflix\n"
+            "> `🎨` Decorações \n"
+            "> `🎖️` Cargos exclusivos\n\n"
         ))
         cont.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
         linha = discord.ui.ActionRow()
         linha.add_item(AcaoPainel("abrir", "Abrir presente", "<:luckblock:1572868783725609083>", discord.ButtonStyle.success))
         linha.add_item(AcaoPainel("perfil", "Meu Natal", "<a:Sg21_Tree:1576120735192318213>", discord.ButtonStyle.secondary))
-        linha.add_item(AcaoPainel("calendario", "Calendário", "<:christmascalendar:1570666349665980499>", discord.ButtonStyle.secondary))
         if teste:
             for botao in linha.children:
                 botao.disabled = True
@@ -1023,7 +1028,7 @@ class MenuNatal(discord.ui.Select):
         guild = cog.bot.get_guild(self.guild_id)
         if not guild:
             return await interaction.followup.send("❌ Servidor indisponível.", ephemeral=interaction.guild_id is not None)
-        if guild.get_member(self.user_id) is None:
+        if self.acao != "meus_resgates" and guild.get_member(self.user_id) is None:
             try:
                 await guild.fetch_member(self.user_id)
             except discord.HTTPException:
@@ -1083,10 +1088,42 @@ def anexar_menu_natal(view, guild_id, user_id, acao, opcoes, placeholder):
     return view
 
 
+def ticket_reservado(tickets, estado: dict) -> bool:
+    """Compatibilidade conservadora: versões antigas nunca recebem comprovantes em denúncias."""
+    if not estado or estado.get("confidencial"):
+        return True
+    verificar = getattr(tickets, "ticket_confidencial", None)
+    if callable(verificar):
+        return bool(verificar(estado))
+    return estado.get("cat") == "denuncia"
+
+
+async def numero_ticket_compativel(tickets) -> int:
+    numero = tickets.proximo_numero()
+    if inspect.isawaitable(numero):
+        numero = await numero
+    if isinstance(numero, bool) or not isinstance(numero, int) or numero <= 0:
+        raise RuntimeError("A Central de Tickets retornou protocolo inválido")
+    return numero
+
+
+async def confirmar_ticket_compativel(tickets) -> bool:
+    confirmar = getattr(tickets, "confirmar_gravacao", None)
+    if callable(confirmar) and hasattr(tickets, "F_ESTADOS"):
+        resultado = confirmar(tickets.F_ESTADOS)
+        if inspect.isawaitable(resultado):
+            resultado = await resultado
+        return bool(resultado)
+    # A implementação legada grava o estado local e agenda persistência.
+    # Não declarar confirmação no PostgreSQL que não foi comprovada.
+    return False
+
+
 class LuckyBlockRoyal(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
         self._ticket_locks = WeakValueDictionary()
+        self._ticket_storage_lock = asyncio.Lock()
         self._cache_stats = {}
         self._arvore_lock = asyncio.Lock()
         self._avisos_task: asyncio.Task | None = None
@@ -1928,7 +1965,7 @@ class LuckyBlockRoyal(commands.Cog):
     async def verificar_e_publicar_comprovante(self, ticket: discord.TextChannel, abertura_id: int, usuario_id: int) -> bool:
         tickets = importlib.import_module("cogs.tickets")
         estado_ticket = tickets.ler_ticket(ticket)
-        if not estado_ticket or estado_ticket.get("owner") != usuario_id or tickets.ticket_confidencial(estado_ticket):
+        if not estado_ticket or estado_ticket.get("owner") != usuario_id or ticket_reservado(tickets, estado_ticket):
             return False
         anterior = await self.bot.pool.fetchrow("SELECT ticket_channel_id,receipt_message_id FROM lucky_wins WHERE opening_id=$1 AND guild_id=$2 AND user_id=$3", abertura_id,ticket.guild.id,usuario_id)
         if anterior and anterior['ticket_channel_id'] == ticket.id and anterior['receipt_message_id']:
@@ -2004,7 +2041,7 @@ class LuckyBlockRoyal(commands.Cog):
             lock = self._ticket_locks.setdefault((guild.id, usuario_id), asyncio.Lock())
             async with lock:
                 for canal, estado in tickets.listar_tickets(guild):
-                    if estado.get("owner") == usuario_id and not tickets.ticket_confidencial(estado):
+                    if estado.get("owner") == usuario_id and not ticket_reservado(tickets, estado):
                         await self.verificar_e_publicar_comprovante(canal, abertura_id, usuario_id)
                         break
         except Exception:
@@ -2041,6 +2078,23 @@ class LuckyBlockRoyal(commands.Cog):
             texto = "❌ Não consegui concluir o resgate. Sua premiação continua registrada. Tente novamente ou avise a equipe."
         await responder(texto)
 
+    async def preparar_integracao_tickets(self, tickets) -> None:
+        # Algumas versões do Cog retornam False na inicialização do banco e
+        # ainda ficam carregadas. Recupera o armazenamento antes de criar tickets.
+        if not hasattr(tickets, "_POOL") or tickets._POOL is not None:
+            return
+        async with self._ticket_storage_lock:
+            if tickets._POOL is not None:
+                return
+            carregar = getattr(tickets, "carregar_armazenamento", None)
+            if not callable(carregar):
+                raise RuntimeError("Armazenamento da Central de Tickets indisponível")
+            resultado = carregar(self.bot)
+            if inspect.isawaitable(resultado):
+                resultado = await resultado
+            if not resultado or tickets._POOL is None:
+                raise RuntimeError("Não foi possível inicializar o PostgreSQL da Central de Tickets")
+
     async def resgatar_premio(self, guild_id: int, abertura_id: int, usuario_id: int) -> str:
         """Única implementação de resgate para DM, botão e comando de contingência."""
         if abertura_id <= 0 or usuario_id <= 0:
@@ -2055,6 +2109,7 @@ class LuckyBlockRoyal(commands.Cog):
         tickets = None
         membro = None
         reserva_ticket = False
+        etapa = "consultar a premiação"
         try:
             # Aguarda a anexação automática em curso em vez de rejeitar imediatamente.
             try:
@@ -2069,14 +2124,19 @@ class LuckyBlockRoyal(commands.Cog):
                     return "❌ Esse comprovante pertence a outro usuário ou não existe."
                 if row['status'] == 'delivered':
                     return "✅ Esta premiação já foi entregue. Consulte seu histórico."
+                etapa = "carregar a Central de Tickets"
                 tickets = importlib.import_module("cogs.tickets")
                 if self.bot.get_cog("TicketsCog") is None:
                     return "❌ A Central de Tickets está indisponível. Sua premiação continua registrada."
+                etapa = "inicializar o armazenamento de tickets"
+                await self.preparar_integracao_tickets(tickets)
+                etapa = "localizar o membro"
                 membro = guild.get_member(usuario_id)
                 if membro is None:
                     membro = await asyncio.wait_for(guild.fetch_member(usuario_id), timeout=15)
+                etapa = "localizar atendimento existente"
                 existentes = [(c, st) for c, st in tickets.listar_tickets(guild) if st.get("owner") == usuario_id]
-                vinculados = [c for c, st in existentes if not tickets.ticket_confidencial(st)]
+                vinculados = [c for c, st in existentes if not ticket_reservado(tickets, st)]
                 if existentes and not vinculados:
                     return "🔒 Você possui um atendimento reservado. Por segurança, a premiação não será anexada a ele. Consulte a equipe para organizar o resgate após o encerramento."
                 vinculado_id = row['ticket_channel_id'] or row['receipt_claim_channel']
@@ -2090,12 +2150,12 @@ class LuckyBlockRoyal(commands.Cog):
                     vinculado = guild.get_channel(vinculado_id)
                     if vinculado is None:
                         try:
-                            vinculado = await asyncio.wait_for(guild.fetch_channel(vinculado_id), timeout=15)
+                            vinculado = await asyncio.wait_for(self.bot.fetch_channel(vinculado_id), timeout=15)
                         except discord.NotFound:
                             vinculado = None
                     if (isinstance(vinculado, discord.TextChannel) and vinculado.guild.id == guild_id
                             and tickets.ler_ticket(vinculado).get('owner') == usuario_id
-                            and not tickets.ticket_confidencial(tickets.ler_ticket(vinculado))):
+                            and not ticket_reservado(tickets, tickets.ler_ticket(vinculado))):
                         vinculados.insert(0, vinculado)
                 if vinculados:
                     canal = next((c for c in vinculados if c.id == vinculado_id), vinculados[0])
@@ -2107,15 +2167,20 @@ class LuckyBlockRoyal(commands.Cog):
                             return "⏳ A Central de Tickets já está criando seu atendimento. Tente novamente em instantes."
                         criando.add(usuario_id)
                         reserva_ticket = True
+                    etapa = "verificar as regras de abertura"
                     erro = tickets.checar_pode_abrir(guild, membro)
                     if erro:
                         return erro
+                    etapa = "localizar a categoria de atendimento"
                     cat = tickets.CATEGORIAS["outros"]
                     painel = guild.get_channel(CANAL_PAINEL)
                     categoria = tickets.resolver_categoria(guild, cat, getattr(painel, 'category', None))
                     if categoria is None:
                         painel = await self.buscar_canal(guild, CANAL_PAINEL)
                         categoria = tickets.resolver_categoria(guild, cat, painel.category)
+                    if not isinstance(categoria, discord.CategoryChannel) or categoria.guild.id != guild_id:
+                        return "❌ Categoria de atendimento indisponível. Avise a equipe para verificar a Central de Tickets. Sua premiação continua registrada."
+                    etapa = "preparar as permissões do ticket"
                     bot_membro = guild.me or await guild.fetch_member(self.bot.user.id)
                     overwrites = {
                         guild.default_role: discord.PermissionOverwrite(view_channel=False),
@@ -2132,24 +2197,29 @@ class LuckyBlockRoyal(commands.Cog):
                             overwrites[cargo] = discord.PermissionOverwrite(view_channel=True,
                                 send_messages=True, read_message_history=True, attach_files=True,
                                 embed_links=True, manage_messages=cargo_id in cargos_staff)
-                    numero = await tickets.proximo_numero()
+                    etapa = "gerar o protocolo do ticket"
+                    numero = await numero_ticket_compativel(tickets)
+                    etapa = "criar o canal no Discord"
                     canal = await guild.create_text_channel(
                         name=f"resgate-lucky-{numero:04d}", category=categoria,
-                        topic=f"owner={usuario_id};cat=outros;num={numero}",
+                        topic=f"owner={usuario_id};cat=outros;num={numero};confidencial=0",
                         overwrites=overwrites, reason=f"Resgate Lucky Block #{abertura_id} / {usuario_id}")
                     criado = True
                     # Protege contra o atraso da atualização do cache do gateway.
                     self._tickets_recentes[chave] = (canal.id, monotonic())
                     if len(self._tickets_recentes) > 256:
                         self._tickets_recentes = {k:v for k,v in self._tickets_recentes.items() if monotonic()-v[1] <= 60}
+                    etapa = "registrar o estado do ticket"
                     tickets.salvar_estado(canal.id, owner=usuario_id, cat="outros", num=numero,
                         prio="normal", claim=None, claim_ts=None, locked=False, decisao=None,
                         respostas=[["Assunto", f"Resgate Lucky Block LB-{abertura_id:06d}"],
                                   ["Solicitação", "Validação de premiação do Lucky Block"]],
                         notas=[], card_id=None, status="aguardando", confidencial=False)
-                    if not await tickets.confirmar_gravacao(tickets.F_ESTADOS):
+                    etapa = "confirmar a persistência do ticket"
+                    if not await confirmar_ticket_compativel(tickets):
                         LOG.warning("Ticket Lucky %s criado com persistência inicial pendente", canal.id)
                 link = f"[Acessar meu ticket](https://discord.com/channels/{guild_id}/{canal.id})"
+                etapa = "publicar e vincular o comprovante"
                 ok = await asyncio.wait_for(self.verificar_e_publicar_comprovante(canal, abertura_id, usuario_id), timeout=45)
                 if ok:
                     return (f"✅ {'Ticket de resgate criado' if criado else 'Comprovante vinculado ao ticket'}! "
@@ -2161,17 +2231,23 @@ class LuckyBlockRoyal(commands.Cog):
                     tickets.CRIANDO.discard(usuario_id)
                 lock.release()
         except discord.Forbidden:
-            LOG.exception("Permissão insuficiente ao resgatar LB-%06d", abertura_id)
+            LOG.exception("Resgate LB-%06d: permissão insuficiente ao %s", abertura_id, etapa)
             return "❌ Não consegui acessar ou criar o ticket. Avise a equipe para revisar as permissões do bot. Sua premiação continua registrada."
         except discord.NotFound:
-            LOG.exception("Membro/canal não localizado no resgate LB-%06d", abertura_id)
+            LOG.exception("Resgate LB-%06d: membro/canal não localizado ao %s", abertura_id, etapa)
             return "❌ Não consegui localizar seu atendimento ou sua conta no servidor. Sua premiação continua registrada."
-        except Exception:
-            LOG.exception("Falha ao abrir ticket de prêmio LB-%06d", abertura_id)
+        except discord.HTTPException as exc:
+            LOG.exception("Resgate LB-%06d: erro HTTP %s / código %s ao %s", abertura_id, exc.status, exc.code, etapa)
+            link = f"\n[Acessar meu ticket](https://discord.com/channels/{guild_id}/{canal.id})" if canal is not None else ""
+            return (f"❌ Não consegui concluir o resgate `LB-{abertura_id:06d}` ao {etapa} "
+                    f"(Discord HTTP {exc.status}, código {exc.code}). Avise a equipe. Sua premiação continua registrada." + link)
+        except Exception as exc:
+            LOG.exception("Resgate LB-%06d: falha ao %s (%s)", abertura_id, etapa, type(exc).__name__)
             if canal is not None:
                 return (f"⚠️ Ticket disponível, mas não consegui confirmar o comprovante `LB-{abertura_id:06d}`. "
                         f"Tente solicitar novamente.\n[Acessar meu ticket](https://discord.com/channels/{guild_id}/{canal.id})")
-            return "❌ Não consegui abrir o ticket. Tente novamente ou avise a equipe; sua premiação continua registrada."
+            return (f"❌ Não consegui concluir o resgate `LB-{abertura_id:06d}` ao {etapa}. "
+                    f"Informe esta etapa à equipe ({type(exc).__name__}). Sua premiação continua registrada.")
         finally:
             if criado and canal is not None:
                 async def finalizar_ticket():
@@ -2985,6 +3061,13 @@ class LuckyBlockRoyal(commands.Cog):
                        "proximo_numero", "salvar_estado", "atualizar_card", "cargos_para_notificar")
             ausentes = [f for f in funcoes if not callable(getattr(tickets, f, None))]
             linhas.append("Integração de tickets: " + ("⚠️ Ausentes: " + ', '.join(ausentes) if ausentes else "✅ Funções encontradas"))
+            if not ausentes:
+                modo = "assíncrono" if inspect.iscoroutinefunction(tickets.proximo_numero) else "legado/síncrono"
+                linhas.append(f"Contador de tickets: {modo} (compatível)")
+            if hasattr(tickets, "_POOL"):
+                linhas.append("PostgreSQL dos tickets: " + ("✅ Inicializado" if tickets._POOL is not None else "⚠️ Não inicializado; verifique o log de carregamento"))
+            if not callable(getattr(tickets, "ticket_confidencial", None)):
+                linhas.append("⚠️ Central legada: denúncias serão excluídas dos resgates por segurança.")
             categoria = tickets.resolver_categoria(guild, tickets.CATEGORIAS["outros"], None)
             if categoria is not None:
                 perms = categoria.permissions_for(guild.me or await guild.fetch_member(self.bot.user.id))

@@ -1,12 +1,9 @@
 CANAL_PAINEL = 1572639152737091654
 CANAL_REGISTROS = 1572355776377266176
 CANAL_ESTOQUE = 1573584140719357972  
-ID_DONO_DISCORD = 925863471902503033  # Proprietário; catálogo e entregas manuais
+ID_DONO_DISCORD = 925863471902503033 
 CARGOS_VALIDADORES = (1561231585993293864,)  
-# ================== PERMISSÕES E NOTIFICAÇÕES ==================
-# O proprietário sempre pode administrar. Cargos/usuários abaixo podem
-# consultar e AUMENTAR o estoque; apenas o proprietário pode reduzi-lo.
-CARGOS_ABASTECER_ESTOQUE = (1561231585993293864,)  # Ex.: (123456789012345678,)
+CARGOS_ABASTECER_ESTOQUE = (1561231585993293864,)  
 USUARIOS_ABASTECER_ESTOQUE = ()
 
 # Destinatários padrão (mantidos da versão anterior).
