@@ -132,12 +132,12 @@ let gT=0;const buildGarlandSoon=()=>{clearTimeout(gT);gT=setTimeout(buildGarland
 
 /* =============================================================== Animações */
 const REVEAL='.page-head,.card-soft,.house,.quick-card,.band-card,.team-group,.cast-card,.polaroid,.mtile-none,.join-card,.lucky-split>*,.tv-layout,.home-live-inner,.history-layout>*,.ss-layout>*,.tree-layout>*,.countdown>div,.mail-preview,.mail-badges span';
-let io=null;
+let io=null;const seen=new WeakSet();
 function revealEl(el,delay){if(!el.isConnected||el.classList.contains('rv-in'))return;el.style.setProperty('--d',(delay||0)+'s');el.classList.add('rv-in');setTimeout(()=>{el.removeAttribute('data-reveal');el.classList.remove('rv-in');el.style.removeProperty('--d')},delay*1000+1100)}
 function scanReveal(){
   if(!animReady||reduce.matches)return;
   if(!io)io=new IntersectionObserver(es=>{const vis=es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top||a.boundingClientRect.left-b.boundingClientRect.left);vis.forEach((e,i)=>{io.unobserve(e.target);revealEl(e.target,Math.min(i,7)*.06)})},{rootMargin:'0px 0px -6% 0px',threshold:.05});
-  $$(REVEAL).forEach(el=>{if(el.dataset.reveal!==undefined||el.closest('[data-route-hidden]')||el.closest('#mega')||el.closest('.loader'))return;el.setAttribute('data-reveal','');io.observe(el)});
+  $$(REVEAL).forEach(el=>{if(seen.has(el)||el.closest('[data-route-hidden]')||el.closest('#mega')||el.closest('.loader'))return;seen.add(el);el.setAttribute('data-reveal','');io.observe(el)});
 }
 let scanT=0;const scanSoon=()=>{clearTimeout(scanT);scanT=setTimeout(scanReveal,120)};
 function introSite(){
@@ -154,14 +154,14 @@ function introSite(){
    .from('.hero .sticky',{scale:0,rotate:-30,opacity:0,duration:.7,stagger:.15,ease:'back.out(2)'},.7)
    .from('.hero .hero-badge',{x:-30,opacity:0,duration:.6},.8)
    .from('.hero .hw',{y:34,opacity:0,scale:.9,duration:.8,stagger:.12,ease:'back.out(1.4)'},.9)
-   .from('.hero .pixel-sit',{y:40,opacity:0,duration:.7},1.1)
+   .from('.hero .hero-floq',{y:40,opacity:0,duration:.7},1.1)
    .from('.hero .twinkle',{scale:0,opacity:0,duration:.5,stagger:.1},1.1);
   t.eventCallback('onComplete',()=>{G.set('.hero .hw,.hero .hero-frame,.hero h1 span,.hero .sticky',{clearProps:'opacity,scale,y,x'})});
 }
 function initAnim(){
   if(reduce.matches){root.classList.add('reduce-motion');return}
   root.classList.add('anim');animReady=true;
-  scanReveal();new MutationObserver(scanSoon).observe($('main')||body,{childList:true,subtree:true});
+  scanReveal();new MutationObserver(ms=>{if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1)))scanSoon()}).observe($('main')||body,{childList:true,subtree:true});
   R?.onRoute?.(()=>{scanSoon();if(ST)setTimeout(()=>ST.refresh(),250)});
   // segurança: nada fica escondido
   setTimeout(()=>$$('[data-reveal]:not(.rv-in)').forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0&&r.width)revealEl(el,0)}),5000);

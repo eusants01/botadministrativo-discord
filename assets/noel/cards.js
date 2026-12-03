@@ -17,7 +17,7 @@ const TEMPLATES=[
   {id:'aurora',name:'Aurora Boreal',tag:'Noite mágica'},
   {id:'royal',name:'Dourado Royal',tag:'Elegante'},
   {id:'pergaminho',name:'Carta do Noel',tag:'Com lacre'},
-  {id:'pixel',name:'Pixel do Floquinho',tag:'Retrô'},
+  {id:'pixel',name:'Floquinho em festa',tag:'Fofo'},
   {id:'bengala',name:'Bengalas e Laços',tag:'Divertido'},
   {id:'lareira',name:'Lareira',tag:'Quentinho'},
   {id:'polaroid',name:'Foto da Família',tag:'Com a Royal'}
@@ -61,7 +61,7 @@ const CATS={
     'Feliz Natal, {p}! Você é presente na minha vida.',
     'Luz, paz e Família. Feliz Natal!']}
 };
-const FONT_TESTS=['700 80px Fredoka','600 30px Nunito','700 44px Caveat','500 22px "Pixelify Sans"','italic 600 80px "Playfair Display"','600 30px "Playfair Display"','400 90px "Great Vibes"'];
+const FONT_TESTS=['700 80px Fredoka','600 30px Nunito','700 44px Caveat','500 22px Fredoka','italic 600 80px "Playfair Display"','600 30px "Playfair Display"','400 90px "Great Vibes"'];
 const SAMPLE='Feliz Natal! áéíóúâêôãõç ÁÉÍÓÚ Família Você Vovó';
 
 /* ------------------------------------------------------------ Estado */
@@ -93,7 +93,7 @@ function drawSticker(c,kind,x,y,s){
   if(kind==='azevinho')return holly(c,x-s*.3,y,s*1.2,-.4);
   if(kind==='boneco')return snowman(c,x,y,s*.95);
   if(kind==='sino')return bell(c,x,y,s*.85);
-  if(kind==='floquinho')return drawGrid(c,FLOQ,x-s*.5,y-s*.5,s/16);
+  if(kind==='floquinho')return R.floq.draw(c,x-s*.5,y-s*.5,s);
 }
 function lightsString(c,W,y,amp,n,seed,size=1){const g=rand(seed),cols=['#ffd86b','#ff6b81','#7fd1ff','#9bffb0'];c.save();c.strokeStyle='#0e2a20';c.lineWidth=3*size;c.beginPath();for(let i=0;i<=40;i++){const t=i/40,x=t*W,yy=y+Math.sin(t*Math.PI*n)*amp;i?c.lineTo(x,yy):c.moveTo(x,yy)}c.stroke();for(let i=0;i<n*5;i++){const t=(i+.5)/(n*5),x=t*W,yy=y+Math.sin(t*Math.PI*n)*amp,col=cols[i%4];const rg=c.createRadialGradient(x,yy+10*size,0,x,yy+10*size,26*size);rg.addColorStop(0,col+'aa');rg.addColorStop(1,col+'00');c.fillStyle=rg;c.fillRect(x-30*size,yy-16*size,60*size,60*size);c.fillStyle=col;c.beginPath();c.ellipse(x,yy+9*size,5*size,8*size,0,0,TAU);c.fill();c.fillStyle='#223';c.fillRect(x-2*size,yy,4*size,3*size)}c.restore()}
 
@@ -137,11 +137,12 @@ const T={
       const sx=isLand(o.fmt)?L.art.x+L.art.w*.5:W*.5,sy=isLand(o.fmt)?H*.5:L.art.h*.55,sr=Math.min(L.art.w,L.art.h)*(isLand(o.fmt)?.27:.3);
       c.save();c.shadowColor='rgba(60,0,10,.5)';c.shadowBlur=24;c.shadowOffsetY=8;c.fillStyle='#8f1d2e';c.beginPath();for(let i=0;i<=28;i++){const a=i/28*TAU,rr=sr*(1+.06*Math.sin(a*7+1)+.03*Math.sin(a*3));c.lineTo(sx+Math.cos(a)*rr,sy+Math.sin(a)*rr)}c.closePath();c.fill();c.restore();c.strokeStyle='#6d1220';c.lineWidth=sr*.06;c.beginPath();c.arc(sx,sy,sr*.74,0,TAU);c.stroke();const hl=c.createRadialGradient(sx-sr*.3,sy-sr*.35,2,sx,sy,sr);hl.addColorStop(0,'rgba(255,170,170,.45)');hl.addColorStop(1,'rgba(255,170,170,0)');c.fillStyle=hl;c.beginPath();c.arc(sx,sy,sr,0,TAU);c.fill();
       c.fillStyle='#f6d98a';c.beginPath();const k=sr*.36;c.moveTo(sx-k,sy+k*.6);c.lineTo(sx-k,sy-k*.4);c.lineTo(sx-k*.5,sy+k*.05);c.lineTo(sx,sy-k*.8);c.lineTo(sx+k*.5,sy+k*.05);c.lineTo(sx+k,sy-k*.4);c.lineTo(sx+k,sy+k*.6);c.closePath();c.fill();c.fillStyle='#6d1220';c.fillRect(sx-k,sy+k*.65,k*2,k*.18)}},
-  pixel:{ink:'#ffffff',sub:'#ffe9ec',accent:'#fff3b8',title:'700 {s}px Fredoka',body:'600 {s}px Nunito',hand:'500 {s}px "Pixelify Sans"',panel:'rgba(59,31,39,.5)',eyebrow:'#fff3b8',hscale:.8,
-    bg(c,W,H,L,o){c.fillStyle='#e0435a';c.fillRect(0,0,W,H);c.fillStyle='rgba(255,255,255,.07)';const px=18;for(let x=0;x<W;x+=px)c.fillRect(x,0,1,H);for(let y=0;y<H;y+=px)c.fillRect(0,y,W,1);
-      const s=Math.max(6,Math.round(W/(isLand(o.fmt)?133:120))),cols=Math.ceil(W/s),rows=isLand(o.fmt)?21:26,land=landRows(cols,rows,9);drawGrid(c,land,0,H-rows*s,s);
-      const fs=Math.round(s*(isLand(o.fmt)?1:1.5));drawGrid(c,FLOQ,W*(isLand(o.fmt)?.8:.7),H-s*3-16*fs,fs);
-      const r=rand(4);c.fillStyle='#fff';for(let i=0;i<30;i++){const x=Math.round(r()*W/px)*px,y=Math.round(r()*H*.6/px)*px;c.fillRect(x,y,px/3,px/3)}}},
+  pixel:{ink:'#ffffff',sub:'#ffe9ec',accent:'#fff3b8',title:'700 {s}px Fredoka',body:'600 {s}px Nunito',hand:'500 {s}px Fredoka',panel:'rgba(59,31,39,.5)',eyebrow:'#fff3b8',hscale:.8,
+    bg(c,W,H,L,o){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f0566c');g.addColorStop(1,'#c8344b');c.fillStyle=g;c.fillRect(0,0,W,H);
+      const r=rand(4);c.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<34;i++){c.beginPath();c.arc(r()*W,r()*H*.75,2+r()*4,0,6.283);c.fill()}
+      const land=isLand(o.fmt),hy=H*(land?.8:.84);c.fillStyle='#f4f8ff';c.beginPath();c.moveTo(0,hy);c.bezierCurveTo(W*.25,hy-H*.08,W*.5,hy+H*.03,W*.75,hy-H*.05);c.lineTo(W,hy-H*.02);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+      c.fillStyle='#dfe9f7';c.beginPath();c.moveTo(0,hy+H*.06);c.bezierCurveTo(W*.3,hy,W*.6,hy+H*.1,W,hy+H*.04);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+      const fw=Math.min(W,H)*(land?.3:.26);R.floq.draw(c,W*(land?.78:.68),hy-fw*.78,fw)}},
   bengala:{ink:'#3b1f27',sub:'#5a3b44',accent:'#d63a52',title:'700 {s}px Fredoka',body:'600 {s}px Nunito',hand:'700 {s}px Caveat',panel:null,eyebrow:'#1f6b4c',inset:{x:.05,y:.05},
     bg(c,W,H,L,o){c.fillStyle='#fff7ef';c.fillRect(0,0,W,H);const b=Math.min(W,H)*.05;c.save();c.beginPath();c.rect(0,0,W,H);c.rect(b,b,W-2*b,H-2*b);c.clip('evenodd');c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#d63a52';c.lineWidth=b*.9;const sw=b*1.1;c.translate(W/2,H/2);c.rotate(-Math.PI/4);const dd=Math.hypot(W,H);for(let x=-dd;x<dd;x+=sw*2)c.fillRect(x,-dd,sw,dd*2);c.restore();
       c.save();c.shadowColor='rgba(120,35,50,.25)';c.shadowBlur=18;c.strokeStyle='rgba(120,35,50,.0)';c.strokeRect(b,b,W-2*b,H-2*b);c.restore();
@@ -182,7 +183,7 @@ function drawText(c,tpl,box,v,o){
   c.textAlign=box.align;c.textBaseline='alphabetic';
   if(tpl.panel){const pad=26*u;c.fillStyle=tpl.panel;roundRect(c,box.x-pad,box.y-pad*.6,box.w+pad*2,box.h+pad*1.2,28*u);c.fill()}
   let y=box.y;
-  c.fillStyle=tpl.eyebrow;c.font='500 '+Math.round(21*u)+'px "Pixelify Sans"';c.fillText('CORREIO NATALINO  /  ROYAL',cx,y+18*u);
+  c.fillStyle=tpl.eyebrow;c.font='500 '+Math.round(21*u)+'px Fredoka';c.fillText('CORREIO NATALINO  /  ROYAL',cx,y+18*u);
   c.globalAlpha=.55;c.strokeStyle=tpl.eyebrow;c.lineWidth=2;c.beginPath();const lw=box.w*(box.align==='center'?.5:1);const lx=box.align==='center'?cx-lw/2:left;c.moveTo(lx,y+34*u);c.lineTo(lx+lw,y+34*u);c.stroke();c.globalAlpha=1;
   y+=34*u+(tpl.greet?50:56)*u;
   const hs=(tpl.hscale||1)*44*u,greet=tpl.greet?`${tpl.greet} ${v.to||'amigo(a)'},`:(v.to?`Para ${v.to},`:'Para você,');
@@ -198,7 +199,7 @@ function drawText(c,tpl,box,v,o){
   c.fillStyle=tpl.accent;c.font=fontStr(tpl,'hand',(tpl.hscale||1)*46*u);const sigY=Math.min(ly+22*u,box.y+box.h-footH-28*u);
   const sig=v.from?`Com carinho, ${v.from}`:'Com carinho,';c.fillText(sig,cx,sigY);
   if(!v.from){c.fillStyle=tpl.sub;c.font='600 '+Math.round(22*u)+'px Nunito';c.globalAlpha=.85;c.fillText('de alguém da Família',cx,sigY+30*u);c.globalAlpha=1}
-  c.fillStyle=tpl.ink;c.globalAlpha=.85;c.font='500 '+Math.round(19*u)+'px "Pixelify Sans"';c.fillText('FAMÍLIA ROYAL  ·  NATAL 2026',cx,box.y+box.h);c.globalAlpha=1;
+  c.fillStyle=tpl.ink;c.globalAlpha=.85;c.font='500 '+Math.round(19*u)+'px Fredoka';c.fillText('FAMÍLIA ROYAL  ·  NATAL 2026',cx,box.y+box.h);c.globalAlpha=1;
 }
 
 /* ------------------------------------------------------------ Render */
@@ -269,10 +270,81 @@ function bind(){
   $('#card-share').addEventListener('click',doShare);
   $('#card-copy-img').addEventListener('click',doCopyImage);
   $('#card-copy').addEventListener('click',doCopyText);
-  R.onRoute(g=>{if(g==='cartoes'){if(R.cardTo){st.to=R.cardTo;f.to.value=st.to;R.cardTo=null;save()}draw();if(!bind.thumbs){bind.thumbs=true;drawThumbs()}}});
+  R.onRoute(g=>{if(g==='cartoes'){loadSend(true);if(R.cardTo){st.to=R.cardTo;f.to.value=st.to;R.cardTo=null;save()}draw();if(!bind.thumbs){bind.thumbs=true;drawThumbs()}}});
 }
-buildUI();bind();
-if(R.group==='cartoes'){draw();bind.thumbs=true;drawThumbs()}
+
+/* ------------------------------------------------------------ Envio pelo Discord */
+const send={mode:'canal',to:null,anon:false,busy:false,cfg:null,timer:0,seq:0};
+const sset=(t,k='')=>{const e=$('#send-status');e.textContent=t;e.dataset.k=k};
+function sLabel(){
+  const dm=send.mode==='dm';
+  $('#send-go-label').textContent=dm?(send.to?`Mandar na DM de ${send.to.nome}`:'Escolha quem recebe'):(send.to?`Postar no canal e marcar ${send.to.nome}`:'Postar no canal');
+  $('#send-q-label').firstChild.textContent=dm?'Para quem? ':'Marcar alguém ';
+  const sm=$('#send-q-label small');if(sm)sm.hidden=dm;
+  $('#send-go').disabled=send.busy||!send.cfg||send.cfg.bloqueado||(dm&&!send.to)||(!dm&&!send.cfg.canal);
+}
+function pick(m){send.to=m;$('#send-picked').hidden=false;$('#send-pic').src=m.avatar;$('#send-pname').textContent=m.nome;$('#send-q').value='';closeRes();
+  const f=$('#card-form');if(f&&!f.to.value){f.to.value=m.nome.slice(0,28);st.to=f.to.value;save();redraw()}sLabel()}
+function closeRes(){const r=$('#send-results');r.hidden=true;r.innerHTML='';$('#send-q').setAttribute('aria-expanded','false')}
+async function search(q){
+  const id=++send.seq;
+  try{const d=await R.api('/api/cartinhas/membros?q='+encodeURIComponent(q));if(id!==send.seq)return;
+    const r=$('#send-results');
+    if(!d.membros.length){r.innerHTML='<li class="none">Ninguém encontrado</li>'}
+    else r.innerHTML=d.membros.map(m=>{const off=send.mode==='dm'&&!m.dm;return `<li role="option" ${off?'aria-disabled="true" class="off"':''}><button type="button" ${off?'disabled':''} data-id="${esc(m.id)}"><img alt="" src="${esc(m.avatar)}"/><span><b>${esc(m.nome)}</b><small>${off?'não aceita DM':'@'+esc(m.usuario)}</small></span></button></li>`}).join('');
+    r._data=d.membros;r.hidden=false;$('#send-q').setAttribute('aria-expanded','true')}
+  catch(e){if(id===send.seq)sset(e.message,'err')}
+}
+async function toDataUrl(){
+  await draw();const cv=$('#card-canvas');
+  const blob=await new Promise(ok=>cv.toBlob(ok,'image/png'));
+  if(blob&&blob.size<5.2*1024*1024)return await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(blob)});
+  return cv.toDataURL('image/jpeg',.9);
+}
+async function sendCard(){
+  if(send.busy)return;const dm=send.mode==='dm';
+  const msg=fillMsg(st.msg).trim();
+  if(msg.length<2){sset('Escreva a mensagem da cartinha antes de enviar.','err');$('#card-form').msg.focus();return}
+  if(dm&&!send.to){sset('Escolha quem vai receber.','err');return}
+  send.busy=true;sLabel();sset('Embrulhando a cartinha…','');$('#send-go').classList.add('is-busy');
+  try{
+    const imagem=await toDataUrl();
+    const body={modo:send.mode,mensagem:(st.to?`Para ${st.to}: `:'')+msg,assinatura:st.from||'',anonima:send.anon,para:send.to?send.to.id:null,imagem};
+    const d=await R.api('/api/cartinhas/enviar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    celebrate();
+    sset(d.modo==='dm'?`Cartinha entregue na DM de ${d.para}! 💌`:`Cartinha postada em #${d.canal}${d.para?` e ${d.para} foi marcado(a)`:''}! 💌`,'ok');
+    toast('Cartinha enviada!',d.modo==='dm'?'Ela já está na caixa de entrada.':'Já está no canal da Família.');
+    if(d.link){const a=document.createElement('a');a.href=d.link;a.target='_blank';a.rel='noopener noreferrer';a.textContent=' Abrir no Discord ↗';$('#send-status').append(a)}
+    loadSend(true);
+  }catch(e){sset(e.message||'Não foi possível enviar agora.','err')}
+  finally{send.busy=false;$('#send-go').classList.remove('is-busy');sLabel()}
+}
+async function loadSend(quiet){
+  if(R.preview){$('#send-main').hidden=true;$('#send-login').hidden=false;$('#send-login').innerHTML='<p>O envio pelo Discord funciona no site oficial (aqui é só uma prévia).</p>';return}
+  try{
+    send.cfg=await R.api('/api/cartinhas/config');$('#send-login').hidden=true;$('#send-main').hidden=false;
+    $('#send-chan-name').textContent=send.cfg.canal?'#'+send.cfg.canal_nome:'canal ainda não configurado';
+    $('#send-pref').checked=send.cfg.receber_dm;
+    $('#send-left').textContent=send.cfg.bloqueado?'Seu envio está suspenso pela equipe.':`Você ainda pode enviar ${send.cfg.restantes_hora} cartinha${send.cfg.restantes_hora===1?'':'s'} nesta hora.`;
+    sLabel();
+  }catch(e){
+    if(/login|sess|entre/i.test(e.message)){$('#send-main').hidden=true;$('#send-login').hidden=false}
+    else if(!quiet){$('#send-main').hidden=true;$('#send-login').hidden=false;$('#send-login').innerHTML=`<p>Não consegui falar com o Discord agora: ${esc(e.message)}</p>`}
+  }
+}
+function bindSend(){
+  $('#send-mode').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;send.mode=b.dataset.mode;$$('#send-mode [data-mode]').forEach(x=>x.setAttribute('aria-checked',String(x===b)));closeRes();sset('');sLabel()});
+  $('#send-q').addEventListener('input',e=>{clearTimeout(send.timer);const q=e.target.value.trim();if(q.length<2){closeRes();return}send.timer=setTimeout(()=>search(q),260)});
+  $('#send-q').addEventListener('keydown',e=>{if(e.key==='Escape')closeRes()});
+  $('#send-results').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const m=$('#send-results')._data.find(x=>x.id===b.dataset.id);if(m)pick(m)});
+  document.addEventListener('click',e=>{if(!e.target.closest('.send-search'))closeRes()});
+  $('#send-clear').addEventListener('click',()=>{send.to=null;$('#send-picked').hidden=true;sLabel()});
+  $('#send-anon').addEventListener('change',e=>{send.anon=e.target.checked});
+  $('#send-pref').addEventListener('change',async e=>{const v=e.target.checked;try{await R.api('/api/cartinhas/preferencia',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({receber_dm:v})});toast(v?'Você receberá cartinhas por DM':'Cartinhas por DM desativadas',v?'':'Elas só chegam no canal.')}catch(err){e.target.checked=!v;toast('Não foi possível salvar',err.message)}});
+  $('#send-go').addEventListener('click',sendCard);
+}
+buildUI();bind();bindSend();
+if(R.group==='cartoes'){loadSend(true);draw();bind.thumbs=true;drawThumbs()}
 if(!('share' in navigator)||!navigator.canShare)$('#card-share')?.setAttribute('hidden','');
 if(!window.ClipboardItem)$('#card-copy-img')?.setAttribute('hidden','');
 R.cards={draw,render,TEMPLATES,suggest};

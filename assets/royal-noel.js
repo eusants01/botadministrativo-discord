@@ -31,14 +31,14 @@ function toast(title,detail=''){const box=document.createElement('div');box.clas
 /* ------------------------------------------------------------------ Abas */
 const groups={
   inicio:['inicio','contagem','home-live','entrar'],
-  familia:['membros','personagens'],equipe:['equipe','circulo'],historia:['historia'],
+  familia:['membros'],personagens:['personagens'],equipe:['equipe','circulo'],historia:['historia'],
   natal:['natal'],advento:['advento'],amigo:['amigo-secreto'],revelar:['revelar'],cartoes:['cartoes'],arvore:['arvore'],jogos:['jogos'],
   eventos:['eventos'],mural:['mural'],talentos:['talentos'],live:['lucky','ao-vivo'],galeria:['galeria','royal-tv'],
   perfil:['meu-perfil','administracao']
 };
-const tabOf={inicio:'inicio',familia:'familia',equipe:'familia',historia:'familia',natal:'natal',advento:'natal',amigo:'natal',revelar:'natal',cartoes:'cartoes',arvore:'natal',jogos:'natal',eventos:'comunidade',mural:'comunidade',talentos:'comunidade',live:'comunidade',galeria:'comunidade',perfil:'perfil'};
+const tabOf={inicio:'inicio',familia:'familia',equipe:'familia',historia:'familia',natal:'natal',advento:'natal',amigo:'natal',revelar:'natal',cartoes:'cartoes',arvore:'natal',jogos:'natal',personagens:'comunidade',eventos:'comunidade',mural:'comunidade',talentos:'comunidade',live:'comunidade',galeria:'comunidade',perfil:'perfil'};
 const aliases={'explorar-natal':'natal','bastidores':'talentos','tv':'royal-tv','principal':'inicio'};
-const titles={inicio:'Família ROYAL · Vila de Natal',familia:'Integrantes',equipe:'Equipe',historia:'Nossa história',natal:'Vila de Natal',advento:'Calendário do Advento',amigo:'Amigo secreto',revelar:'Seu amigo secreto',cartoes:'Cartões de Natal',arvore:'Minha árvore',jogos:'Jogos',eventos:'Eventos',mural:'Diário da Família',talentos:'Talentos',live:'Lucky ao vivo',galeria:'Galeria',perfil:'Meu perfil'};
+const titles={inicio:'Família ROYAL · Vila de Natal',familia:'Integrantes',equipe:'Equipe',personagens:'Personagens',historia:'Nossa história',natal:'Vila de Natal',advento:'Calendário do Advento',amigo:'Amigo secreto',revelar:'Seu amigo secreto',cartoes:'Cartões de Natal',arvore:'Minha árvore',jogos:'Jogos',eventos:'Eventos',mural:'Diário da Família',talentos:'Talentos',live:'Lucky ao vivo',galeria:'Galeria',perfil:'Meu perfil'};
 const allIds=new Set(Object.values(groups).flat());
 const groupOf=id=>Object.keys(groups).find(g=>groups[g].includes(id))||'inicio';
 let currentGroup=null;const routeListeners=[];
@@ -59,7 +59,7 @@ function route(initial=false){
   loadGroup(g);routeListeners.forEach(fn=>{try{fn(g,id)}catch(e){console.error(e)}});
 }
 function loadGroup(g){
-  if(['inicio','familia','equipe','talentos'].includes(g))loadCommunity();
+  if(['inicio','familia','equipe','talentos','personagens'].includes(g))loadCommunity();
   if(g==='eventos')once('events',loadEvents);
   if(g==='mural')once('posts',loadPosts);
   if(g==='talentos')once('talents',loadTalents);

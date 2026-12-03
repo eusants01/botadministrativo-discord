@@ -13,6 +13,8 @@
 <link href="/assets/noel/v3.css?v=3" rel="stylesheet"/>
 <script defer="" src="/assets/royal-noel.js?v=2026.12.03"></script>
 <script defer="" src="/assets/royal-noel-fun.js?v=2026.12.03"></script>
+<script defer="" src="/assets/noel/floq.js?v=3.1"></script>
+<script defer="" src="/assets/noel/music.js?v=3.1"></script>
 <script defer="" src="/assets/noel/vendor/gsap.min.js"></script>
 <script defer="" src="/assets/noel/vendor/ScrollTrigger.min.js"></script>
 <script defer="" src="/assets/noel/vendor/confetti.min.js"></script>
@@ -59,6 +61,7 @@
 <symbol id="i-cake" viewBox="0 0 24 24"><path d="M4 20.5h16v-7a2 2 0 00-2-2H6a2 2 0 00-2 2zM4 16c2.7 0 2.7 1.8 5.3 1.8S12 16 14.7 16 17.3 17.8 20 17.8M12 11.5V8M12 8c-1-1-.8-2.2 0-3 .8.8 1 2 0 3z"/></symbol>
 </defs>
 </svg>
+<noscript><style>.loader{display:none!important}[data-reveal]{opacity:1!important;translate:none!important}</style></noscript>
 <div aria-label="Carregando a Família Royal" aria-live="polite" class="loader" id="royal-loader" role="status">
 <canvas aria-hidden="true" class="ld-snow" id="ld-snow"></canvas>
 <div aria-hidden="true" class="ld-sky"><span class="ld-moon"></span><span class="ld-shoot s1"></span><span class="ld-shoot s2"></span></div>
@@ -102,9 +105,9 @@
 </div>
 <div aria-label="Atalhos do menu" class="mega" data-open="" hidden="" id="mega" role="dialog">
 <div class="mega-in">
-<div class="msec" data-sec="familia"><p class="mega-title"><b>Família</b><small>Conheça quem faz a Royal acontecer</small></p><div class="mgrid"><a class="mtile" href="#membros" style="--tc:#e0435a"><i class="mi"><svg><use href="#i-users"></use></svg></i><span><b>Integrantes</b><small>Todo mundo da Royal</small></span></a><a class="mtile" href="#personagens" style="--tc:#8a5cd6"><i class="mi"><svg><use href="#i-spark"></use></svg></i><span><b>Personagens</b><small>O álbum de 19 figurinhas</small></span></a><a class="mtile" href="#equipe" style="--tc:#d69a1e"><i class="mi"><svg><use href="#i-crown"></use></svg></i><span><b>Equipe</b><small>Quem cuida da casa</small></span></a><a class="mtile" href="#circulo" style="--tc:#e0435a"><i class="mi"><svg><use href="#i-heart"></use></svg></i><span><b>Círculo Royal</b><small>Benefícios da Família</small></span></a><a class="mtile" href="#historia" style="--tc:#1f6b4c"><i class="mi"><svg><use href="#i-book"></use></svg></i><span><b>Nossa história</b><small>Desde 28.01.2026</small></span></a></div></div>
+<div class="msec" data-sec="familia"><p class="mega-title"><b>Família</b><small>Conheça quem faz a Royal acontecer</small></p><div class="mgrid"><a class="mtile" href="#membros" style="--tc:#e0435a"><i class="mi"><svg><use href="#i-users"></use></svg></i><span><b>Integrantes</b><small>Todo mundo da Royal</small></span></a><a class="mtile" href="#equipe" style="--tc:#d69a1e"><i class="mi"><svg><use href="#i-crown"></use></svg></i><span><b>Equipe</b><small>Quem cuida da casa</small></span></a><a class="mtile" href="#circulo" style="--tc:#e0435a"><i class="mi"><svg><use href="#i-heart"></use></svg></i><span><b>Círculo Royal</b><small>Benefícios da Família</small></span></a><a class="mtile" href="#historia" style="--tc:#1f6b4c"><i class="mi"><svg><use href="#i-book"></use></svg></i><span><b>Nossa história</b><small>Desde 28.01.2026</small></span></a></div></div>
 <div class="msec" data-sec="natal"><p class="mega-title"><b>Vila de Natal</b><small>Tudo da temporada num só lugar</small></p><div class="mgrid"><a class="mtile" href="#natal" style="--tc:#1f6b4c"><i class="mi"><svg><use href="#i-tree"></use></svg></i><span><b>Entrada da Vila</b><small>Todas as atrações</small></span></a><a class="mtile" href="#advento" style="--tc:#e0435a"><i class="mi"><svg><use href="#i-cal"></use></svg></i><span><b>Advento</b><small>Uma janelinha por dia</small></span></a><a class="mtile" href="#amigo-secreto" style="--tc:#d69a1e"><i class="mi"><svg><use href="#i-gift"></use></svg></i><span><b>Amigo secreto</b><small>Sorteio com link secreto</small></span></a><a class="mtile" href="#arvore" style="--tc:#2f9e7a"><i class="mi"><svg><use href="#i-star"></use></svg></i><span><b>Minha árvore</b><small>Pendure e acenda</small></span></a><a class="mtile" href="#jogos" style="--tc:#3c7ed6"><i class="mi"><svg><use href="#i-game"></use></svg></i><span><b>Jogos</b><small>Trenó, quiz e memória</small></span></a><button class="mtile" data-radio="" style="--tc:#8a5cd6" type="button"><i class="mi"><svg><use href="#i-music"></use></svg></i><span><b>Rádio Royal</b><small>Caixinha de música</small></span></button></div></div>
-<div class="msec" data-sec="comunidade"><p class="mega-title"><b>Comunidade</b><small>O que está acontecendo na Royal</small></p><div class="mgrid"><a class="mtile" href="#eventos" style="--tc:#e0435a"><i class="mi"><svg><use href="#i-cal"></use></svg></i><span><b>Eventos</b><small>Confirme presença</small></span></a><a class="mtile" href="#mural" style="--tc:#d69a1e"><i class="mi"><svg><use href="#i-cake"></use></svg></i><span><b>Diário e aniversários</b><small>Avisos da Família</small></span></a><a class="mtile" href="#talentos" style="--tc:#8a5cd6"><i class="mi"><svg><use href="#i-trophy"></use></svg></i><span><b>Talentos</b><small>Criações da galera</small></span></a><a class="mtile" href="#lucky" style="--tc:#1f6b4c"><i class="mi"><svg><use href="#i-gift"></use></svg></i><span><b>Lucky Block</b><small>Edição de Natal</small></span></a><a class="mtile" href="#ao-vivo" style="--tc:#e0435a"><i class="mi"><svg><use href="#i-live"></use></svg></i><span><b>Lucky ao vivo</b><small>Quem ganhou o quê</small></span></a><a class="mtile" href="#galeria" style="--tc:#3c7ed6"><i class="mi"><svg><use href="#i-photo"></use></svg></i><span><b>Galeria</b><small>Fotos e artes</small></span></a><a class="mtile" href="#royal-tv" style="--tc:#2f9e7a"><i class="mi"><svg><use href="#i-tv"></use></svg></i><span><b>Royal TV</b><small>Vídeos da Família</small></span></a></div></div>
+<div class="msec" data-sec="comunidade"><p class="mega-title"><b>Comunidade</b><small>O que está acontecendo na Royal</small></p><div class="mgrid"><a class="mtile" href="#eventos" style="--tc:#e0435a"><i class="mi"><svg><use href="#i-cal"></use></svg></i><span><b>Eventos</b><small>Confirme presença</small></span></a><a class="mtile" href="#mural" style="--tc:#d69a1e"><i class="mi"><svg><use href="#i-cake"></use></svg></i><span><b>Diário e aniversários</b><small>Avisos da Família</small></span></a><a class="mtile" href="#personagens" style="--tc:#8a5cd6"><i class="mi"><svg><use href="#i-spark"></use></svg></i><span><b>Personagens</b><small>O álbum de 19 figurinhas</small></span></a><a class="mtile" href="#talentos" style="--tc:#8a5cd6"><i class="mi"><svg><use href="#i-trophy"></use></svg></i><span><b>Talentos</b><small>Criações da galera</small></span></a><a class="mtile" href="#lucky" style="--tc:#1f6b4c"><i class="mi"><svg><use href="#i-gift"></use></svg></i><span><b>Lucky Block</b><small>Edição de Natal</small></span></a><a class="mtile" href="#ao-vivo" style="--tc:#e0435a"><i class="mi"><svg><use href="#i-live"></use></svg></i><span><b>Lucky ao vivo</b><small>Quem ganhou o quê</small></span></a><a class="mtile" href="#galeria" style="--tc:#3c7ed6"><i class="mi"><svg><use href="#i-photo"></use></svg></i><span><b>Galeria</b><small>Fotos e artes</small></span></a><a class="mtile" href="#royal-tv" style="--tc:#2f9e7a"><i class="mi"><svg><use href="#i-tv"></use></svg></i><span><b>Royal TV</b><small>Vídeos da Família</small></span></a></div></div>
 <div class="msec msec-mais" data-sec="mais"><p class="mega-title"><b>Mais</b><small>Conta e atalhos</small></p><div class="mgrid"><a class="mtile" href="#meu-perfil" style="--tc:#e0435a"><i class="mi"><svg><use href="#i-user"></use></svg></i><span><b>Meu perfil</b><small>Sua identidade Royal</small></span></a><a class="mtile" href="https://discord.gg/EfRaFAXgHb" style="--tc:#3c7ed6"><i class="mi"><svg><use href="#i-chat"></use></svg></i><span><b>Discord</b><small>Entrar na Royal</small></span></a><button class="mtile" data-open-search="" style="--tc:#d69a1e" type="button"><i class="mi"><svg><use href="#i-search"></use></svg></i><span><b>Buscar</b><small>Ctrl + K em qualquer lugar</small></span></button></div></div>
 </div></div>
 </header>
@@ -140,7 +143,7 @@
 <aside class="hw hw-quest glass"><span class="hw-k">Missão de hoje</span><b id="hw-quest-title">Abra a janelinha do dia</b><div class="hw-bar"><span id="hw-quest-bar"></span></div><small id="hw-quest-sub">Dia 1 de 24 do Advento</small><a class="hw-link" href="#advento">Abrir <svg><use href="#i-arrow"></use></svg></a></aside>
 <aside class="hw hw-radio glass"><button aria-pressed="false" class="hw-play" id="hw-radio" type="button" aria-label="Ligar a Rádio Royal"><svg><use href="#i-play"></use></svg></button><span><span class="hw-k">Rádio Royal</span><b id="hw-radio-name">Caixinha de música</b></span><span aria-hidden="true" class="eq"><i></i><i></i><i></i></span></aside>
 <aside class="hw hw-quick glass"><a aria-label="Cartões" href="#cartoes" title="Correio"><svg><use href="#i-mail"></use></svg></a><a aria-label="Árvore" href="#arvore" title="Árvore"><svg><use href="#i-tree"></use></svg></a><a aria-label="Jogos" href="#jogos" title="Jogos"><svg><use href="#i-game"></use></svg></a><a aria-label="Amigo secreto" href="#amigo-secreto" title="Amigo secreto"><svg><use href="#i-gift"></use></svg></a></aside>
-<div aria-hidden="true" class="pixel-sit" data-pixel="floquinho"></div>
+<div class="hero-floq" data-floq=""></div>
 <span aria-hidden="true" class="twinkle t1">✦</span><span aria-hidden="true" class="twinkle t2">✧</span><span aria-hidden="true" class="twinkle t3">✦</span>
 </div>
 </div>
@@ -154,16 +157,16 @@
 </div>
 </section>
 
-<section aria-labelledby="countdown-heading" class="pixel-zone" id="contagem">
-<div class="wrap pixel-top">
-<p class="pixel-kicker">Contagem regressiva</p>
-<h2 class="pixel-title" id="countdown-heading"><span id="countdown-label">Falta pouco.</span><br/><span id="countdown-sub">Para o Natal.</span></h2>
+<section aria-labelledby="countdown-heading" class="count-zone" id="contagem">
+<div class="wrap count-top">
+<p class="kicker">Contagem regressiva</p>
+<h2 class="count-title" id="countdown-heading"><span id="countdown-label">Falta pouco.</span><br/><span id="countdown-sub">Para o Natal.</span></h2>
 <div aria-live="off" class="countdown" id="countdown"><div><b data-cd="d">00</b><small>dias</small></div><div><b data-cd="h">00</b><small>horas</small></div><div><b data-cd="m">00</b><small>min</small></div><div><b data-cd="s">00</b><small>seg</small></div></div>
 </div>
-<div aria-hidden="true" class="pixel-scene"><div class="pixel-land" data-pixel="land"></div><div class="pixel-hero" data-pixel="floquinho"></div><span class="pixel-bubble"><svg><use href="#i-heart"></use></svg></span></div>
+<div aria-hidden="true" class="count-scene"><div class="count-hills"><svg viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 Q150 20 320 56 T640 52 T960 50 T1200 44 V140 H0Z" fill="var(--hill-b)"/><path d="M0 100 Q200 60 400 92 T800 88 T1200 80 V140 H0Z" fill="var(--hill-a)"/><g fill="var(--pine)"><path d="M120 92 l14 -34 l14 34Z"/><path d="M142 92 l12 -28 l12 28Z"/><path d="M1020 88 l13 -32 l13 32Z"/><path d="M1044 88 l10 -24 l10 24Z"/></g></svg></div><div class="count-floq" data-floq=""></div><span class="count-bubble"><svg><use href="#i-heart"></use></svg></span></div>
 <div class="wrap ask-wrap"><button class="ask-bar" data-open-search="" type="button"><svg><use href="#i-spark"></use></svg><span>Pergunte ao Floquinho… <small>amigo secreto, cartões, Bruna, eventos</small></span><kbd>Ctrl K</kbd><span class="ask-go"><svg><use href="#i-arrow"></use></svg></span></button></div>
-<div class="pixel-band">
-<div aria-hidden="true" class="pixel-edge"></div>
+<div class="festive-band">
+<div aria-hidden="true" class="band-wave"><svg viewBox="0 0 1200 40" preserveAspectRatio="none"><path d="M0 40 V20 Q75 0 150 20 T300 20 T450 20 T600 20 T750 20 T900 20 T1050 20 T1200 20 V40Z" fill="var(--red)"/></svg></div>
 <div class="wrap"><p class="band-kicker">Feito para a temporada</p>
 <div class="band-grid">
 <a class="band-card" href="#advento"><svg><use href="#i-cal"></use></svg><div><b>Abra a janelinha</b><p>Hoje tem surpresa no Calendário do Advento.</p><span>Abrir agora →</span></div></a>
@@ -281,7 +284,7 @@
 </div></section>
 
 <section class="section mail-section" id="cartoes"><div class="wrap">
-<div class="page-head"><div><span class="kicker">Correio Natalino</span><h2>Mande um <em>cartão de Natal.</em></h2><p>Escolha entre 8 modelos, escreva do seu jeito (ou peça uma sugestão) e mande para quem você ama. O cartão é criado no seu aparelho e nada é enviado a servidor nenhum.</p></div><div class="mail-badges"><span><b>8</b> modelos</span><span><b>3</b> formatos</span><span><b>30</b> mensagens</span></div></div>
+<div class="page-head"><div><span class="kicker">Correio Natalino</span><h2>Mande um <em>cartão de Natal.</em></h2><p>Escolha entre 8 modelos, escreva do seu jeito (ou peça uma sugestão) e mande para quem você ama. O cartão é criado no seu aparelho. Baixe, copie ou, se quiser, mande pela Royal: no canal de cartinhas ou direto na DM de alguém.</p></div><div class="mail-badges"><span><b>8</b> modelos</span><span><b>3</b> formatos</span><span><b>30</b> mensagens</span></div></div>
 <div class="mail">
 <form autocomplete="off" class="mail-form" id="card-form">
 <div class="mstep card-soft"><h3><i>1</i> Escolha o modelo</h3><div aria-label="Modelo do cartão" class="tpl-grid" id="tpl-grid" role="radiogroup"></div></div>
@@ -296,6 +299,19 @@
 <div class="mail-preview">
 <div class="mail-stage" id="mail-stage"><div class="mail-card" data-fmt="paisagem" id="mail-card"><canvas aria-label="Prévia do cartão de Natal" height="675" id="card-canvas" role="img" width="1200"></canvas><span aria-hidden="true" class="mail-stamp"><b>ENVIADO</b><small>Correio Royal</small></span></div></div>
 <div class="mail-actions"><button class="btn btn-red btn-lg" id="card-download" type="button"><svg><use href="#i-download"></use></svg> Baixar PNG</button><button class="btn btn-line" id="card-share" type="button"><svg><use href="#i-mail"></use></svg> Compartilhar</button><button class="btn btn-line" id="card-copy-img" type="button"><svg><use href="#i-photo"></use></svg> Copiar imagem</button><button class="btn btn-line" id="card-copy" type="button"><svg><use href="#i-copy"></use></svg> Copiar texto</button></div>
+<section aria-labelledby="send-title" class="send-box card-soft" id="send-box">
+<h3 id="send-title"><svg><use href="#i-mail"></use></svg> Enviar pelo Discord</h3>
+<div class="send-login" id="send-login" hidden><p>Entre com o Discord para enviar cartinhas direto pelo site.</p><a class="btn btn-red" href="/auth/discord">Entrar com Discord</a></div>
+<div class="send-main" id="send-main">
+<div aria-label="Onde enviar" class="send-seg" id="send-mode" role="radiogroup"><button aria-checked="true" data-mode="canal" role="radio" type="button"><b>No canal</b><small id="send-chan-name">canal de cartinhas</small></button><button aria-checked="false" data-mode="dm" role="radio" type="button"><b>Na DM</b><small>só a pessoa vê</small></button></div>
+<div class="send-who"><label for="send-q" id="send-q-label">Marcar alguém <small>(opcional)</small></label><div class="send-search"><input autocomplete="off" id="send-q" maxlength="32" placeholder="Digite o nome ou @usuário" role="combobox" aria-expanded="false" aria-controls="send-results" type="text"/><ul class="send-results" id="send-results" role="listbox" hidden></ul></div>
+<div class="send-picked" id="send-picked" hidden><img alt="" id="send-pic" src=""/><span id="send-pname"></span><button aria-label="Remover destinatário" id="send-clear" type="button">✕</button></div></div>
+<label class="send-check"><input id="send-anon" type="checkbox"/> <span>Enviar como <b>anônima</b> <small>(a equipe pode consultar o remetente só em caso de abuso)</small></span></label>
+<label class="send-check"><input id="send-pref" type="checkbox"/> <span>Eu aceito receber cartinhas por <b>DM</b></span></label>
+<button class="btn btn-red btn-lg send-go" id="send-go" type="button"><svg><use href="#i-mail"></use></svg> <span id="send-go-label">Postar no canal</span></button>
+<p aria-live="polite" class="send-status" id="send-status" role="status"></p>
+<p class="fine" id="send-left"></p>
+</div></section>
 <p class="fine">Dica: no Discord, use <b>Copiar imagem</b> e cole (Ctrl + V) direto na conversa.</p>
 </div>
 </div>
@@ -318,7 +334,7 @@
 <section class="section" id="jogos"><div class="wrap">
 <div class="page-head"><div><span class="kicker">Vila de Natal / jogos</span><h2>Hora de <em>jogar.</em></h2><p>Três joguinhos rápidos para passar o tempo. Os recordes ficam salvos neste navegador.</p></div></div>
 <div aria-label="Escolher jogo" class="seg" role="tablist"><button aria-selected="true" data-game="treno" role="tab" type="button">Trenó Royal</button><button aria-selected="false" data-game="quiz" role="tab" type="button">Quiz da Família</button><button aria-selected="false" data-game="memoria" role="tab" type="button">Memória</button></div>
-<div class="game-panel" data-panel="treno"><div class="sled-layout"><div class="sled-box"><canvas aria-label="Jogo Trenó Royal" height="420" id="sled-canvas" width="720"></canvas><div class="sled-overlay" id="sled-overlay"><p class="pixel-kicker">Trenó Royal</p><h3>Pegue os presentes!</h3><p>Use ← → ou arraste o dedo. Coroa vale 5, carvão tira uma vida.</p><button class="btn btn-red btn-lg" id="sled-start" type="button"><svg><use href="#i-play"></use></svg> Jogar</button></div></div>
+<div class="game-panel" data-panel="treno"><div class="sled-layout"><div class="sled-box"><canvas aria-label="Jogo Trenó Royal" height="420" id="sled-canvas" width="720"></canvas><div class="sled-overlay" id="sled-overlay"><p class="kicker">Trenó Royal</p><h3>Pegue os presentes!</h3><p>Use ← → ou arraste o dedo. Coroa vale 5, carvão tira uma vida.</p><button class="btn btn-red btn-lg" id="sled-start" type="button"><svg><use href="#i-play"></use></svg> Jogar</button></div></div>
 <aside class="card-soft sled-side"><div class="score-box"><small>Pontos</small><b id="sled-score">0</b></div><div class="score-box"><small>Vidas</small><b id="sled-lives">♥♥♥</b></div><div class="score-box"><small>Recorde</small><b id="sled-best">0</b></div></aside></div></div>
 <div class="game-panel" data-panel="quiz" hidden=""><div class="quiz card-soft" id="quiz"></div></div>
 <div class="game-panel" data-panel="memoria" hidden=""><div class="mem-top"><span>Jogadas: <b id="mem-moves">0</b></span><span>Recorde: <b id="mem-best">—</b></span><button class="btn btn-line" id="mem-restart" type="button"><svg><use href="#i-shuffle"></use></svg> Embaralhar</button></div><div class="mem-grid" id="mem-grid"></div></div>
@@ -364,7 +380,7 @@
 
 <section class="section" id="royal-tv"><div class="wrap tv-layout card-soft">
 <div><span class="kicker">Royal TV</span><h2>O Golgos está <em>de olho!</em></h2><p>Clipes, transmissões e momentos engraçados da Família. Quando houver vídeos cadastrados, eles aparecem aqui.</p><div class="video-list" id="christmas-videos"><p class="fine">Nenhum vídeo cadastrado ainda.</p></div></div>
-<div class="tv-screen" aria-hidden="true"><div class="tv-inner" data-pixel="floquinho"></div><span class="tv-label">no ar em breve</span></div>
+<div class="tv-screen" aria-hidden="true"><div class="tv-inner" data-floq=""></div><span class="tv-label">no ar em breve</span></div>
 </div></section>
 
 <!-- ============ PERFIL ============ -->
@@ -385,9 +401,9 @@
 </main>
 
 <footer class="footer">
-<div aria-hidden="true" class="pixel-land footer-land" data-pixel="land" data-seed="7"></div>
+<div aria-hidden="true" class="footer-land"><svg viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 Q150 20 320 56 T640 52 T960 50 T1200 44 V140 H0Z" fill="var(--fhill-b)"/><path d="M0 100 Q200 60 400 92 T800 88 T1200 80 V140 H0Z" fill="var(--fhill-a)"/><g fill="var(--pine)"><path d="M120 92 l14 -34 l14 34Z"/><path d="M142 92 l12 -28 l12 28Z"/><path d="M1020 88 l13 -32 l13 32Z"/><path d="M1044 88 l10 -24 l10 24Z"/></g></svg></div>
 <div class="footer-body"><div class="wrap footer-top"><div class="footer-brand"><img alt="" src="/assets/royal-christmas/royal-crest-natal.svg"/><div><h3>Família Royal</h3><p class="hand">Mais que uma família. Um legado real.</p></div></div>
-<nav aria-label="Rodapé" class="footer-nav"><div><b>Família</b><a href="#membros">Integrantes</a><a href="#personagens">Personagens</a><a href="#equipe">Equipe</a><a href="#historia">História</a></div><div><b>Vila de Natal</b><a href="#advento">Advento</a><a href="#amigo-secreto">Amigo secreto</a><a href="#cartoes">Cartões</a><a href="#jogos">Jogos</a></div><div><b>Comunidade</b><a href="#eventos">Eventos</a><a href="#mural">Diário</a><a href="#ao-vivo">Lucky ao vivo</a><a href="https://discord.gg/EfRaFAXgHb" rel="noopener noreferrer" target="_blank">Discord ↗</a></div></nav></div>
+<nav aria-label="Rodapé" class="footer-nav"><div><b>Família</b><a href="#membros">Integrantes</a><a href="#equipe">Equipe</a><a href="#historia">História</a></div><div><b>Vila de Natal</b><a href="#advento">Advento</a><a href="#amigo-secreto">Amigo secreto</a><a href="#cartoes">Cartões</a><a href="#jogos">Jogos</a></div><div><b>Comunidade</b><a href="#eventos">Eventos</a><a href="#personagens">Personagens</a><a href="#mural">Diário</a><a href="#ao-vivo">Lucky ao vivo</a><a href="https://discord.gg/EfRaFAXgHb" rel="noopener noreferrer" target="_blank">Discord ↗</a></div></nav></div>
 <div class="wrap footer-bottom"><span>© <span id="year">2026</span> Família Royal. Fundada em 28.01.2026.</span><b>Honra · União · Lealdade</b></div></div>
 </footer>
 
@@ -395,7 +411,7 @@
 
 <div aria-labelledby="modal-title" aria-modal="true" class="modal" hidden="" id="member-modal" role="dialog"><div class="modal-dim" data-close=""></div><div class="modal-box"><button aria-label="Fechar perfil" class="modal-x" data-close="" type="button">✕</button><div id="member-detail"></div></div></div>
 <div aria-label="Enviar talento" aria-modal="true" class="modal" hidden="" id="talent-modal" role="dialog"><div class="modal-dim" data-close=""></div><div class="modal-box"><button aria-label="Fechar" class="modal-x" data-close="" type="button">✕</button><h2>Publicar <em>talento</em></h2><p>Os envios passam pela aprovação da equipe Royal.</p><form id="talent-form"><label>Título da criação<input maxlength="90" name="title" required=""/></label><label>Categoria<select name="category"><option value="arte">Arte</option><option value="gameplay">Gameplay</option><option value="video">Vídeo</option><option value="montagem">Montagem</option><option value="outro">Outro</option></select></label><label>Imagem (opcional)<input accept="image/jpeg,image/png,image/webp" id="talent-image" type="file"/></label><label>Link (HTTPS, opcional)<input name="url" placeholder="https://…" type="url"/></label><button class="btn btn-red" type="submit">Enviar para análise</button></form></div></div>
-<div aria-label="Busca" aria-modal="true" class="modal search-modal" hidden="" id="search-modal" role="dialog"><div class="modal-dim" data-close=""></div><div class="modal-box search-box-modal"><div class="search-head"><div aria-hidden="true" class="search-mascot" data-pixel="floquinho"></div><label class="search-field"><svg><use href="#i-search"></use></svg><input aria-label="O que você procura?" autocomplete="off" id="search-input" placeholder="Pergunte ao Floquinho…"/></label><button aria-label="Fechar busca" class="modal-x" data-close="" type="button">✕</button></div><ul class="search-results" id="search-results" role="listbox"></ul><p class="fine search-foot">Enter abre · Esc fecha · procura abas, personagens e integrantes</p></div></div>
+<div aria-label="Busca" aria-modal="true" class="modal search-modal" hidden="" id="search-modal" role="dialog"><div class="modal-dim" data-close=""></div><div class="modal-box search-box-modal"><div class="search-head"><div aria-hidden="true" class="search-mascot" data-floq=""></div><label class="search-field"><svg><use href="#i-search"></use></svg><input aria-label="O que você procura?" autocomplete="off" id="search-input" placeholder="Pergunte ao Floquinho…"/></label><button aria-label="Fechar busca" class="modal-x" data-close="" type="button">✕</button></div><ul class="search-results" id="search-results" role="listbox"></ul><p class="fine search-foot">Enter abre · Esc fecha · procura abas, personagens e integrantes</p></div></div>
 <dialog aria-labelledby="gallery-caption" class="gallery-dialog" id="gallery-dialog"><button aria-label="Fechar imagem" class="dialog-dismiss" data-gallery-close="" type="button">✕</button><img alt="" id="gallery-image"/><p class="hand" id="gallery-caption"></p></dialog>
 <div aria-atomic="false" aria-live="polite" id="studio-announcements"></div>
 </body>

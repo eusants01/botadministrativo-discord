@@ -43,8 +43,7 @@ function landRows(W,H,seed){
   return g.map(r=>r.join(''));
 }
 function renderPixels(){
-  $$('[data-pixel=floquinho]').forEach(e=>{if(!e.firstChild)e.innerHTML=gridSVG(FLOQ)});
-  $$('[data-pixel=land]').forEach(e=>{const h=e.clientHeight||150,cols=Math.max(80,Math.min(520,Math.ceil((e.clientWidth||1200)/(h/40))));if(e.dataset.cols==String(cols))return;e.dataset.cols=cols;e.innerHTML=gridSVG(landRows(cols,40,Number(e.dataset.seed||3)))});
+  
 }
 function drawGrid(ctx,rows,x,y,s){rows.forEach((row,j)=>{for(let i=0;i<row.length;i++){const c=PAL[row[i]];if(row[i]==='.'||!c)continue;ctx.fillStyle=c;ctx.fillRect(Math.round(x+i*s),Math.round(y+j*s),Math.ceil(s),Math.ceil(s))}})}
 
@@ -87,7 +86,7 @@ const ADVENT=[
  {k:'Jogo',i:'i-book',t:'Você conhece a Royal?',x:'Faça o Quiz da Família e tente gabaritar. Quem é a esposa do Kiev mesmo?',a:['Fazer quiz','#jogos=quiz']},
  {k:'Desafio',i:'i-spark',t:'Apoie um talento',x:'Passe na página de Talentos e curta uma criação de alguém da comunidade.',a:['Ver talentos','#talentos']},
  {k:'Curiosidade',i:'i-crown',t:'Nosso primeiro Natal',x:'A Família Royal nasceu em 28 de janeiro de 2026. Este é o nosso primeiro Natal juntos, e você faz parte dele!'},
- {k:'Mimo',i:'i-music',t:'Clima de Natal',x:'Coloque a Rádio Royal para tocar enquanto conversa no Discord. Quatro clássicos em caixinha de música.',a:['Ligar rádio','radio']},
+ {k:'Mimo',i:'i-music',t:'Clima de Natal',x:'Coloque a Rádio Royal para tocar enquanto conversa no Discord. Cinco faixas originais de Natal, com bateria e sinos.',a:['Ligar rádio','radio']},
  {k:'Desafio',i:'i-gift',t:'Amigo secreto',x:'Organize o amigo secreto da sua turma: monte a lista, sorteie e mande os links no privado.',a:['Organizar','#amigo-secreto']},
  {k:'Curiosidade',i:'i-sun',t:'Natal no verão',x:'No Brasil e na Austrália o Natal cai no verão. Muita gente comemora com piscina, praia e sorvete.'},
  {k:'Desafio',i:'i-photo',t:'Print natalino',x:'Tire um print do seu personagem com roupa de Natal no seu jogo favorito e poste no Discord.'},
@@ -177,7 +176,7 @@ function treeDownload(){
   const svg=$('#tree-svg').cloneNode(true);svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width','800');svg.setAttribute('height','920');
   if(!$('#tree-lights-on').checked)svg.querySelectorAll('.bulb').forEach(b=>b.setAttribute('opacity','.3'));
   const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg)),img=new Image();
-  img.onload=async()=>{const c=document.createElement('canvas');c.width=900;c.height=1100;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,1100);g.addColorStop(0,'#e1edfb');g.addColorStop(1,'#fff7ef');x.fillStyle=g;x.fillRect(0,0,900,1100);x.drawImage(img,50,40,800,920);try{await document.fonts.load('700 56px Fredoka')}catch{}x.fillStyle='#3b1f27';x.font='700 56px Fredoka';x.textAlign='center';x.fillText('Minha árvore de Natal',450,1020);x.font='500 22px "Pixelify Sans"';x.fillStyle='#e0435a';x.fillText('FAMÍLIA ROYAL · NATAL 2026',450,1062);download(c,'minha-arvore-royal.png')};
+  img.onload=async()=>{const c=document.createElement('canvas');c.width=900;c.height=1100;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,1100);g.addColorStop(0,'#e1edfb');g.addColorStop(1,'#fff7ef');x.fillStyle=g;x.fillRect(0,0,900,1100);x.drawImage(img,50,40,800,920);try{await document.fonts.load('700 56px Fredoka')}catch{}x.fillStyle='#3b1f27';x.font='700 56px Fredoka';x.textAlign='center';x.fillText('Minha árvore de Natal',450,1020);x.font='500 22px Fredoka';x.fillStyle='#e0435a';x.fillText('FAMÍLIA ROYAL · NATAL 2026',450,1062);download(c,'minha-arvore-royal.png')};
   img.onerror=()=>toast('Não foi possível gerar a foto');img.src=url;
 }
 
@@ -202,8 +201,8 @@ function sledLoop(t){
   ctx.fillStyle='#f5f3ff';ctx.fillRect(0,H-30,W,30);ctx.fillStyle='#dcd8f3';for(let x=0;x<W;x+=24)ctx.fillRect(x,H-30,12,4);
   for(const it of sled.items){const x=it.x|0,y=it.y|0;if(it.type==='gift'){ctx.fillStyle='#e0435a';ctx.fillRect(x-14,y-12,28,24);ctx.fillStyle='#f2b544';ctx.fillRect(x-3,y-12,6,24);ctx.fillRect(x-14,y-3,28,6);ctx.fillRect(x-8,y-18,6,6);ctx.fillRect(x+2,y-18,6,6)}else if(it.type==='crown'){ctx.fillStyle='#f2b544';ctx.fillRect(x-16,y-2,32,14);ctx.fillRect(x-16,y-12,6,10);ctx.fillRect(x-3,y-16,6,14);ctx.fillRect(x+10,y-12,6,10);ctx.fillStyle='#e0435a';ctx.fillRect(x-2,y+2,4,4)}else{ctx.fillStyle='#2a2430';ctx.fillRect(x-13,y-11,26,22);ctx.fillStyle='#4a4352';ctx.fillRect(x-7,y-7,6,6);ctx.fillRect(x+3,y+1,5,5)}}
   const sx=sled.x|0;ctx.fillStyle='#b8283f';ctx.fillRect(sx-46,py,92,20);ctx.fillStyle='#e0435a';ctx.fillRect(sx-46,py,92,10);ctx.fillStyle='#f2b544';ctx.fillRect(sx-54,py+24,108,5);ctx.fillRect(sx+50,py+14,6,14);ctx.fillRect(sx-56,py+14,6,14);
-  drawGrid(ctx,FLOQ,sx-24,py-44,3);
-  ctx.fillStyle='#fff';ctx.font='500 18px "Pixelify Sans"';ctx.fillText(`PONTOS ${sled.score}`,16,28);ctx.textAlign='right';ctx.fillText('♥'.repeat(Math.max(0,sled.lives)),W-16,28);ctx.textAlign='left';
+  if(R.floq)R.floq.draw(ctx,sx-30,py-66,60);
+  ctx.fillStyle='#fff';ctx.font='500 18px Fredoka';ctx.fillText(`PONTOS ${sled.score}`,16,28);ctx.textAlign='right';ctx.fillText('♥'.repeat(Math.max(0,sled.lives)),W-16,28);ctx.textAlign='left';
   if(sled.lives<=0)return sledEnd();
   sled.raf=requestAnimationFrame(sledLoop);
 }
@@ -232,26 +231,10 @@ function memFlip(btn){const i=+btn.dataset.mem;if(mem.lock||btn.classList.contai
 function selectGame(name){$$('.seg [data-game]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.game===name)));$$('.game-panel').forEach(p=>p.hidden=p.dataset.panel!==name);if(name!=='treno')sledPause();if(name==='quiz')renderQuiz();if(name==='memoria'&&!mem.cards.length)memStart()}
 
 /* ================================================================ Rádio */
-const NOTE={C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196,A3:220,B3:246.94,C4:261.63,D4:293.66,E4:329.63,F4:349.23,'F#4':369.99,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
-const SONGS=[
- {n:'Jingle Bells',bpm:150,m:'E4 1,E4 1,E4 2,E4 1,E4 1,E4 2,E4 1,G4 1,C4 1.5,D4 .5,E4 4,F4 1,F4 1,F4 1.5,F4 .5,F4 1,E4 1,E4 1,E4 .5,E4 .5,E4 1,D4 1,D4 1,E4 1,D4 2,G4 2,E4 1,E4 1,E4 2,E4 1,E4 1,E4 2,E4 1,G4 1,C4 1.5,D4 .5,E4 4,F4 1,F4 1,F4 1.5,F4 .5,F4 1,E4 1,E4 1,E4 .5,E4 .5,G4 1,G4 1,F4 1,D4 1,C4 4'},
- {n:'Noite Feliz',bpm:96,m:'G4 1.5,A4 .5,G4 1,E4 3,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,B4 3,C5 2,C5 1,G4 3,A4 2,A4 1,C5 1.5,B4 .5,A4 1,G4 1.5,A4 .5,G4 1,E4 3,A4 2,A4 1,C5 1.5,B4 .5,A4 1,G4 1.5,A4 .5,G4 1,E4 3,D5 2,D5 1,F5 1.5,D5 .5,B4 1,C5 3,E5 3,C5 1.5,G4 .5,E4 1,G4 1.5,F4 .5,D4 1,C4 6'},
- {n:'We Wish You a Merry Christmas',bpm:160,m:'G4 1,C5 1,C5 .5,D5 .5,C5 .5,B4 .5,A4 1,A4 1,A4 1,D5 1,D5 .5,E5 .5,D5 .5,C5 .5,B4 1,G4 1,G4 1,E5 1,E5 .5,F5 .5,E5 .5,D5 .5,C5 1,A4 1,G4 .5,G4 .5,A4 1,D5 1,B4 1,C5 3'},
- {n:'Deck the Halls',bpm:140,m:'G4 1.5,F4 .5,E4 1,D4 1,C4 1,D4 1,E4 1,C4 1,D4 .5,E4 .5,F4 .5,D4 .5,E4 1.5,D4 .5,C4 1,B3 1,C4 2,G4 1.5,F4 .5,E4 1,D4 1,C4 1,D4 1,E4 1,C4 1,D4 .5,E4 .5,F4 .5,D4 .5,E4 1.5,D4 .5,C4 1,B3 1,C4 2,D4 1.5,E4 .5,F4 1,D4 1,E4 1.5,F4 .5,G4 1,D4 1,E4 .5,F#4 .5,G4 1,A4 .5,B4 .5,C5 1,B4 1,A4 1,G4 2,G4 1.5,F4 .5,E4 1,D4 1,C4 1,D4 1,E4 1,C4 1,A4 .5,A4 .5,A4 .5,A4 .5,G4 1.5,F4 .5,E4 1,D4 1,C4 2'}
-];
-const radio={ctx:null,master:null,on:false,idx:Math.floor(Math.random()*SONGS.length),timer:0};
-function bell(t,f,dur,vol){const c=radio.ctx,o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain();o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;const g2=c.createGain();g2.gain.value=.25;o.connect(g);o2.connect(g2).connect(g);g.connect(radio.master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+Math.max(.35,dur*1.6));o.start(t);o2.start(t);o.stop(t+Math.max(.4,dur*1.7));o2.stop(t+Math.max(.4,dur*1.7))}
-function playSong(){
-  if(!radio.on)return;const s=SONGS[radio.idx%SONGS.length],beat=60/s.bpm,c=radio.ctx;let t=c.currentTime+.15;
-  $('#radio-song').textContent=`♫ ${s.n}`;
-  s.m.split(',').forEach((tok,i)=>{const [n,b]=tok.trim().split(' '),d=Number(b)*beat,f=NOTE[n];if(f){bell(t,f,d,.16);if(i%4===0)bell(t,f/2,d,.06)}t+=d});
-  clearTimeout(radio.timer);radio.timer=setTimeout(()=>{radio.idx=(radio.idx+1)%SONGS.length;playSong()},(t-c.currentTime+1.4)*1000);
-}
-function radioStart(){try{radio.ctx??=new (window.AudioContext||window.webkitAudioContext)();radio.ctx.resume?.();radio.master=radio.ctx.createGain();radio.master.gain.value=.9;radio.master.connect(radio.ctx.destination);radio.on=true;playSong();radioUi()}catch{toast('Rádio indisponível','Seu navegador não liberou o áudio.')}}
-function radioStop(){radio.on=false;clearTimeout(radio.timer);if(radio.master){const m=radio.master,c=radio.ctx;m.gain.setTargetAtTime(0,c.currentTime,.08);setTimeout(()=>m.disconnect(),400)}radioUi()}
-function radioNext(){if(!radio.on)return;radioStop();radio.idx=(radio.idx+1)%SONGS.length;setTimeout(radioStart,120)}
-function radioToggle(){radio.on?radioStop():radioStart()}
-function radioUi(){$('#radio-chip').hidden=!radio.on;const b=$('#radio-toggle');b.setAttribute('aria-pressed',String(radio.on));b.setAttribute('aria-label',radio.on?'Desligar a Rádio Royal':'Ligar a Rádio Royal');const h=$('#radio-house-label');if(h)h.textContent=radio.on?'Tocando… toque para parar':'Ligar rádio ♫';$$('.h-radio').forEach(x=>x.classList.toggle('playing',radio.on))}
+const radio={get on(){return !!(R.radio&&R.radio.on)}};
+const radioToggle=()=>R.radio&&R.radio.toggle(),radioStop=()=>R.radio&&R.radio.stop(),radioNext=()=>R.radio&&R.radio.next();
+function radioUi(){const on=radio.on;$('#radio-chip').hidden=!on;const b=$('#radio-toggle');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',on?'Desligar a Rádio Royal':'Ligar a Rádio Royal');const h=$('#radio-house-label');if(h)h.textContent=on?'Tocando… toque para parar':'Ligar rádio ♫';$$('.h-radio').forEach(x=>x.classList.toggle('playing',on))}
+R.radioUi=radioUi;
 
 /* ================================================================ Busca */
 const PAGES=[
