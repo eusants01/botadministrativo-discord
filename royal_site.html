@@ -10,11 +10,13 @@
 <link href="/assets/royal-christmas/royal-crest-natal.svg" rel="icon" type="image/svg+xml"/>
 <link href="/assets/noel/fonts.css?v=3" rel="stylesheet"/>
 <link href="/assets/royal-noel.css?v=2026.12.03" rel="stylesheet"/>
+<link href="/assets/noel/helper.css?v=1" rel="stylesheet"/>
 <link href="/assets/noel/v3.css?v=3" rel="stylesheet"/>
 <link href="/assets/noel/header.css?v=4" rel="stylesheet"/>
 <script defer="" src="/assets/royal-noel.js?v=2026.12.03"></script>
 <script defer="" src="/assets/royal-noel-fun.js?v=2026.12.03"></script>
 <script defer="" src="/assets/noel/floq.js?v=3.1"></script>
+<script defer="" src="/assets/noel/helper.js?v=1"></script>
 <script defer="" src="/assets/noel/music.js?v=3.1"></script>
 <script defer="" src="/assets/noel/vendor/gsap.min.js"></script>
 <script defer="" src="/assets/noel/vendor/ScrollTrigger.min.js"></script>
@@ -105,7 +107,7 @@
 <button aria-label="Buscar no site" class="icon-btn" id="search-open" title="Buscar (Ctrl + K)" type="button"><svg class="ico"><use href="#ic-search"></use></svg></button>
 <button aria-label="Ligar a Rádio Royal" aria-pressed="false" class="icon-btn" id="radio-toggle" title="Rádio Royal" type="button"><svg class="ico"><use href="#ic-note"></use></svg></button>
 <button aria-label="Alternar modo noite" aria-pressed="false" class="icon-btn" id="theme-toggle" title="Modo Noite Feliz" type="button"><svg class="ico"><use href="#ic-moon"></use></svg></button>
-<div class="notif-wrap"><button aria-label="Ver notificações" class="icon-btn" id="notifications-toggle" title="Notificações" type="button"><svg class="ico"><use href="#ic-bell"></use></svg><span class="notif-count" hidden="" id="notif-count"></span></button><div class="notification-panel" hidden="" id="notifications-panel"></div></div>
+<div class="notif-wrap"><button aria-label="Ver notificações" class="icon-btn" id="notifications-toggle" title="Notificações" type="button"><svg class="ico"><use href="#ic-bell"></use></svg><span class="notif-count" hidden="" id="notif-count"></span></button><div class="notification-panel" hidden="" id="notifications-panel"></div></div><button aria-label="Abrir Floquinho IA" aria-expanded="false" class="icon-btn pet-launch" id="helper-open" title="Floquinho IA" type="button"><span class="head-pet" data-floq=""></span><span class="helper-dot" aria-hidden="true"></span></button>
 <a class="btn btn-red head-login" href="/auth/discord" id="nav-login">Entrar com Discord <svg><use href="#i-arrow"></use></svg></a>
 <button aria-controls="nav-links" aria-expanded="false" aria-label="Abrir menu" class="icon-btn nav-toggle" id="nav-toggle" type="button"><svg><use href="#i-menu"></use></svg></button>
 </div>
@@ -137,7 +139,7 @@
 <p class="hello hand">Olá, bem-vindo(a) à</p>
 <h1 id="hero-heading"><span class="h-red">Família</span><span class="h-ink">Royal <svg aria-hidden="true" class="h-heart"><use href="#i-heart"></use></svg></span></h1>
 <p class="tag-pill">Família <i>•</i> Amizade <i>•</i> Natal 2026</p>
-<p class="hero-sub">Uma comunidade unida por amizade, respeito e muita história. Neste Natal, a Bruna abre as portas da nossa casa: entre, conheça todo mundo e aproveite a Vila de Natal.</p>
+<p class="hero-sub">Uma comunidade unida por amizade, respeito e muita história. Neste Natal, o portal ficou ainda mais vivo: novas cartinhas, banner oficial, trilha lo-fi, atalhos mais criativos e o Floquinho IA para ajudar quem chegar por aqui.</p>
 <div class="hero-cta"><a class="btn btn-red btn-lg" href="#membros">Conheça a família <svg><use href="#i-arrow"></use></svg></a><a class="btn btn-line btn-lg" href="#natal">Entrar na Vila <svg><use href="#i-snow"></use></svg></a></div>
 <div class="hero-stats"><div><strong id="stat-members">—</strong><span>membros oficiais</span></div><div><strong id="stat-staff">—</strong><span>na equipe</span></div><div><strong id="stat-days">—</strong><span>dias para o Natal</span></div></div>
 </div>
@@ -146,7 +148,7 @@
 <figure class="hero-frame"><img alt="Bruna, anfitriã da Família Royal, em um cenário natalino" fetchpriority="high" height="393" src="/assets/royal-christmas/bruna-hero.webp" width="1122"/></figure>
 <div class="sticky s1 hand">Feliz<br/>Natal!<br/><svg aria-hidden="true"><use href="#i-heart"></use></svg></div>
 <div class="sticky s2 hand">Rumo<br/>a 2027 ✦</div>
-<div class="hero-badge"><img alt="Brasão da Família Royal" src="/assets/royal-christmas/royal-crest-natal.svg"/><span>desde<b>28.01.26</b></span></div>
+<div class="hero-badge"><img alt="Brasão especial da Família Royal" src="/assets/royal-christmas/royal-crest-deluxe-256.png"/><span>edição<b>Natal 2026</b></span></div>
 <aside class="hw hw-quest glass"><span class="hw-k">Missão de hoje</span><b id="hw-quest-title">Abra a janelinha do dia</b><div class="hw-bar"><span id="hw-quest-bar"></span></div><small id="hw-quest-sub">Dia 1 de 24 do Advento</small><a class="hw-link" href="#advento">Abrir <svg><use href="#i-arrow"></use></svg></a></aside>
 <aside class="hw hw-radio glass"><button aria-pressed="false" class="hw-play" id="hw-radio" type="button" aria-label="Ligar a Rádio Royal"><svg><use href="#i-play"></use></svg></button><span><span class="hw-k">Rádio Royal</span><b id="hw-radio-name">Caixinha de música</b></span><span aria-hidden="true" class="eq"><i></i><i></i><i></i></span></aside>
 <aside class="hw hw-quick glass"><a aria-label="Cartões" href="#cartoes" title="Correio"><svg><use href="#i-mail"></use></svg></a><a aria-label="Árvore" href="#arvore" title="Árvore"><svg><use href="#i-tree"></use></svg></a><a aria-label="Jogos" href="#jogos" title="Jogos"><svg><use href="#i-game"></use></svg></a><a aria-label="Amigo secreto" href="#amigo-secreto" title="Amigo secreto"><svg><use href="#i-gift"></use></svg></a></aside>
@@ -161,8 +163,28 @@
 <a class="quick-card" href="#amigo-secreto" style="--c:var(--butter)"><span class="q-icon"><svg><use href="#i-gift"></use></svg></span><span><b>Amigo secreto</b><small>Sorteie e envie os links.</small></span><svg class="q-arrow"><use href="#i-arrow"></use></svg></a>
 <a class="quick-card" href="#cartoes" style="--c:var(--sky)"><span class="q-icon"><svg><use href="#i-mail"></use></svg></span><span><b>Cartões</b><small>Crie um cartão e baixe.</small></span><svg class="q-arrow"><use href="#i-arrow"></use></svg></a>
 <a class="quick-card" href="#jogos" style="--c:var(--lilac)"><span class="q-icon"><svg><use href="#i-game"></use></svg></span><span><b>Jogos</b><small>Trenó, quiz e memória.</small></span><svg class="q-arrow"><use href="#i-arrow"></use></svg></a>
+<button class="quick-card quick-card-help" data-open-helper type="button" style="--c:var(--mint)"><span class="q-icon"><span data-floq=""></span></span><span><b>Floquinho IA</b><small>Pergunte e receba ajuda no portal.</small></span><svg class="q-arrow"><use href="#i-arrow"></use></svg></button>
 </div>
 </section>
+
+<section class="season-spotlight" id="destaque-natal"><div class="wrap season-grid">
+<figure class="season-banner">
+<img alt="Banner especial da Família Royal no Natal de 2026" loading="lazy" src="/assets/royal-christmas/royal-family-banner-2026.webp"/>
+<div class="season-badge"><img alt="" src="/assets/royal-christmas/royal-crest-deluxe-256.png"/><span><b>Banner oficial da temporada</b><small>Família Royal · Natal 2026</small></span></div>
+<figcaption class="season-overlay"><div><h3>Nova identidade visual para a temporada</h3><p>Agora o portal ganhou um banner oficial, um novo brasão natalino e uma apresentação mais forte, inspirados na identidade visual da Família, para reforçar ainda mais a presença do servidor.</p></div><div class="season-actions"><a class="btn btn-red" href="#cartoes">Criar cartinha</a><a class="btn btn-line" href="#lucky">Ver Lucky Blocks</a></div></figcaption>
+</figure>
+<div class="season-copy">
+<span class="kicker">Atualização do portal</span>
+<h2>Mais presença, mais criatividade e mais clima de Natal.</h2>
+<p>Reforcei a cara do site com melhorias visuais e funções novas para dar mais valor à experiência da Família Royal.</p>
+<ul class="season-list">
+<li><i>01</i><div><b>Correio renovado</b><span>Novos modelos de cartinha, sugestões de mensagem num estilo mais Royal e envio mais integrado ao Discord.</span></div></li>
+<li><i>02</i><div><b>Rádio em versão lo-fi</b><span>Trilhas mais suaves para combinar com navegação, leitura e momentos de comunidade.</span></div></li>
+<li><i>03</i><div><b>Floquinho IA</b><span>Um pet natalino interativo para orientar usuários e levar direto às áreas mais importantes.</span></div></li>
+</ul>
+<button class="btn btn-line helper-launch" data-open-helper type="button">Abrir o Floquinho IA <svg><use href="#i-arrow"></use></svg></button>
+</div>
+</div></section>
 
 <section aria-labelledby="countdown-heading" class="count-zone" id="contagem">
 <div class="wrap count-top">
@@ -268,7 +290,7 @@
 </div></section>
 
 <section class="section mail-section" id="cartoes"><div class="wrap">
-<div class="page-head"><div><span class="kicker">Correio Natalino</span><h2>Mande um <em>cartão de Natal.</em></h2><p>Escolha entre 8 modelos, escreva do seu jeito (ou peça uma sugestão) e mande para quem você ama. O cartão é criado no seu aparelho. Baixe, copie ou, se quiser, mande pela Royal: no canal de cartinhas ou direto na DM de alguém.</p></div><div class="mail-badges"><span><b>8</b> modelos</span><span><b>3</b> formatos</span><span><b>30</b> mensagens</span></div></div>
+<div class="page-head"><div><span class="kicker">Correio Natalino</span><h2>Mande um <em>cartão de Natal.</em></h2><p>Escolha entre 8 modelos repaginados, use mensagens prontas em estilo Royal, personalize do seu jeito e mande para quem você ama. O cartão é criado no seu aparelho. Baixe, copie ou, se quiser, envie pela Royal: no canal de cartinhas ou direto na DM de alguém.</p></div><div class="mail-badges"><span><b>8</b> modelos</span><span><b>3</b> formatos</span><span><b>36</b> mensagens</span></div></div>
 <div class="mail">
 <form autocomplete="off" class="mail-form" id="card-form">
 <div class="mstep card-soft"><h3><i>1</i> Escolha o modelo</h3><div aria-label="Modelo do cartão" class="tpl-grid" id="tpl-grid" role="radiogroup"></div></div>
@@ -359,6 +381,7 @@
 <div class="page-head"><div><span class="kicker">Comunidade / galeria</span><h2>Nosso álbum <em>de Natal.</em></h2><p>Artes oficiais e memórias da temporada. Toque para ampliar.</p></div></div>
 <div class="polaroids">
 <button class="polaroid" data-caption="A Família reunida" data-gallery="familia.webp" type="button"><img alt="Ilustração natalina da Família" loading="lazy" src="/assets/royal-christmas/familia.webp"/><span class="hand">A Família reunida</span></button>
+<button class="polaroid" data-caption="Banner oficial da Família" data-gallery="familia-oficial-natal.png" type="button"><img alt="Banner oficial natalino da Família Royal" loading="lazy" src="/assets/royal-christmas/familia-oficial-natal.png"/><span class="hand">Banner oficial da Família</span></button>
 <button class="polaroid" data-caption="Especial de Natal" data-gallery="natal.webp" type="button"><img alt="Castelo da Royal com árvore e boneco de neve" loading="lazy" src="/assets/royal-christmas/natal.webp"/><span class="hand">Especial de Natal</span></button>
 <button class="polaroid" data-caption="Lucky Blocks de Natal" data-gallery="lucky.webp" type="button"><img alt="Arte de abertura de Lucky Blocks" loading="lazy" src="/assets/royal-christmas/lucky.webp"/><span class="hand">Lucky Blocks de Natal</span></button>
 <button class="polaroid" data-caption="Uma conquista especial" data-gallery="premiacao.webp" type="button"><img alt="Arte de celebração das premiações" loading="lazy" src="/assets/royal-christmas/premiacao.webp"/><span class="hand">Uma conquista especial</span></button>
@@ -390,12 +413,30 @@
 
 <footer class="footer">
 <div aria-hidden="true" class="footer-land"><svg viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 Q150 20 320 56 T640 52 T960 50 T1200 44 V140 H0Z" fill="var(--fhill-b)"/><path d="M0 100 Q200 60 400 92 T800 88 T1200 80 V140 H0Z" fill="var(--fhill-a)"/><g fill="var(--pine)"><path d="M120 92 l14 -34 l14 34Z"/><path d="M142 92 l12 -28 l12 28Z"/><path d="M1020 88 l13 -32 l13 32Z"/><path d="M1044 88 l10 -24 l10 24Z"/></g></svg></div>
-<div class="footer-body"><div class="wrap footer-top"><div class="footer-brand"><img alt="" src="/assets/royal-christmas/royal-crest-natal.svg"/><div><h3>Família Royal</h3><p class="hand">Mais que uma família. Um legado real.</p></div></div>
+<div class="footer-body"><div class="wrap footer-top"><div class="footer-brand"><img alt="" src="/assets/royal-christmas/royal-crest-deluxe-256.png"/><div><h3>Família Royal</h3><p class="hand">Mais que uma família. Um legado real.</p></div></div>
 <nav aria-label="Rodapé" class="footer-nav"><div><b>Família</b><a href="#membros">Integrantes</a><a href="#equipe">Equipe</a><a href="#historia">História</a></div><div><b>Vila de Natal</b><a href="#advento">Advento</a><a href="#amigo-secreto">Amigo secreto</a><a href="#cartoes">Cartões</a><a href="#jogos">Jogos</a></div><div><b>Comunidade</b><a href="#eventos">Eventos</a><a href="#mural">Diário</a><a href="#ao-vivo">Lucky ao vivo</a><a href="https://discord.gg/EfRaFAXgHb" rel="noopener noreferrer" target="_blank">Discord ↗</a></div></nav></div>
 <div class="wrap footer-bottom"><span>© <span id="year">2026</span> Família Royal. Fundada em 28.01.2026.</span><b>Honra · União · Lealdade</b></div></div>
 </footer>
 
 <div class="radio-chip" hidden="" id="radio-chip"><span class="eq"><i></i><i></i><i></i></span><span id="radio-song">Rádio Royal</span><button aria-label="Próxima música" id="radio-next" type="button">⏭</button><button aria-label="Desligar rádio" id="radio-stop" type="button">✕</button></div>
+
+<div class="royal-helper" id="royal-helper">
+<button aria-controls="royal-helper-panel" aria-expanded="false" class="helper-fab" id="royal-helper-fab" type="button">
+<span class="helper-avatar" data-floq=""></span>
+<span><b>Floquinho IA</b><small>Dicas, atalhos e ajuda rápida</small></span>
+</button>
+<div class="helper-panel" hidden id="royal-helper-panel">
+<div class="helper-top"><div class="helper-id"><span class="helper-avatar" data-floq=""></span><div><b>Floquinho IA</b><small>Assistente natalino da Família Royal</small></div></div><button aria-label="Fechar" class="helper-close" id="royal-helper-close" type="button">×</button></div>
+<div class="helper-mode">
+<button class="helper-chip" data-prompt="Como funcionam as cartinhas?" type="button">Cartinhas</button>
+<button class="helper-chip" data-prompt="Quero ouvir a rádio lo-fi" type="button">Rádio lo-fi</button>
+<button class="helper-chip" data-prompt="Onde vejo as Lucky Blocks?" type="button">Lucky Blocks</button>
+<button class="helper-chip" data-prompt="Como editar meu perfil?" type="button">Perfil</button>
+</div>
+<div class="helper-feed" id="royal-helper-feed"></div>
+<form class="helper-form" id="royal-helper-form"><input autocomplete="off" id="royal-helper-input" placeholder="Pergunte algo para o Floquinho…" type="text"/><button type="submit">Enviar</button></form>
+</div>
+</div>
 
 <div aria-labelledby="modal-title" aria-modal="true" class="modal" hidden="" id="member-modal" role="dialog"><div class="modal-dim" data-close=""></div><div class="modal-box"><button aria-label="Fechar perfil" class="modal-x" data-close="" type="button">✕</button><div id="member-detail"></div></div></div>
 

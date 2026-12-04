@@ -1,7 +1,7 @@
 /* Família Royal · Rádio Royal v3
-   Trilhas originais de Natal, sintetizadas em tempo real (Web Audio), no clima de
-   trilha de lobby e de batalha de jogos tower defense: arpejos, baixo marcado,
-   bateria, guizos de trenó e melodia em sino/synth. Nenhuma melodia protegida:
+   Trilhas originais de Natal, sintetizadas em tempo real (Web Audio), agora num
+   clima mais suave, aconchegante e lo-fi para acompanhar a navegação pelo portal:
+   acordes macios, guizos, pianos/bells leves e texturas acolhedoras. Nenhuma melodia protegida:
    as faixas 1, 2, 3 e 5 são composições próprias; a 4 é "Noite Feliz" (domínio público). */
 (()=>{'use strict';
 const R=window.RoyalNoel;if(!R)return;
@@ -16,26 +16,26 @@ const QUAL={M:[0,4,7],m:[0,3,7]};
 const parse=(str)=>{const ev=[];let t=0;for(const tok of str.trim().split(/\s*,\s*/)){const [n,d]=tok.trim().split(/\s+/);const len=+d;if(n!=='-')ev.push({t,len,m:midi(n)});t+=len}return{ev,total:t}};
 
 const TRACKS=[
- {n:'Lobby da Vila',by:'Clima de lobby, alegre e brilhante',bpm:112,spb:16,lead:'bell',
+ {n:'Noite na Varanda',by:'Christmas lo-fi suave para navegar no portal',bpm:90,spb:16,lead:'bell',
   chords:[['C3','M'],['G2','M'],['A2','m'],['F2','M'],['C3','M'],['G2','M'],['F2','M'],['G2','M']],
   mel:'E5 4,G5 2,E5 2,C5 4,D5 2,E5 2, D5 4,B4 2,D5 2,G5 6,- 2, C5 4,E5 2,A5 2,G5 4,E5 4, A5 4,G5 2,F5 2,E5 4,C5 4, E5 4,G5 2,E5 2,C6 6,B5 2, A5 4,G5 2,D5 2,B5 8, A5 4,C6 4,A5 2,F5 2,G5 4, D5 4,G5 4,B5 4,D6 4',
   arp:[0,1,2,3,2,1,2,3,0,1,2,3,2,1,2,3],kick:'x...x...x...x...',snare:'....x.......x...',hat:'..x...x...x...x.',jingle:'x.x.x.x.x.x.x.xx',bass:'x.....x.x.....x.',arpVoice:'pluck',pad:true},
- {n:'Defesa do Polo Norte',by:'Batalha: o Polo Norte está sob ataque',bpm:150,spb:16,lead:'saw',
+ {n:'Cartinha ao Anoitecer',by:'Batida lo-fi leve com clima acolhedor',bpm:98,spb:16,lead:'pluck',
   chords:[['A2','m'],['F2','M'],['C3','M'],['G2','M'],['A2','m'],['F2','M'],['E2','M'],['E2','M']],
   mel:'A4 2,C5 2,E5 4,A5 4,G5 2,E5 2, F5 4,E5 2,C5 2,A4 4,C5 4, E5 2,G5 2,C6 4,B5 2,G5 2,E5 4, D5 4,G5 4,B5 4,A5 2,G5 2, A5 4,C6 4,B5 2,A5 2,E5 4, A5 2,C6 2,F6 4,E6 2,C6 2,A5 4, E5 2,G#5 2,B5 4,E6 4,D6 2,B5 2, G#5 4,B5 4,E6 8',
-  arp:[0,2,1,2,0,2,1,2,0,2,1,2,0,2,1,3],kick:'x..xx...x..xx...',snare:'....x.......x..x',hat:'x.x.x.x.x.x.x.x.',jingle:'..x...x...x...x.',bass:'xxx.xxx.xxx.xxx.',arpVoice:'pluck',pad:false,drive:true},
- {n:'Trenó Estrelado',by:'Aventura leve, voando entre as nuvens',bpm:128,spb:16,lead:'pluck',
+  arp:[0,2,1,2,0,2,1,2,0,2,1,2,0,2,1,3],kick:'x..xx...x..xx...',snare:'....x.......x..x',hat:'x.x.x.x.x.x.x.x.',jingle:'..x...x...x...x.',bass:'xxx.xxx.xxx.xxx.',arpVoice:'pluck',pad:true,drive:false},
+ {n:'Café com Neve',by:'Lo-fi natalino para leitura e descanso',bpm:92,spb:16,lead:'pluck',
   chords:[['G2','M'],['D3','M'],['E2','m'],['C3','M'],['G2','M'],['D3','M'],['C3','M'],['D3','M']],
   mel:'G5 2,B5 2,D6 4,B5 2,G5 2,B5 4, A5 4,F#5 2,A5 2,D6 8, E5 2,G5 2,B5 4,G5 2,E5 2,G5 4, E5 4,G5 4,C6 4,B5 2,G5 2, D6 4,B5 2,G5 2,B5 4,D6 4, C6 2,A5 2,F#5 4,A5 4,C6 4, C6 4,B5 2,A5 2,G5 4,E5 4, F#5 4,A5 4,D6 8',
   arp:[0,1,2,1,0,1,2,1,0,1,2,1,0,1,2,3],kick:'x...x...x...x.x.',snare:'....x.......x...',hat:'x.x.x.x.x.x.x.x.',jingle:'xxxxxxxxxxxxxxxx',bass:'x.x.x.x.x.x.x.x.',arpVoice:'bell',pad:true},
- {n:'Noite Feliz (versão Royal)',by:'Clássico de 1818, em caixinha de música e cordas',bpm:84,spb:12,lead:'bell',
+ {n:'Noite Feliz (versão Royal lo-fi)',by:'Clássico em versão delicada e relaxante',bpm:78,spb:12,lead:'bell',
   chords:[['C3','M'],['C3','M'],['G2','M'],['C3','M'],['F2','M'],['C3','M'],['F2','M'],['C3','M'],['G2','M'],['C3','M'],['G2','M'],['C3','M']],
   mel:'G4 3,A4 1,G4 2,E4 6, G4 3,A4 1,G4 2,E4 6, D5 4,D5 2,B4 6, C5 4,C5 2,G4 6, A4 4,A4 2,C5 3,B4 1,A4 2, G4 3,A4 1,G4 2,E4 6, A4 4,A4 2,C5 3,B4 1,A4 2, G4 3,A4 1,G4 2,E4 6, D5 4,D5 2,F5 3,D5 1,B4 2, C5 6,E5 6, C5 3,G4 1,E4 2,G4 3,F4 1,D4 2, C4 12',
   arp:[0,null,1,null,2,null,1,null,2,null,1,null],kick:'x.....x.....',snare:'............',hat:'............',jingle:'..x...x...x.',bass:'x.....x.....',arpVoice:'bell',pad:true,soft:true},
- {n:'Noel Chegou! (Chefe final)',by:'Batalha final contra o Rei do Inverno',bpm:168,spb:16,lead:'saw',
+ {n:'Luzes da Madrugada',by:'Encerramento lo-fi com brilho de Natal',bpm:104,spb:16,lead:'pluck',
   chords:[['D3','m'],['A#2','M'],['F2','M'],['C3','M'],['D3','m'],['A#2','M'],['A2','M'],['A2','M']],
   mel:'D5 2,F5 2,A5 2,F5 2,D6 4,A5 2,F5 2, A#5 2,D6 2,F6 2,D6 2,A#5 4,F5 4, A5 2,C6 2,F6 2,C6 2,A5 4,C6 4, G5 2,C6 2,E6 2,C6 2,G6 4,E6 4, F6 4,D6 2,A5 2,D6 4,F6 4, D6 4,A#5 2,F5 2,A#5 4,D6 4, C#6 2,E6 2,A6 4,G6 2,E6 2,C#6 4, E6 4,C#6 4,A5 8',
-  arp:[0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3],kick:'x.x.x.x.x.x.x.xx',snare:'....x.......x.x.',hat:'xxxxxxxxxxxxxxxx',jingle:'..x...x...x...x.',bass:'xxxxxxxxxxxxxxxx',arpVoice:'pluck',pad:false,drive:true}
+  arp:[0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3],kick:'x.x.x.x.x.x.x.xx',snare:'....x.......x.x.',hat:'xxxxxxxxxxxxxxxx',jingle:'..x...x...x...x.',bass:'xxxxxxxxxxxxxxxx',arpVoice:'pluck',pad:true,drive:false}
 ];
 TRACKS.forEach(t=>{const p=parse(t.mel);t.ev=p.ev;t.total=p.total;t.bars=t.chords.length;t.stepsTotal=t.bars*t.spb});
 

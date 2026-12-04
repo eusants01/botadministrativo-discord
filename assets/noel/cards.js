@@ -1,5 +1,5 @@
 /* Família Royal · Correio Natalino
-   Gerador de cartões de Natal (canvas), 8 modelos, 3 formatos, banco de mensagens.
+   Gerador de cartões de Natal (canvas), 8 modelos renovados, 3 formatos, banco de mensagens ampliado.
    Tudo roda no navegador. Fontes autohospedadas (assets/noel/fonts) garantem acentos corretos no PNG.
    Regra de ouro: nunca desenhar no canvas glifos que as fontes não têm (♥ ✦ ✧ ...).
    Corações e estrelas são desenhados como formas. */
@@ -17,10 +17,10 @@ const TEMPLATES=[
   {id:'aurora',name:'Aurora Boreal',tag:'Noite mágica'},
   {id:'royal',name:'Dourado Royal',tag:'Elegante'},
   {id:'pergaminho',name:'Carta do Noel',tag:'Com lacre'},
-  {id:'pixel',name:'Floquinho em festa',tag:'Fofo'},
+  {id:'pixel',name:'Ateliê do Floquinho',tag:'Ilustrado'},
   {id:'bengala',name:'Bengalas e Laços',tag:'Divertido'},
   {id:'lareira',name:'Lareira',tag:'Quentinho'},
-  {id:'polaroid',name:'Foto da Família',tag:'Com a Royal'}
+  {id:'polaroid',name:'Lembrança Royal',tag:'Com a Família'}
 ];
 const STICKERS=[['nenhum','Nenhum'],['estrela','Estrela'],['presente','Presente'],['coracao','Coração'],['azevinho','Azevinho'],['boneco','Boneco de neve'],['sino','Sino'],['floquinho','Floquinho']];
 const CATS={
@@ -44,6 +44,11 @@ const CATS={
     'Que a ceia seja farta, o sofá seja macio e ninguém peça para você ajudar a lavar a louça.',
     'Ho ho ho! Passando só para avisar que você está na lista dos bonzinhos. Eu li. Ou quase.',
     'Nada de carvão para você este ano! Eu pedi ao Noel e ele disse que vai pensar. Feliz Natal!']},
+  royal:{n:'Estilo Royal',m:[
+    '> Feliz Natal, {p}\n- Que a paz more na sua casa\n- Que a alegria fique na sua mesa\n- E que a Família Royal continue perto de você.',
+    '> Um recado da Royal\n- Obrigado(a) por fazer parte da nossa história\n- Você deixa o servidor mais vivo\n- E a nossa família ainda mais forte.',
+    '> Para você, com carinho\n`Honra`, `União` e `Lealdade`\nQue esses três presentes acompanhem o seu novo ano.',
+    '> Natal Royal\n- Luz no caminho\n- Pessoas verdadeiras por perto\n- E mais momentos especiais em 2027.']},
   equipe:{n:'Para a equipe',m:[
     'Obrigado, equipe, por cuidarem da nossa casa o ano inteiro. O trabalho de vocês faz a Royal ser o que é.',
     'Vocês moderam, organizam, acolhem e ainda sorriem. Que o Natal devolva todo esse cuidado. Feliz Natal!',
@@ -53,13 +58,15 @@ const CATS={
     'Que 2027 chegue com saúde, projetos tirados do papel e a Família ainda mais unida. Feliz Natal e um ótimo ano novo!',
     'Que o próximo ano traga novos começos, boas notícias e muitos motivos para brindar. Conte comigo!',
     'Que a gente continue junto em 2027, com mais eventos, mais risadas e mais histórias. Feliz Natal!',
-    'Para o ano que vem, desejo coragem para começar, calma para continuar e Família para comemorar.']},
+    'Para o ano que vem, desejo coragem para começar, calma para continuar e Família para comemorar.',
+    'Que o próximo ano venha com portas abertas, metas cumpridas e a mesma união que faz a Royal ser especial.']},
   curta:{n:'Curtinha',m:[
     'Feliz Natal!',
     'Que a magia do Natal fique com você o ano todo.',
     'Paz, saúde e muitos abraços. Feliz Natal!',
     'Feliz Natal, {p}! Você é presente na minha vida.',
-    'Luz, paz e Família. Feliz Natal!']}
+    'Luz, paz e Família. Feliz Natal!',
+    'Tudo de melhor para você neste Natal!']}
 };
 const FONT_TESTS=['700 80px Fredoka','600 30px Nunito','700 44px Caveat','500 22px Fredoka','italic 600 80px "Playfair Display"','600 30px "Playfair Display"','400 90px "Great Vibes"'];
 const SAMPLE='Feliz Natal! áéíóúâêôãõç ÁÉÍÓÚ Família Você Vovó';
@@ -137,12 +144,13 @@ const T={
       const sx=isLand(o.fmt)?L.art.x+L.art.w*.5:W*.5,sy=isLand(o.fmt)?H*.5:L.art.h*.55,sr=Math.min(L.art.w,L.art.h)*(isLand(o.fmt)?.27:.3);
       c.save();c.shadowColor='rgba(60,0,10,.5)';c.shadowBlur=24;c.shadowOffsetY=8;c.fillStyle='#8f1d2e';c.beginPath();for(let i=0;i<=28;i++){const a=i/28*TAU,rr=sr*(1+.06*Math.sin(a*7+1)+.03*Math.sin(a*3));c.lineTo(sx+Math.cos(a)*rr,sy+Math.sin(a)*rr)}c.closePath();c.fill();c.restore();c.strokeStyle='#6d1220';c.lineWidth=sr*.06;c.beginPath();c.arc(sx,sy,sr*.74,0,TAU);c.stroke();const hl=c.createRadialGradient(sx-sr*.3,sy-sr*.35,2,sx,sy,sr);hl.addColorStop(0,'rgba(255,170,170,.45)');hl.addColorStop(1,'rgba(255,170,170,0)');c.fillStyle=hl;c.beginPath();c.arc(sx,sy,sr,0,TAU);c.fill();
       c.fillStyle='#f6d98a';c.beginPath();const k=sr*.36;c.moveTo(sx-k,sy+k*.6);c.lineTo(sx-k,sy-k*.4);c.lineTo(sx-k*.5,sy+k*.05);c.lineTo(sx,sy-k*.8);c.lineTo(sx+k*.5,sy+k*.05);c.lineTo(sx+k,sy-k*.4);c.lineTo(sx+k,sy+k*.6);c.closePath();c.fill();c.fillStyle='#6d1220';c.fillRect(sx-k,sy+k*.65,k*2,k*.18)}},
-  pixel:{ink:'#ffffff',sub:'#ffe9ec',accent:'#fff3b8',title:'700 {s}px Fredoka',body:'600 {s}px Nunito',hand:'500 {s}px Fredoka',panel:'rgba(59,31,39,.5)',eyebrow:'#fff3b8',hscale:.8,
-    bg(c,W,H,L,o){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f0566c');g.addColorStop(1,'#c8344b');c.fillStyle=g;c.fillRect(0,0,W,H);
-      const r=rand(4);c.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<34;i++){c.beginPath();c.arc(r()*W,r()*H*.75,2+r()*4,0,6.283);c.fill()}
-      const land=isLand(o.fmt),hy=H*(land?.8:.84);c.fillStyle='#f4f8ff';c.beginPath();c.moveTo(0,hy);c.bezierCurveTo(W*.25,hy-H*.08,W*.5,hy+H*.03,W*.75,hy-H*.05);c.lineTo(W,hy-H*.02);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+  pixel:{ink:'#3b1f27',sub:'#5a3b44',accent:'#d63a52',title:'700 {s}px Fredoka',body:'600 {s}px Nunito',hand:'700 {s}px Caveat',panel:'rgba(255,255,255,.84)',eyebrow:'#1f6b4c',hscale:1.05,
+    bg(c,W,H,L,o){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#fff0ea');g.addColorStop(.56,'#ffe4db');g.addColorStop(1,'#ffeeda');c.fillStyle=g;c.fillRect(0,0,W,H);
+      const r=rand(4);for(let i=0;i<18;i++){const x=r()*W,y=r()*H*.8,rr=18+r()*42;const lg=c.createRadialGradient(x,y,0,x,y,rr);lg.addColorStop(0,'rgba(255,255,255,.75)');lg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=lg;c.fillRect(x-rr,y-rr,rr*2,rr*2)}
+      const land=isLand(o.fmt),hy=H*(land?.82:.84);lightsString(c,W,H*(land?.1:.08),H*(land?.03:.02),land?3:2,7,Math.min(W,H)/760);
+      c.fillStyle='#f4f8ff';c.beginPath();c.moveTo(0,hy);c.bezierCurveTo(W*.25,hy-H*.08,W*.5,hy+H*.03,W*.75,hy-H*.05);c.lineTo(W,hy-H*.02);c.lineTo(W,H);c.lineTo(0,H);c.fill();
       c.fillStyle='#dfe9f7';c.beginPath();c.moveTo(0,hy+H*.06);c.bezierCurveTo(W*.3,hy,W*.6,hy+H*.1,W,hy+H*.04);c.lineTo(W,H);c.lineTo(0,H);c.fill();
-      const fw=Math.min(W,H)*(land?.3:.26);R.floq.draw(c,W*(land?.78:.68),hy-fw*.78,fw)}},
+      const fw=Math.min(W,H)*(land?.28:.24);R.floq.draw(c,W*(land?.77:.65),hy-fw*.8,fw);gift(c,W*(land?.65:.48),hy+fw*.08,fw*.42,'#e0435a','#f2b544');gift(c,W*(land?.87:.76),hy+fw*.12,fw*.34,'#1f6b4c','#fff3b8')}},
   bengala:{ink:'#3b1f27',sub:'#5a3b44',accent:'#d63a52',title:'700 {s}px Fredoka',body:'600 {s}px Nunito',hand:'700 {s}px Caveat',panel:null,eyebrow:'#1f6b4c',inset:{x:.05,y:.05},
     bg(c,W,H,L,o){c.fillStyle='#fff7ef';c.fillRect(0,0,W,H);const b=Math.min(W,H)*.05;c.save();c.beginPath();c.rect(0,0,W,H);c.rect(b,b,W-2*b,H-2*b);c.clip('evenodd');c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#d63a52';c.lineWidth=b*.9;const sw=b*1.1;c.translate(W/2,H/2);c.rotate(-Math.PI/4);const dd=Math.hypot(W,H);for(let x=-dd;x<dd;x+=sw*2)c.fillRect(x,-dd,sw,dd*2);c.restore();
       c.save();c.shadowColor='rgba(120,35,50,.25)';c.shadowBlur=18;c.strokeStyle='rgba(120,35,50,.0)';c.strokeRect(b,b,W-2*b,H-2*b);c.restore();
@@ -216,7 +224,7 @@ async function render(cv,o){
   c.save();c.clearRect(0,0,W,H);tpl.bg(c,W,H,L,o,A);
   drawText(c,tpl,L.text,o,o);
   if(o.sticker&&o.sticker!=='nenhum'){const t=L.text,sz=Math.min(W,H)*(isLand(o.fmt)?.15:.14),sx=t.align==='center'?t.x+t.w-sz*.45:t.x+t.w-sz*.35,sy=t.y+t.h-sz*(isLand(o.fmt)?.95:1.3);c.save();c.shadowColor='rgba(0,0,0,.28)';c.shadowBlur=14;c.shadowOffsetY=6;drawSticker(c,o.sticker,sx,sy,sz);c.restore()}
-  if(o.tpl!=='pixel'&&o.tpl!=='polaroid'&&o.tpl!=='lareira')snowDots(c,W,H,o.tpl==='aurora'?30:16,77,.5,2.6);
+  if(o.tpl!=='polaroid'&&o.tpl!=='lareira')snowDots(c,W,H,o.tpl==='aurora'?30:16,77,.5,2.6);
   c.restore();
 }
 function current(){return{tpl:st.tpl,fmt:st.fmt,to:st.to.trim(),from:st.from.trim(),msg:fillMsg(st.msg),sticker:st.sticker}}
