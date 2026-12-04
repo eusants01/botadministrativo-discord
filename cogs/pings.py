@@ -1,28 +1,49 @@
-
 from __future__ import annotations
 
 import asyncio
 import logging
 import time
+from weakref import WeakValueDictionary
 from pathlib import Path
 
 import discord
 from discord.ext import commands
 
 LOG = logging.getLogger('royal.notificacoes')
-COR = discord.Colour.from_rgb(188, 148, 86)
+# Identidade Natal ROYAL — vermelho, verde e dourado.
+COR = discord.Colour.from_rgb(139, 32, 45)
+COR_SUCESSO = discord.Colour.from_rgb(35, 122, 83)
+COR_ALERTA = discord.Colour.from_rgb(212, 175, 55)
+SEM_MENCOES = discord.AllowedMentions.none()
+EMOJI_SINO = '<a:animated_Notifications:1557622860569120821>'
 BANNER = Path(__file__).resolve().parent.parent / 'assets' / 'notificacoes_royal.png'
 STAFF_IDS = {1553832098404499516, 1553832097905377422}
 COOLDOWN = 3.0
 
+# Somente estes cinco cargos podem ser alterados pelo painel.
 NOTIFICACOES = {
-    'sorteios': {'nome': 'Sorteios', 'emoji': '🎁', 'id': 1555798698410377246, 'desc': 'Premiações e sorteios da Família.'},
-    'eventos': {'nome': 'Eventos', 'emoji': '🎉', 'id': 1555798699643375717, 'desc': 'Eventos e atividades da comunidade.'},
-    'anuncios': {'nome': 'Anúncios', 'emoji': '📢', 'id': 1555798703586152458, 'desc': 'Comunicados oficiais e novidades.'},
-    'avisos': {'nome': 'Avisos', 'emoji': '📜', 'id': 1555798705775448084, 'desc': 'Orientações e lembretes importantes.'},
-    'videos': {'nome': 'Vídeos', 'emoji': '🎥', 'id': 1557612576798544002, 'desc': 'Novos vídeos e conteúdos publicados.'},
-    'artes': {'nome': 'Artes', 'emoji': '🎨', 'id': 1559238946305613904, 'desc': 'Criações e trabalhos artísticos.'},
+    'sorteios': {
+        'nome': 'Sorteios', 'emoji': '🎁', 'id': 1555798698410377246,
+        'desc': 'Presentes, premiações e novos sorteios.',
+    },
+    'eventos': {
+        'nome': 'Eventos', 'emoji': '🎉', 'id': 1555798699643375717,
+        'desc': 'Encontros, desafios e atividades especiais.',
+    },
+    'anuncios': {
+        'nome': 'Anúncio', 'emoji': '📢', 'id': 1555798703586152458,
+        'desc': 'Comunicados oficiais e novidades da Royal.',
+    },
+    'videos': {
+        'nome': 'Vídeos', 'emoji': '🎬', 'id': 1557612576798544002,
+        'desc': 'Vídeos, clipes e conteúdos da Família.',
+    },
+    'parcerias': {
+        'nome': 'Parcerias', 'emoji': '🤝', 'id': 1568869492040138883,
+        'desc': 'Novas conexões e comunidades parceiras.',
+    },
 }
+
 
 CREATE_TABLE = '''
 CREATE TABLE IF NOT EXISTS pings_paineis (
@@ -55,7 +76,7 @@ def cargos_gerenciaveis(guild: discord.Guild) -> tuple[dict[str, discord.Role], 
         role = guild.get_role(info['id'])
         if role is None:
             errors.append(f"{info['nome']}: cargo {info['id']} não encontrado.")
-        elif role.managed or role >= me.top_role:
+        elif role.is_default() or role.managed or role >= me.top_role:
             errors.append(f"{info['nome']}: cargo não gerenciável pela hierarquia do bot.")
         else:
             available[key] = role
@@ -65,73 +86,112 @@ def cargos_gerenciaveis(guild: discord.Guild) -> tuple[dict[str, discord.Role], 
 def card(title: str, body: str, *, tone: discord.Colour = COR) -> discord.ui.LayoutView:
     view = discord.ui.LayoutView(timeout=None)
     cont = discord.ui.Container(accent_colour=tone)
-    cont.add_item(discord.ui.TextDisplay(f'## {title}\n{body}'))
+    cont.add_item(discord.ui.TextDisplay(f'## {title}'))
+    cont.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
+    cont.add_item(discord.ui.TextDisplay(body))
     view.add_item(cont)
     return view
 
 
+def resumo_preferencias(active: set[str]) -> str:
+    linhas = [f"> `{'✅' if k in active else '🔕'}` **{i['nome']}** — "
+              f"{'Ativada' if k in active else 'Desativada'}"
+              for k, i in NOTIFICACOES.items()]
+    return ("**☰・SUAS PREFERÊNCIAS**\n" + "\n".join(linhas)
+            + f"\n\n-# {len(active)}/{len(NOTIFICACOES)} categorias ativas • Família ROYAL")
+
+
 class PreferenceEngine:
-    """Operações comuns aos painéis V2 e às mensagens antigas, sem editar mensagem pública."""
+    """Atualiza exclusivamente os cargos autorizados; confirmações sempre privadas."""
 
     def __init__(self, cog: 'NotificacoesRoyal'):
         self.cog = cog
 
     async def change(self, interaction: discord.Interaction, selected: set[str], mode: str = 'toggle'):
-        if interaction.guild is None or not isinstance(interaction.user, discord.Member):
-            return await interaction.response.send_message('❌ Utilize no servidor da Família Royal.', ephemeral=True)
-        member = interaction.user
-        now = time.monotonic()
-        async with self.cog.lock_for(member.id):
-            if now - self.cog.last_used.get(member.id, -100) < COOLDOWN:
-                return await interaction.response.send_message('⏳ Aguarde alguns segundos para alterar novamente.', ephemeral=True)
-            self.cog.last_used[member.id] = now
-            manage, problems = cargos_gerenciaveis(interaction.guild)
+        guild, member = interaction.guild, interaction.user
+        if guild is None or not isinstance(member, discord.Member):
+            return await interaction.response.send_message('❌ Utilize este painel no servidor.', ephemeral=True)
+        if mode not in {'toggle', 'all', 'none'} or (mode == 'toggle' and not selected <= NOTIFICACOES.keys()):
+            return await interaction.response.send_message(
+                '⚠️ Esta opção pertence a um painel antigo. Utilize a central atualizada.', ephemeral=True)
+        # Reconhece a interação antes de aguardar lock ou chamadas HTTP.
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        key = (guild.id, member.id)
+        async with self.cog.lock_for(key):
+            now = time.monotonic()
+            if now - self.cog.last_used.get(key, -100) < COOLDOWN:
+                return await interaction.followup.send('⏳ Aguarde alguns segundos para alterar novamente.', ephemeral=True)
+            self.cog.remember_use(key, now)
+            manage, _ = cargos_gerenciaveis(guild)
             if not manage:
-                return await interaction.response.send_message('❌ Não consigo gerenciar os cargos. Avise a Diretoria.', ephemeral=True)
+                return await interaction.followup.send('❌ Não consigo gerenciar os cargos. Avise a equipe.', ephemeral=True)
+            try:
+                member = await guild.fetch_member(member.id)
+            except discord.HTTPException:
+                LOG.exception('Falha ao consultar membro %s', member.id)
+                return await interaction.followup.send('❌ Não consegui consultar seus cargos. Tente novamente.', ephemeral=True)
             active = ids_ativos(member)
-            if mode == 'all':
-                add, remove = set(manage) - active, set()
-            elif mode == 'none':
-                add, remove = set(), set(manage) & active
-            else:
-                selected &= set(NOTIFICACOES)
-                add, remove = (selected - active) & set(manage), (selected & active) & set(manage)
-            unavailable = selected - set(manage) if mode == 'toggle' else set(NOTIFICACOES) - set(manage)
-            if add or remove:
-                # Somente os seis cargos do painel: os demais cargos do membro permanecem intocados.
+            target = (active ^ selected if mode == 'toggle' else
+                      active | set(NOTIFICACOES) if mode == 'all' else set())
+            requested = selected if mode == 'toggle' else set(NOTIFICACOES)
+            unavailable = requested - manage.keys()
+            added, removed, failed = set(), set(), set()
+            # Operações individuais (atomic=True): nunca substitui a lista completa de cargos.
+            for k, role in manage.items():
+                if (k in active) == (k in target):
+                    continue
                 try:
-                    if add:
-                        await member.add_roles(*(manage[k] for k in add), reason='Central Royal — ativar notificações')
-                    if remove:
-                        await member.remove_roles(*(manage[k] for k in remove), reason='Central Royal — desativar notificações')
+                    if k in target:
+                        await member.add_roles(role, reason='Royal — ativar notificação', atomic=True)
+                        added.add(k)
+                    else:
+                        await member.remove_roles(role, reason='Royal — desativar notificação', atomic=True)
+                        removed.add(k)
                 except discord.HTTPException:
-                    LOG.exception('Falha ao alterar notificações do usuário %s', member.id)
-                    return await interaction.response.send_message(
-                        '❌ O Discord não permitiu concluir a alteração. Confira a hierarquia dos cargos.', ephemeral=True)
-            after = ids_ativos(member) | add
-            after -= remove
+                    failed.add(k)
+                    LOG.exception('Falha ao alterar %s para %s', k, member.id)
+            # Não anuncia como bem-sucedida uma operação que o Discord recusou.
+            after = (active | added) - removed
+            confirmed = True
+            if failed:
+                try:
+                    after = ids_ativos(await guild.fetch_member(member.id))
+                except discord.HTTPException:
+                    confirmed = False
+            def nomes(keys):
+                return ', '.join(i['nome'] for k, i in NOTIFICACOES.items() if k in keys)
             details = []
-            if add:
-                details.append('> `✅` Ativadas: ' + ', '.join(NOTIFICACOES[k]['nome'] for k in NOTIFICACOES if k in add))
-            if remove:
-                details.append('> `🔕` Desativadas: ' + ', '.join(NOTIFICACOES[k]['nome'] for k in NOTIFICACOES if k in remove))
+            if added:
+                details.append('> `✅` **Ativadas:** ' + nomes(added))
+            if removed:
+                details.append('> `🔕` **Desativadas:** ' + nomes(removed))
             if unavailable:
-                details.append('> `⚠️` Indisponíveis: ' + ', '.join(NOTIFICACOES[k]['nome'] for k in NOTIFICACOES if k in unavailable))
+                details.append('> `⚠️` **Indisponíveis:** ' + nomes(unavailable))
+            if failed:
+                details.append('> `⚠️` **Falha de alteração:** ' + nomes(failed))
             if not details:
-                details = ['Suas preferências já estavam configuradas dessa forma.']
-            details.append(f'\n-# {len(after)}/{len(NOTIFICACOES)} notificações ativas.')
-            await interaction.response.send_message(view=card('👑 PREFERÊNCIAS ATUALIZADAS', '\n'.join(details)), ephemeral=True)
-            # Não deixa um seletor marcado publicamente nem edita os painéis.
+                details.append('Suas preferências já estavam configuradas dessa forma.')
+            details.append(resumo_preferencias(after) if confirmed else
+                           '-# Não consegui confirmar todos os cargos. Consulte Minhas notificações.')
+            warning = bool(failed or unavailable)
+            title = '⚠️ ATUALIZAÇÃO PARCIAL' if warning else '🔔 PREFERÊNCIAS SALVAS'
+            await interaction.followup.send(
+                view=card(title, '\n'.join(details[:-1]) + '\n\n' + details[-1],
+                          tone=COR_ALERTA if warning else COR_SUCESSO),
+                ephemeral=True, allowed_mentions=SEM_MENCOES)
 
     async def mine(self, interaction: discord.Interaction):
         if interaction.guild is None or not isinstance(interaction.user, discord.Member):
             return await interaction.response.send_message('❌ Este recurso funciona apenas no servidor.', ephemeral=True)
-        active = ids_ativos(interaction.user)
-        lines = [f"> `{'✅' if k in active else '▫️'}` **{i['nome']}** — {'Ativa' if k in active else 'Desativada'}"
-                 for k, i in NOTIFICACOES.items()]
-        await interaction.response.send_message(
-            view=card('📋 MINHAS NOTIFICAÇÕES', '\n'.join(lines) + f'\n\n-# {len(active)} de {len(NOTIFICACOES)} categorias ativas.'),
-            ephemeral=True)
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        try:
+            async with self.cog.lock_for((interaction.guild.id, interaction.user.id)):
+                member = await interaction.guild.fetch_member(interaction.user.id)
+                active = ids_ativos(member)
+        except discord.HTTPException:
+            return await interaction.followup.send('❌ Não consegui consultar seus cargos. Tente novamente.', ephemeral=True)
+        await interaction.followup.send(view=card('📋 MEU CENTRO DE NOTIFICAÇÕES', resumo_preferencias(active)),
+                                        ephemeral=True, allowed_mentions=SEM_MENCOES)
 
 
 class PingSelect(discord.ui.Select):
@@ -143,7 +203,7 @@ class PingSelect(discord.ui.Select):
                 discord.SelectOption(label='Ativar todas', value='__todas', emoji='✅'),
                 discord.SelectOption(label='Desativar todas', value='__nenhuma', emoji='🚫'),
             ])
-        super().__init__(placeholder='Escolha as notificações que deseja alterar', min_values=1,
+        super().__init__(placeholder='🔔 Ativar ou desativar categorias', min_values=1,
                          max_values=len(opts) if legacy else len(NOTIFICACOES), options=opts,
                          custom_id='pings:select' if legacy else 'royal:pings:select:v2')
         self.cog = cog
@@ -151,6 +211,9 @@ class PingSelect(discord.ui.Select):
 
     async def callback(self, interaction: discord.Interaction):
         selected = set(self.values)
+        especiais = selected & {'__nenhuma', '__todas'}
+        if especiais and (len(selected) != 1):
+            return await interaction.response.send_message('⚠️ Selecione apenas uma ação geral por vez.', ephemeral=True)
         mode = 'none' if '__nenhuma' in selected else 'all' if '__todas' in selected else 'toggle'
         await PreferenceEngine(self.cog).change(interaction, selected, mode)
 
@@ -163,7 +226,7 @@ class OptionButton(discord.ui.Button):
             'none': ('Desativar todas', '🔕', 'royal:pings:none:v2'),
         }
         label, emoji, custom_id = items[mode]
-        super().__init__(label=label, emoji=emoji, custom_id=custom_id, style=discord.ButtonStyle.secondary)
+        super().__init__(label=label, emoji=emoji, custom_id=custom_id, style={'mine': discord.ButtonStyle.secondary, 'all': discord.ButtonStyle.success, 'none': discord.ButtonStyle.secondary}[mode])
         self.cog, self.mode = cog, mode
 
     async def callback(self, interaction: discord.Interaction):
@@ -180,20 +243,23 @@ class RoyalPingPanel(discord.ui.LayoutView):
         if banner_uri:
             c.add_item(discord.ui.MediaGallery(discord.MediaGalleryItem(media=banner_uri)))
         c.add_item(discord.ui.TextDisplay(
-            '## <a:animated_Notifications:1557622860569120821> CENTRAL DE NOTIFICAÇÕES\n'
-            'Escolha quais novidades da **Família Royal** deseja acompanhar.'))
+            f'## {EMOJI_SINO} CONEXÃO ROYAL・NOTIFICAÇÕES\n'
+            '-# 🎄 Edição de Natal 2026\n\n'
+            'O melhor da Família, do seu jeito. Escolha as novidades que deseja receber '
+            'e fique por dentro dos momentos que mais importam para você. ❤️'))
         c.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
         c.add_item(discord.ui.TextDisplay(
-            '> `🎁` **Sorteios** — Premiações e oportunidades.\n'
-            '> `🎉` **Eventos** — Atividades da comunidade.\n'
-            '> `📢` **Anúncios** — Novidades oficiais.\n'
-            '> `📜` **Avisos** — Informações importantes.\n'
-            '> `🎥` **Vídeos** — Conteúdos publicados.\n'
-            '> `🎨` **Artes** — Criações da Família.'))
+            '**☰・ESCOLHA O QUE ACOMPANHAR**\n' + '\n'.join(
+                f"> `{i['emoji']}` **{i['nome']}**\n> -# {i['desc']}"
+                for i in NOTIFICACOES.values())))
         c.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
+        c.add_item(discord.ui.TextDisplay(
+            '**☰・PERSONALIZE SUA EXPERIÊNCIA**\n'
+            '> `🔔` Selecione uma ou mais categorias para alternar o estado.\n'
+            '> `📋` Consulte suas preferências a qualquer momento.'))
         c.add_item(discord.ui.ActionRow(PingSelect(cog)))
         c.add_item(discord.ui.ActionRow(OptionButton(cog, 'mine'), OptionButton(cog, 'all'), OptionButton(cog, 'none')))
-        c.add_item(discord.ui.TextDisplay('-# ⚜️ Selecione uma categoria para ativar ou desativar. Suas escolhas são individuais.'))
+        c.add_item(discord.ui.TextDisplay('-# Família ROYAL・Suas escolhas são privadas e podem ser alteradas quando quiser.'))
         self.add_item(c)
 
 
@@ -205,34 +271,46 @@ class LegacyPingPanel(discord.ui.View):
         self.add_item(OptionButton(cog, 'mine', legacy=True))
 
 
-class _MemberLock:
-    def __init__(self, lock: asyncio.Lock):
-        self.lock = lock
-    async def __aenter__(self):
-        await self.lock.acquire()
-    async def __aexit__(self, exc_type, exc, tb):
-        self.lock.release()
-
-
 class NotificacoesRoyal(commands.Cog, name='Pings'):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
-        self.last_used: dict[int, float] = {}
-        self.locks: dict[int, asyncio.Lock] = {}
+        self.last_used: dict[tuple[int, int], float] = {}
+        self.locks = WeakValueDictionary()
+        self._last_cleanup = 0.0
+        self._views = []
 
-    def lock_for(self, member_id: int) -> _MemberLock:
-        return _MemberLock(self.locks.setdefault(member_id, asyncio.Lock()))
+    def lock_for(self, key: tuple[int, int]) -> asyncio.Lock:
+        lock = self.locks.get(key)
+        if lock is None:
+            lock = asyncio.Lock()
+            self.locks[key] = lock
+        return lock
+
+    def remember_use(self, key, now):
+        if now - self._last_cleanup >= 60:
+            self.last_used = {k: t for k, t in self.last_used.items() if now - t < COOLDOWN}
+            self._last_cleanup = now
+        self.last_used[key] = now
 
     @property
     def pool(self):
         return getattr(self.bot, 'pool', None)
 
     async def cog_load(self):
-        self.bot.add_view(RoyalPingPanel(self))
-        self.bot.add_view(LegacyPingPanel(self))
-        if self.pool:
-            await self.pool.execute(CREATE_TABLE)
+        self._views = [RoyalPingPanel(self), LegacyPingPanel(self)]
+        for view in self._views:
+            self.bot.add_view(view)
+        if self.pool is not None:
+            try:
+                await self.pool.execute(CREATE_TABLE)
+            except Exception:
+                LOG.exception('Não consegui preparar o registro de painéis; seleção de cargos continua disponível.')
         LOG.info('Central de Notificações Royal inicializada.')
+
+    async def cog_unload(self):
+        for view in self._views:
+            view.stop()
+        self._views.clear()
 
     async def _record(self, guild_id: int, channel_id: int, message_id: int):
         if self.pool:
@@ -245,16 +323,23 @@ class NotificacoesRoyal(commands.Cog, name='Pings'):
         # A URL do anexo continua válida ao editar componentes, sem reenviar arquivo.
         for attachment in message.attachments:
             if attachment.filename == BANNER.name:
-                return attachment.url
+                return f'attachment://{attachment.filename}'
         return None
 
-    async def _publish(self, channel: discord.TextChannel):
-        if BANNER.is_file():
-            with BANNER.open('rb') as image:
-                return await channel.send(view=RoyalPingPanel(self, f'attachment://{BANNER.name}'),
-                                          file=discord.File(image, filename=BANNER.name),
-                                          allowed_mentions=discord.AllowedMentions.none())
-        return await channel.send(view=RoyalPingPanel(self), allowed_mentions=discord.AllowedMentions.none())
+    async def _publish(self, channel: discord.TextChannel, *, attach: bool = True):
+        if attach and BANNER.is_file():
+            try:
+                with BANNER.open('rb') as image:
+                    return await channel.send(view=RoyalPingPanel(self, f'attachment://{BANNER.name}'),
+                                              file=discord.File(image, filename=BANNER.name),
+                                              allowed_mentions=SEM_MENCOES)
+            except OSError:
+                LOG.exception('Banner indisponível; publicando sem imagem.')
+            except discord.HTTPException as exc:
+                if exc.status not in (400, 413):
+                    raise
+                LOG.warning('Banner recusado; publicando sem imagem: %s', exc)
+        return await channel.send(view=RoyalPingPanel(self), allowed_mentions=SEM_MENCOES)
 
     @commands.command(name='painelpings', aliases=['painel_notificacoes'])
     @commands.guild_only()
@@ -262,12 +347,26 @@ class NotificacoesRoyal(commands.Cog, name='Pings'):
         if not staff(ctx.author):
             return await ctx.reply('⛔ Comando exclusivo da equipe Royal.', mention_author=False)
         dest = canal or ctx.channel
+        if not isinstance(dest, discord.TextChannel) or ctx.guild.me is None:
+            return await ctx.reply('❌ Informe um canal de texto válido.', mention_author=False)
         perms = dest.permissions_for(ctx.guild.me)
-        if not perms.view_channel or not perms.send_messages or (BANNER.is_file() and not perms.attach_files):
-            return await ctx.reply('❌ Verifique as permissões de enviar mensagens e anexar arquivos.', mention_author=False)
-        msg = await self._publish(dest)
-        await self._record(ctx.guild.id, dest.id, msg.id)
-        await ctx.reply(f'✅ Central Royal publicada em {dest.mention}: {msg.jump_url}', mention_author=False)
+        if not perms.view_channel or not perms.send_messages:
+            return await ctx.reply('❌ Verifique as permissões de visualizar e enviar mensagens.', mention_author=False)
+        try:
+            msg = await self._publish(dest, attach=perms.attach_files)
+        except discord.HTTPException:
+            LOG.exception('Falha ao publicar painel')
+            return await ctx.reply('❌ Não foi possível publicar o painel.', mention_author=False)
+        notice = ''
+        try:
+            if self.pool is None:
+                raise RuntimeError('Pool indisponível')
+            await self._record(ctx.guild.id, dest.id, msg.id)
+        except Exception:
+            LOG.exception('Painel publicado, mas não registrado')
+            notice = '\n⚠️ Publicado, mas não registrado no PostgreSQL para futuras atualizações.'
+        await ctx.reply(f'✅ Central Royal publicada em {dest.mention}: {msg.jump_url}' + notice,
+                        mention_author=False, allowed_mentions=SEM_MENCOES)
 
     @commands.command(name='atualizarpings')
     @commands.guild_only()
@@ -276,8 +375,12 @@ class NotificacoesRoyal(commands.Cog, name='Pings'):
             return await ctx.reply('⛔ Comando exclusivo da equipe Royal.', mention_author=False)
         if not self.pool:
             return await ctx.reply('❌ PostgreSQL indisponível.', mention_author=False)
-        rows = await self.pool.fetch('SELECT channel_id,message_id FROM pings_paineis WHERE guild_id=$1', ctx.guild.id)
-        updated, old, lost = 0, 0, 0
+        try:
+            rows = await self.pool.fetch('SELECT channel_id,message_id FROM pings_paineis WHERE guild_id=$1', ctx.guild.id)
+        except Exception:
+            LOG.exception('Falha ao consultar painéis')
+            return await ctx.reply('❌ Não consegui consultar os painéis no PostgreSQL.', mention_author=False)
+        updated, old, lost, errors = 0, 0, 0, 0
         for row in rows:
             channel = ctx.guild.get_channel(row['channel_id'])
             try:
@@ -286,7 +389,7 @@ class NotificacoesRoyal(commands.Cog, name='Pings'):
                 msg = await channel.fetch_message(row['message_id'])
                 # Mensagens antigas com embeds são mantidas, mas o comando pode criar a versão nova.
                 if bool(getattr(msg.flags, 'is_components_v2', False)):
-                    await msg.edit(view=RoyalPingPanel(self, self._image_reference(msg)), attachments=msg.attachments)
+                    await msg.edit(view=RoyalPingPanel(self, self._image_reference(msg)), attachments=msg.attachments, allowed_mentions=SEM_MENCOES)
                     updated += 1
                 else:
                     old += 1
@@ -294,8 +397,9 @@ class NotificacoesRoyal(commands.Cog, name='Pings'):
                 await self.pool.execute('DELETE FROM pings_paineis WHERE guild_id=$1 AND message_id=$2', ctx.guild.id, row['message_id'])
                 lost += 1
             except (discord.HTTPException, AttributeError):
+                errors += 1
                 LOG.exception('Não foi possível atualizar painel %s', row['message_id'])
-        await ctx.reply(f'✅ Atualizados: **{updated}**. Legados ainda ativos: **{old}**. Removidos: **{lost}**.\n'
+        await ctx.reply(f'✅ Atualizados: **{updated}**. Legados ainda ativos: **{old}**. Removidos: **{lost}**. Falhas: **{errors}**.\n'
                         'Use `!painelpings` para publicar o layout novo caso tenha painéis antigos.', mention_author=False)
 
     @commands.command(name='statuspings')
@@ -309,7 +413,7 @@ class NotificacoesRoyal(commands.Cog, name='Pings'):
                  for n in NOTIFICACOES.values()]
         body = '\n'.join(lines) + (f'\n\n**Atenção**\n' + '\n'.join(problems) if problems else '\n\n✅ Cargos configurados corretamente.')
         body += f'\n-# {len(usable)}/{len(NOTIFICACOES)} cargos gerenciáveis.'
-        await ctx.reply(view=card('📊 STATUS DAS NOTIFICAÇÕES', body), mention_author=False)
+        await ctx.send(view=card('📊 STATUS DAS NOTIFICAÇÕES', body), allowed_mentions=SEM_MENCOES)
 
 
 async def setup(bot: commands.Bot):
