@@ -1,447 +1,341 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dia" class="is-loading">
+<html lang="pt-BR">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
-<meta content="#fff7ef" name="theme-color"/>
-<meta content="Conheça a Família ROYAL, seus integrantes, eventos e a Vila de Natal: calendário do advento, amigo secreto, cartões, árvore e jogos." name="description"/>
-<meta content="website" property="og:type"/><meta content="Família ROYAL · Christmas Studio" property="og:title"/><meta content="Uma família, muitas histórias. Conheça a Royal neste Natal." property="og:description"/><meta content="/assets/royal-christmas/familia.webp" property="og:image"/><meta content="summary_large_image" name="twitter:card"/>
-<title>Família ROYAL · Christmas Studio</title>
-<link href="/assets/royal-christmas/royal-crest-natal.svg" rel="icon" type="image/svg+xml"/>
-<link href="/assets/noel/fonts.css?v=3" rel="stylesheet"/>
-<link href="/assets/royal-noel.css?v=2026.12.03" rel="stylesheet"/>
-<link href="/assets/noel/helper.css?v=1" rel="stylesheet"/>
-<link href="/assets/noel/v3.css?v=3" rel="stylesheet"/>
-<link href="/assets/noel/header.css?v=4" rel="stylesheet"/>
-<script defer="" src="/assets/royal-noel.js?v=2026.12.03"></script>
-<script defer="" src="/assets/royal-noel-fun.js?v=2026.12.03"></script>
-<script defer="" src="/assets/noel/floq.js?v=3.1"></script>
-<script defer="" src="/assets/noel/helper.js?v=1"></script>
-<script defer="" src="/assets/noel/music.js?v=3.1"></script>
-<script defer="" src="/assets/noel/vendor/gsap.min.js"></script>
-<script defer="" src="/assets/noel/vendor/ScrollTrigger.min.js"></script>
-<script defer="" src="/assets/noel/vendor/confetti.min.js"></script>
-<script defer="" src="/assets/noel/cards.js?v=3"></script>
-<script defer="" src="/assets/noel/v3.js?v=3"></script>
-<script defer="" src="/assets/noel/header.js?v=4"></script>
-<link rel="stylesheet" href="/assets/lucky-private.css?v=4.0"/>
-<script defer src="/assets/lucky-private.js?v=4.0"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#120d16" />
+  <meta name="description" content="Portal de Natal da Família ROYAL com lucky blocks, cartinhas, perfis, galeria, Royal TV e novos banners personalizados." />
+  <title>Família ROYAL · Portal de Natal</title>
+  <link rel="icon" href="/assets/royal-christmas/royal-crest-natal.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/assets/noel/fonts.css" />
+  <link rel="stylesheet" href="/assets/royal-reboot.css?v=2026.12.04" />
+  <script defer src="/assets/royal-reboot.js?v=2026.12.04"></script>
 </head>
-<body class="noel is-loading" data-royal-page="royal">
-<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
-<defs>
-<symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 2.5l4.2 5h-2.4l3.7 5h-2.4l4.1 5.2H4.8l4.1-5.2H6.5l3.7-5H7.8z"/><path d="M12 17.7V21"/></symbol>
-<symbol id="i-gift" viewBox="0 0 24 24"><rect height="4" rx="1" width="18" x="3" y="8.5"/><path d="M5 12.5v7.5a1 1 0 001 1h12a1 1 0 001-1v-7.5M12 8.5V21"/><path d="M12 8.5C10.5 5 7 4.3 7 6.8 7 8.3 9.6 8.5 12 8.5zm0 0c1.5-3.5 5-4.2 5-1.7 0 1.5-2.6 1.7-5 1.7z"/></symbol>
-<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
-<symbol id="i-mail" viewBox="0 0 24 24"><rect height="14" rx="2.5" width="18" x="3" y="5"/><path d="M3.5 7l8.5 6 8.5-6"/><path d="M12 15.8c-.9-.9-2.4-.2-2.4.9 0 1.3 2.4 2.5 2.4 2.5s2.4-1.2 2.4-2.5c0-1.1-1.5-1.8-2.4-.9z"/></symbol>
-<symbol id="i-cal" viewBox="0 0 24 24"><rect height="16" rx="2.5" width="18" x="3" y="5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z"/></symbol>
-<symbol id="i-game" viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 015 5v1.5a3 3 0 01-5.4 1.8L15 14.5H9l-1.6 1.8A3 3 0 012 14.5V13a5 5 0 015-5z"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r=".6"/><circle cx="18" cy="13.5" r=".6"/></symbol>
-<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9-9.3C1.9 7.6 4.3 4.5 7.5 4.5c2 0 3.6 1.1 4.5 2.7.9-1.6 2.5-2.7 4.5-2.7 3.2 0 5.6 3.1 4.5 6.7-1.5 4.7-9 9.3-9 9.3z"/></symbol>
-<symbol id="i-crown" viewBox="0 0 24 24"><path d="M3.5 8l4.3 4 4.2-6.5 4.2 6.5 4.3-4-2 11H5.5z"/><path d="M6 21h12"/></symbol>
-<symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2M3.6 10.3l3.2-1-.7-3.3M17.9 18l-.7-3.3 3.2-1M3.6 13.7l3.2 1-.7 3.3M17.9 6l-.7 3.3 3.2 1"/></symbol>
-<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5v-5a6 6 0 0112 0v5l1.8 2H4.2z"/><path d="M10 20.5a2 2 0 004 0M12 3.5v2"/></symbol>
-<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5.5l11-2.2v12.4"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="15.7" r="2.5"/></symbol>
-<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.7 3.2-5.8 6.5-5.8s5.9 2.1 6.5 5.8"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.3c2.6 0 4.6 1.6 5 4.7"/></symbol>
-<symbol id="i-photo" viewBox="0 0 24 24"><rect height="15" rx="2.5" width="19" x="2.5" y="4.5"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5-5-8.5 8.5"/></symbol>
-<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2.5c.8 4.7 4.8 8.7 9.5 9.5-4.7.8-8.7 4.8-9.5 9.5-.8-4.7-4.8-8.7-9.5-9.5 4.7-.8 8.7-4.8 9.5-9.5z"/></symbol>
-<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16a1.5 1.5 0 011.5 1.5v9a1.5 1.5 0 01-1.5 1.5h-9l-5 3.5v-3.5H4A1.5 1.5 0 012.5 16V7A1.5 1.5 0 014 5.5z"/><circle cx="8.5" cy="11.5" r=".6"/><circle cx="12" cy="11.5" r=".6"/><circle cx="15.5" cy="11.5" r=".6"/></symbol>
-<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
-<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-<symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5h4v5"/></symbol>
-<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.3 4-6.8 8-6.8s7.2 2.5 8 6.8"/></symbol>
-<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></symbol>
-<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
-<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
-<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
-<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 20.5A2.5 2.5 0 016.5 23H20v-5"/></symbol>
-<symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 000 8.4M16.2 7.8a6 6 0 010 8.4M5 5a10 10 0 000 14M19 5a10 10 0 010 14"/></symbol>
-<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v12M7 10.5l5 5 5-5M4 20.5h16"/></symbol>
-<symbol id="i-copy" viewBox="0 0 24 24"><rect height="12" rx="2" width="12" x="8" y="8"/><path d="M16 8V5.5A1.5 1.5 0 0014.5 4h-9A1.5 1.5 0 004 5.5v9A1.5 1.5 0 005.5 16H8"/></symbol>
-<symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c4.5 0 6.5 10 11 10H21M3 17h3.5c1.8 0 3-1.5 4.2-3.4M14 9.5c1-1.4 2.2-2.5 3.5-2.5H21M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
-<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13"/></symbol>
-<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-<symbol id="i-grid" viewBox="0 0 24 24"><rect height="7" rx="2" width="7" x="3.5" y="3.5"/><rect height="7" rx="2" width="7" x="13.5" y="3.5"/><rect height="7" rx="2" width="7" x="3.5" y="13.5"/><rect height="7" rx="2" width="7" x="13.5" y="13.5"/></symbol>
-<symbol id="i-sleigh" viewBox="0 0 24 24"><path d="M3 15.5h15a3 3 0 003-3V9"/><path d="M5 15.5l-1.5 3.5H17M8 15.5V10h8v5.5M11 10V7.5"/></symbol>
-<symbol id="i-tv" viewBox="0 0 24 24"><rect height="13" rx="2.5" width="19" x="2.5" y="5"/><path d="M8 20.5h8M10 10l5 2.5-5 2.5z"/></symbol>
-<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4v1.5A3.5 3.5 0 007.5 11M17 6h3v1.5a3.5 3.5 0 01-3.5 3.5M12 14v4M8.5 20.5h7"/></symbol>
-<symbol id="i-cake" viewBox="0 0 24 24"><path d="M4 20.5h16v-7a2 2 0 00-2-2H6a2 2 0 00-2 2zM4 16c2.7 0 2.7 1.8 5.3 1.8S12 16 14.7 16 17.3 17.8 20 17.8M12 11.5V8M12 8c-1-1-.8-2.2 0-3 .8.8 1 2 0 3z"/></symbol>
-</defs>
-</svg>
-<svg aria-hidden="true" focusable="false" id="ic-sprite" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><symbol id="ic-home" viewBox="0 0 48 48"><rect x="31" y="11" width="6" height="11" rx="1" fill="#c8344b" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle class="an a-puff" cx="34" cy="7" r="2.6" fill="#dfe9f7"/><path d="M10 23h28v18a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2z" fill="#fff1d6" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M5 26 24 8l19 18z" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M9.6 24 24 11.4 38.4 24c-3-2.6-6-2.6-8 0-2.4-2.6-5-2.6-7 0-2.4-2.6-5-2.6-7 0-2-2.6-4.6-2.6-7.8 0z" fill="#fff"/><path d="M20 43V34a4 4 0 0 1 8 0v9z" fill="#8a5a3c" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect class="an a-glow" x="13" y="29" width="5" height="5" rx="1" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect class="an a-glow" x="30" y="29" width="5" height="5" rx="1" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-family" viewBox="0 0 48 48"><g class="an a-bob"><circle cx="16" cy="19" r="6" fill="#ffd9b8" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 41v-7a7 7 0 0 1 14 0v7z" fill="#2f9e7a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10.5 17c.5-6 10-8 11 0z" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="23" cy="11" r="2" fill="#fff"/></g><g class="an a-bob2"><circle cx="34" cy="25" r="4.6" fill="#ffd9b8" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M28 41v-5a6 6 0 0 1 12 0v5z" fill="#4a8fe0" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g><path class="an a-beat" d="M26 11.5c1.2-2.6 5.2-2.2 5.2.8 0 2.4-3.4 4.4-5.2 6-1.8-1.6-5.2-3.6-5.2-6 0-3 4-3.4 5.2-.8z" transform="translate(7 -4)" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-tree" viewBox="0 0 48 48"><path d="M20 38h8v6h-8z" fill="#8a5a3c" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 6 33 18h-5l8 10h-6l9 11H9l9-11h-6l8-10h-5z" fill="#2f9e7a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path class="an a-twinkle" d="M24 2.5l1.9 3.7 4.1.6-3 2.9.7 4.1L24 11.8l-3.7 2 .7-4.1-3-2.9 4.1-.6z" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="22" cy="19" r="2" fill="#e0435a"/><circle cx="28" cy="27" r="2" fill="#f6c244"/><circle cx="19" cy="32" r="2" fill="#4a8fe0"/><circle cx="30" cy="35" r="2" fill="#e0435a"/></symbol><symbol id="ic-mail" viewBox="0 0 48 48"><rect x="5" y="12" width="38" height="26" rx="4" fill="#fff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M6 14l18 14 18-14" fill="#fde7ea" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M6 37l12-12M42 37 30 25" fill="none" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path class="an a-beat" d="M24 36.5c-4-3-6.5-5-6.5-7.6 0-2.1 1.6-3.4 3.3-3.4 1.3 0 2.5.8 3.2 2 .7-1.2 1.9-2 3.2-2 1.7 0 3.3 1.3 3.3 3.4 0 2.6-2.5 4.6-6.5 7.6z" transform="translate(0 -3)" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="33" y="5" width="9" height="11" rx="1.5" fill="#f6c244" transform="rotate(8 37 10)" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-bubble" viewBox="0 0 48 48"><g class="an a-bob"><path d="M7 9h24a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H19l-7 6v-6H7a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4z" transform="translate(1 0)" fill="#9ec5f5" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="19" r="1.7" fill="#3b1f27"/><circle cx="19" cy="19" r="1.7" fill="#3b1f27"/><circle cx="26" cy="19" r="1.7" fill="#3b1f27"/></g><g class="an a-bob2"><path d="M20 24h19a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-2v5l-6-5H24a4 4 0 0 1-4-4v-8a4 4 0 0 1 0-4z" transform="translate(0 -1)" fill="#ffb3c0" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M31.5 36c-3-2.2-4.6-3.6-4.6-5.4 0-1.5 1.1-2.4 2.3-2.4.9 0 1.8.6 2.3 1.4.5-.8 1.4-1.4 2.3-1.4 1.2 0 2.3.9 2.3 2.4 0 1.8-1.6 3.2-4.6 5.4z" fill="#e0435a"/></g></symbol><symbol id="ic-profile" viewBox="0 0 48 48"><path d="M7 44c0-9 7-14 17-14s17 5 17 14z" fill="#4a8fe0" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="21" r="10" fill="#ffd9b8" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 19c0-9 8-14 17-11 5 1.5 6 7 5 11-6-4-15-4-22 0z" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="11" y="16.5" width="26" height="5" rx="2.5" fill="#fff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle class="an a-swing" cx="35" cy="9" r="3.4" fill="#fff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.3" cy="24" r="1.4" fill="#3b1f27"/><circle cx="27.7" cy="24" r="1.4" fill="#3b1f27"/><path d="M20.5 28c2 2 5 2 7 0" fill="none" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="17" cy="27" r="1.8" fill="#ff9fb0"/><circle cx="31" cy="27" r="1.8" fill="#ff9fb0"/></symbol><symbol id="ic-members" viewBox="0 0 48 48"><g class="an a-bob"><circle cx="24" cy="15" r="6" fill="#ffd9b8" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 36c0-7 4-11 10-11s10 4 10 11z" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g><g class="an a-bob2"><circle cx="9.5" cy="23" r="4.6" fill="#ffd9b8" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M2 40c0-6 3-9 7.5-9s7.5 3 7.5 9z" fill="#2f9e7a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g><g class="an a-bob2"><circle cx="38.5" cy="23" r="4.6" fill="#ffd9b8" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M31 40c0-6 3-9 7.5-9s7.5 3 7.5 9z" fill="#4a8fe0" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M18.5 12.5c1-6 11-6 11 0z" fill="#fff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-crown" viewBox="0 0 48 48"><path d="M6 36 4 15l11 9 9-14 9 14 11-9-2 21z" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="6" y="36" width="36" height="6" rx="2" fill="#e8a91f" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="30" r="3" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="14" cy="31" r="2.2" fill="#4a8fe0"/><circle cx="34" cy="31" r="2.2" fill="#2f9e7a"/><circle class="an a-twinkle" cx="4" cy="13" r="2.6" fill="#fff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle class="an a-twinkle" cx="44" cy="13" r="2.6" fill="#fff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle class="an a-twinkle" cx="24" cy="8" r="2.6" fill="#fff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-wreath" viewBox="0 0 48 48"><g class="an a-spin"><circle cx="24" cy="24" r="15" fill="none" stroke="#1f6b4c" stroke-width="10"/><circle cx="24" cy="24" r="15" fill="none" stroke="#2f9e7a" stroke-width="6" stroke-dasharray="4 3"/><circle cx="12" cy="20" r="2" fill="#e0435a"/><circle cx="35" cy="14" r="2" fill="#e0435a"/><circle cx="36" cy="32" r="2" fill="#e0435a"/><circle cx="17" cy="35" r="2" fill="#e0435a"/></g><path d="M24 33l-8 8 4-1 2 4 2-7 2 7 2-4 4 1z" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 33l-6-6 8 0z" fill="#c8344b" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="33" r="3" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-history" viewBox="0 0 48 48"><path d="M24 12c-5-3-12-3-18-1v28c6-2 13-2 18 1 5-3 12-3 18-1V11c-6-2-13-2-18 1z" fill="#fff1d6" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 12v28" fill="none" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M6 11v28c6-2 13-2 18 1V12C19 9 12 9 6 11z" fill="#e0435a" opacity=".16"/><path d="M11 18c3-.8 6-.6 9 .6M11 24c3-.8 6-.6 9 .6M28 19c3-1.2 6-1.4 9-.6M28 25c3-1.2 6-1.4 9-.6" fill="none" stroke="#c8a77d" stroke-width="1.8" stroke-linecap="round"/><path class="an a-twinkle" d="M36 3l1.8 3.5 3.7.5-2.7 2.6.7 3.7-3.5-1.9-3.3 1.9.6-3.7-2.6-2.6 3.7-.5z" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-globe" viewBox="0 0 48 48"><ellipse cx="24" cy="41" rx="14" ry="3.4" fill="#8a5a3c" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 38h24v4H12z" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 28a14 14 0 1 1 28 0c0 5-3 9-4 10H14c-1-1-4-5-4-10z" transform="translate(0 -4)" fill="#d6e8ff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M16 33h16v-8l-8-6-8 6z" transform="translate(0 -4)" fill="#fff1d6" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M13 25 24 15l11 10z" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="21" y="25" width="6" height="8" fill="#8a5a3c"/><circle class="an a-snow" cx="15" cy="16" r="1.4" fill="#fff"/><circle class="an a-snow2" cx="33" cy="18" r="1.4" fill="#fff"/><circle class="an a-snow" cx="30" cy="11" r="1.2" fill="#fff"/></symbol><symbol id="ic-advent" viewBox="0 0 48 48"><rect x="5" y="9" width="38" height="33" rx="5" fill="#fff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M5 17h38V14a5 5 0 0 0-5-5H10a5 5 0 0 0-5 5z" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 5v8M34 5v8" fill="none" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="10" y="21" width="8" height="7" rx="1.6" fill="#ffd6dc" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="20" y="21" width="8" height="7" rx="1.6" fill="#c9f0df" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="30" y="21" width="8" height="7" rx="1.6" fill="#fff1c2" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="10" y="31" width="8" height="7" rx="1.6" fill="#d6e8ff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path class="an a-door" d="M20 31h8v7h-8z" fill="#3b1f27" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path class="an a-twinkle" d="M24 32.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z" fill="#f6c244"/><rect x="30" y="31" width="8" height="7" rx="1.6" fill="#e6dcff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-secret" viewBox="0 0 48 48"><rect x="7" y="21" width="34" height="21" rx="3" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="4" y="15" width="40" height="9" rx="3" fill="#ffd966" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M22 15h4v27h-4z" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path class="an a-bow" d="M24 15c-6-9-14-4-9 0 2 1.4 6 1.4 9 0zM24 15c6-9 14-4 9 0-2 1.4-6 1.4-9 0z" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="15" r="2.2" fill="#c8344b" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><g class="an a-bob"><circle cx="38" cy="8" r="6.2" fill="#fff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M35.6 6.8c0-3 4.8-3 4.8 0 0 2-2.4 2-2.4 3.6M38 13.2v.2" fill="none" stroke="#9b6fe0" stroke-width="2.2" stroke-linecap="round"/></g></symbol><symbol id="ic-ornament" viewBox="0 0 48 48"><path d="M20 8h8v4h-8z" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 8V3" fill="none" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="28" r="15" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10.8 22c8 3 18 3 26.4 0M10 30c9 3 19 3 28 0" fill="none" stroke="#fff" stroke-width="2.4" opacity=".85"/><path class="an a-twinkle" d="M24 19l1.6 3.4 3.6.5-2.6 2.6.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.6 3.6-.5z" fill="#f6c244"/><path d="M15 22a10 10 0 0 1 5-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/></symbol><symbol id="ic-game" viewBox="0 0 48 48"><path d="M12 14h24c5 0 8 4 9.2 10 1 5 1.8 11-1.6 12.4-3.6 1.5-5.6-3.4-8-6.4H12.4c-2.4 3-4.4 7.9-8 6.4C1 35 2 29 2.8 24 4 18 7 14 12 14z" fill="#2f9e7a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 22v8M8 26h8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="33" cy="22.5" r="2.4" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="38.6" cy="27" r="2.4" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle class="an a-twinkle" cx="24" cy="21" r="1.6" fill="#fff"/><circle class="an a-twinkle" cx="24" cy="27" r="1.6" fill="#fff"/><path d="M14 14c1-4 5-6 10-6s9 2 10 6" fill="none" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-radio" viewBox="0 0 48 48"><path d="M16 12 36 4" fill="none" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="36" cy="4" r="2" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="5" y="12" width="38" height="28" rx="6" fill="#9b6fe0" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="9" y="17" width="20" height="18" rx="4" fill="#efe6ff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><g class="an a-bob"><circle cx="19" cy="26" r="6" fill="#fff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="19" cy="26" r="2" fill="#3b1f27"/></g><circle cx="36" cy="20" r="3.4" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="36" cy="31" r="3.4" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path class="an a-note" d="M40 10v-5l5-1.2v5" fill="none" stroke="#3b1f27" stroke-width="2" stroke-linecap="round"/></symbol><symbol id="ic-party" viewBox="0 0 48 48"><path d="M6 42 14 18l16 16z" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 31l8 8M12 25l12 12" fill="none" stroke="#e0435a" stroke-width="2.6" stroke-linecap="round"/><g class="an a-pop"><path d="M26 8c0 5 6 5 6 10M34 14c0 4 5 4 5 8" fill="none" stroke="#2f9e7a" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="6" r="2.4" fill="#e0435a"/><circle cx="40" cy="12" r="2.4" fill="#4a8fe0"/><circle cx="42" cy="26" r="2.4" fill="#f6c244"/><rect x="22" y="16" width="5" height="3" rx="1" fill="#9b6fe0" transform="rotate(30 24 17)"/><rect x="36" y="31" width="5" height="3" rx="1" fill="#e0435a" transform="rotate(-30 38 32)"/></g></symbol><symbol id="ic-cupcake" viewBox="0 0 48 48"><path d="M10 26h28l-3.4 15a3 3 0 0 1-3 2.4H16.4a3 3 0 0 1-3-2.4z" fill="#e8a56b" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 28l1.4 13M24 28v13M31 28l-1.4 13" fill="none" stroke="#c9824a" stroke-width="2"/><path d="M8 27c0-6 4-9 8-9 1-5 5-8 8-8s7 3 8 8c4 0 8 3 8 9-3 3-7 3-10 0-2 3-8 3-10 0-3 3-9 3-12 0z" fill="#ffc2cc" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle class="an a-bob" cx="24" cy="8" r="3.4" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 4.6V2" fill="none" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path class="an a-flame" d="M24 1c-2 2-1 3.8 0 4.4 1-.6 2-2.4 0-4.4z" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-lucky" viewBox="0 0 48 48"><path d="M24 5 41 14v20L24 43 7 34V14z" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 14l17 9 17-9M24 23v20" fill="none" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 23v20L7 34V14z" fill="#e8a91f" opacity=".35"/><g class="an a-bob"><text x="24" y="38" font-family="Fredoka,Nunito,sans-serif" font-size="13" font-weight="700" text-anchor="middle" fill="#3b1f27" transform="translate(7 -8) scale(.7)">?</text></g><path class="an a-twinkle" d="M40 4l1.2 2.6 2.8.4-2 2 .5 2.8-2.5-1.4-2.5 1.4.5-2.8-2-2 2.8-.4z" fill="#fff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-live" viewBox="0 0 48 48"><path class="an a-wave" d="M9 14a22 22 0 0 0 0 20M39 14a22 22 0 0 1 0 20M14 18a14 14 0 0 0 0 12M34 18a14 14 0 0 1 0 12" fill="none" stroke="#e0435a" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="8" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle class="an a-beat" cx="24" cy="24" r="3" fill="#fff"/><rect x="9" y="36" width="30" height="9" rx="4.5" fill="#3b1f27"/><text x="24" y="43" font-family="Fredoka,Nunito,sans-serif" font-size="6.4" font-weight="700" text-anchor="middle" fill="#fff">AO VIVO</text></symbol><symbol id="ic-gallery" viewBox="0 0 48 48"><g class="an a-tilt"><rect x="7" y="7" width="34" height="38" rx="3" fill="#fff" transform="rotate(-4 24 26)" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="11" y="11" width="26" height="24" rx="2" fill="#bfe0ff" transform="rotate(-4 24 26)" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><g transform="rotate(-4 24 26)"><path d="M11 35l9-11 7 7 4-4 6 8z" fill="#2f9e7a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M11 35l9-11 5 6z" fill="#1f6b4c" opacity=".35"/><circle cx="31" cy="17" r="3.4" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g></g><rect x="17" y="3" width="14" height="6" rx="1" fill="#ffb3c0" opacity=".9" transform="rotate(-4 24 6)"/></symbol><symbol id="ic-tv" viewBox="0 0 48 48"><path d="M16 4l8 8 8-8" fill="none" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="5" y="12" width="38" height="28" rx="6" fill="#2f9e7a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="9" y="16" width="25" height="20" rx="3.5" fill="#1d2e3f" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path class="an a-pulse" d="M18 21v10l9-5z" fill="#fff"/><circle cx="38.5" cy="22" r="2.2" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="38.5" cy="30" r="2.2" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 40v3M34 40v3" fill="none" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-headset" viewBox="0 0 48 48"><path d="M8 28V22a16 16 0 0 1 32 0v6" fill="none" stroke="#3b1f27" stroke-width="6" stroke-linecap="round"/><path d="M8 28V22a16 16 0 0 1 32 0v6" fill="none" stroke="#4a8fe0" stroke-width="2.6" stroke-linecap="round"/><rect x="4" y="25" width="9" height="14" rx="4" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="35" y="25" width="9" height="14" rx="4" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M39 39c0 4-4 6-9 6" fill="none" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle class="an a-bob" cx="28" cy="45" r="2.6" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle class="an a-pop" cx="24" cy="12" r="3.2" fill="#fff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-search" viewBox="0 0 48 48"><circle cx="20" cy="20" r="13" fill="#e8f3ff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 16a9 9 0 0 1 6-5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M30 30l11 11" fill="none" stroke="#3b1f27" stroke-width="7" stroke-linecap="round"/><path d="M30 30l11 11" fill="none" stroke="#e0435a" stroke-width="3.4" stroke-linecap="round"/><path class="an a-twinkle" d="M36 6l1.4 3 3.2.4-2.4 2.2.6 3.2-2.8-1.6-2.8 1.6.6-3.2-2.4-2.2 3.2-.4z" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-note" viewBox="0 0 48 48"><path d="M18 36V10l22-5v26" fill="none" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 17l22-5" fill="none" stroke="#3b1f27" stroke-width="5"/><path d="M18 17l22-5" fill="none" stroke="#9b6fe0" stroke-width="2.6"/><ellipse cx="13" cy="36" rx="7" ry="5.4" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="35" cy="31" rx="7" ry="5.4" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-moon" viewBox="0 0 48 48"><path d="M32 6a18 18 0 1 0 10 28A15 15 0 0 1 32 6z" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path class="an a-twinkle" d="M38 8l1.4 3 3.2.4-2.4 2.2.6 3.2-2.8-1.6-2.8 1.6.6-3.2-2.4-2.2 3.2-.4z" fill="#fff" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="18" cy="24" r="2.2" fill="#e8a91f"/><circle cx="24" cy="34" r="3" fill="#e8a91f"/></symbol><symbol id="ic-sun" viewBox="0 0 48 48"><g class="an a-spin"><path d="M24 3v6M24 39v6M3 24h6M39 24h6M9 9l4 4M35 35l4 4M9 39l4-4M35 13l4-4" fill="none" stroke="#e8a91f" stroke-width="3.4" stroke-linecap="round"/></g><circle cx="24" cy="24" r="10" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="20.5" cy="22" r="1.4" fill="#3b1f27"/><circle cx="27.5" cy="22" r="1.4" fill="#3b1f27"/><path d="M20.5 27c2 2 5 2 7 0" fill="none" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-bell" viewBox="0 0 48 48"><g class="an a-swing"><path d="M24 6c-8 0-11 6-11 14 0 7-4 9-4 12h30c0-3-4-5-4-12 0-8-3-14-11-14z" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 12c-3 3-4 7-4 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/><circle cx="24" cy="38" r="4" fill="#e8a91f" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="5.5" r="2.4" fill="#e8a91f" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M16 14l8 4 8-4-3 7-5-3-5 3z" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-close" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#ffd6dc" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 17l14 14M31 17 17 31" fill="none" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></symbol><symbol id="ic-more" viewBox="0 0 48 48"><rect class="an a-bob" x="6" y="6" width="16" height="16" rx="5" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2"/><rect class="an a-bob2" x="26" y="6" width="16" height="16" rx="5" fill="#f6c244" stroke="#3b1f27" stroke-width="2.2"/><rect class="an a-bob2" x="6" y="26" width="16" height="16" rx="5" fill="#2f9e7a" stroke="#3b1f27" stroke-width="2.2"/><rect class="an a-bob" x="26" y="26" width="16" height="16" rx="5" fill="#4a8fe0" stroke="#3b1f27" stroke-width="2.2"/></symbol></svg>
-<noscript><style>.loader{display:none!important}[data-reveal]{opacity:1!important;translate:none!important}</style></noscript>
-<div aria-label="Carregando a Família Royal" aria-live="polite" class="loader" id="royal-loader" role="status">
-<canvas aria-hidden="true" class="ld-snow" id="ld-snow"></canvas>
-<div aria-hidden="true" class="ld-sky"><span class="ld-moon"></span><span class="ld-shoot s1"></span><span class="ld-shoot s2"></span></div>
-<div aria-hidden="true" class="ld-hills" id="ld-hills"></div>
-<div class="ld-center">
-<div aria-hidden="true" class="ld-crest"><span class="ld-ring r1"></span><span class="ld-ring r2"></span><span class="ld-glow"></span><img alt="" height="120" src="/assets/royal-christmas/royal-crest-natal.svg" width="120"/><i class="ld-sp a">✦</i><i class="ld-sp b">✧</i><i class="ld-sp c">✦</i></div>
-<p class="ld-kicker">Vila de Natal 2026</p>
-<h1 aria-label="Família Royal" class="ld-title" id="ld-title">Família Royal</h1>
-<div aria-hidden="true" class="ld-lights" id="ld-lights"></div>
-<p class="ld-tip" id="ld-tip">Acendendo as luzinhas…</p>
-<p class="ld-pct"><b id="ld-pct">0</b>%</p>
-</div>
-<button class="ld-skip" id="ld-skip" type="button">Pular</button>
-</div>
-<a class="skip-link" href="#principal">Pular para o conteúdo</a>
-<div aria-hidden="true" class="snowfall" id="snowfall"></div>
-<div aria-atomic="false" aria-live="polite" id="toast-stack"></div>
+<body>
+  <div class="bg-snow" aria-hidden="true"></div>
 
-<header class="header" id="header">
-<div aria-hidden="true" class="hdr-skin"><i class="hdr-stripe"></i><i class="hdr-scallop"></i></div>
-<div aria-hidden="true" class="hdr-fly" id="hdr-fly"></div>
-<div aria-hidden="true" class="garland" id="garland"></div>
-<div class="scroll-line" aria-hidden="true"><span id="scroll-line"></span></div>
-<div class="nav-bar">
-<a aria-label="Família Royal, início" class="brand" href="#inicio"><span class="brand-badge"><img alt="" height="44" src="/assets/royal-christmas/royal-crest-natal.svg" width="44"/><svg aria-hidden="true" class="brand-hat" viewBox="0 0 48 40"><path d="M6 30C8 12 22 3 40 8c4 1 5 9 1 22z" fill="#e0435a" stroke="#3b1f27" stroke-width="2.2" stroke-linejoin="round"/><path d="M30 6c6 0 10 4 11 11-4-5-7-7-11-11z" fill="#c8344b"/><rect x="3" y="27" width="40" height="9" rx="4.5" fill="#fff" stroke="#3b1f27" stroke-width="2.2"/><circle class="hat-pom" cx="40" cy="8" r="5" fill="#fff" stroke="#3b1f27" stroke-width="2.2"/></svg></span><span class="brand-name">Família Royal <svg aria-hidden="true" class="brand-heart"><use href="#i-heart"></use></svg></span></a>
-<nav aria-label="Menu principal" class="nav-links dock" id="nav-links">
-<span aria-hidden="true" class="nav-ind" id="nav-ind"></span>
-<a data-tab="inicio" href="#inicio"><i class="ni"><svg class="ico"><use href="#ic-home"></use></svg></i><span class="nl">Início</span></a>
-<button aria-expanded="false" aria-haspopup="true" data-mega="familia" data-tab="familia" type="button"><i class="ni"><svg class="ico"><use href="#ic-family"></use></svg></i><span class="nl">Família</span><b class="caret"></b></button>
-<button aria-expanded="false" aria-haspopup="true" data-mega="natal" data-tab="natal" type="button"><i class="ni"><svg class="ico"><use href="#ic-tree"></use></svg></i><span class="nl">Vila</span><em class="nav-new">novo</em><b class="caret"></b></button>
-<a data-tab="cartoes" href="#cartoes"><i class="ni"><svg class="ico"><use href="#ic-mail"></use></svg></i><span class="nl">Correio</span></a>
-<button aria-expanded="false" aria-haspopup="true" data-mega="comunidade" data-tab="comunidade" type="button"><i class="ni"><svg class="ico"><use href="#ic-bubble"></use></svg></i><span class="nl">Comunidade</span><b class="caret"></b></button>
-<a data-tab="perfil" href="#meu-perfil"><i class="ni"><svg class="ico"><use href="#ic-profile"></use></svg></i><span class="nl">Perfil</span></a>
-</nav>
-<div class="header-actions">
-<button aria-label="Buscar no site" class="icon-btn" id="search-open" title="Buscar (Ctrl + K)" type="button"><svg class="ico"><use href="#ic-search"></use></svg></button>
-<button aria-label="Ligar a Rádio Royal" aria-pressed="false" class="icon-btn" id="radio-toggle" title="Rádio Royal" type="button"><svg class="ico"><use href="#ic-note"></use></svg></button>
-<button aria-label="Alternar modo noite" aria-pressed="false" class="icon-btn" id="theme-toggle" title="Modo Noite Feliz" type="button"><svg class="ico"><use href="#ic-moon"></use></svg></button>
-<div class="notif-wrap"><button aria-label="Ver notificações" class="icon-btn" id="notifications-toggle" title="Notificações" type="button"><svg class="ico"><use href="#ic-bell"></use></svg><span class="notif-count" hidden="" id="notif-count"></span></button><div class="notification-panel" hidden="" id="notifications-panel"></div></div><button aria-label="Abrir Floquinho IA" aria-expanded="false" class="icon-btn pet-launch" id="helper-open" title="Floquinho IA" type="button"><span class="head-pet" data-floq=""></span><span class="helper-dot" aria-hidden="true"></span></button>
-<a class="btn btn-red head-login" href="/auth/discord" id="nav-login">Entrar com Discord <svg><use href="#i-arrow"></use></svg></a>
-<button aria-controls="nav-links" aria-expanded="false" aria-label="Abrir menu" class="icon-btn nav-toggle" id="nav-toggle" type="button"><svg><use href="#i-menu"></use></svg></button>
-</div>
-</div>
-<div aria-label="Atalhos do menu" class="mega" data-open="" hidden="" id="mega" role="dialog">
-<div class="mega-in">
-<div class="msec" data-sec="familia"><p class="mega-title"><b>Família</b><small>Conheça quem faz a Royal acontecer</small></p><div class="mgrid"><a class="mtile" href="#membros" style="--tc:#e0435a"><i class="mi"><svg class="ico"><use href="#ic-members"></use></svg></i><span><b>Integrantes</b><small>Todo mundo da Royal</small></span></a><a class="mtile" href="#equipe" style="--tc:#d69a1e"><i class="mi"><svg class="ico"><use href="#ic-crown"></use></svg></i><span><b>Equipe</b><small>Quem cuida da casa</small></span></a><a class="mtile" href="#circulo" style="--tc:#e0435a"><i class="mi"><svg class="ico"><use href="#ic-wreath"></use></svg></i><span><b>Círculo Royal</b><small>Benefícios da Família</small></span></a><a class="mtile" href="#historia" style="--tc:#1f6b4c"><i class="mi"><svg class="ico"><use href="#ic-history"></use></svg></i><span><b>Nossa história</b><small>Desde 28.01.2026</small></span></a></div></div>
-<div class="msec" data-sec="natal"><p class="mega-title"><b>Vila de Natal</b><small>Tudo da temporada num só lugar</small></p><div class="mgrid"><a class="mtile" href="#natal" style="--tc:#1f6b4c"><i class="mi"><svg class="ico"><use href="#ic-globe"></use></svg></i><span><b>Entrada da Vila</b><small>Todas as atrações</small></span></a><a class="mtile" href="#advento" style="--tc:#e0435a"><i class="mi"><svg class="ico"><use href="#ic-advent"></use></svg></i><span><b>Advento</b><small>Uma janelinha por dia</small></span></a><a class="mtile" href="#amigo-secreto" style="--tc:#d69a1e"><i class="mi"><svg class="ico"><use href="#ic-secret"></use></svg></i><span><b>Amigo secreto</b><small>Sorteio com link secreto</small></span></a><a class="mtile" href="#arvore" style="--tc:#2f9e7a"><i class="mi"><svg class="ico"><use href="#ic-ornament"></use></svg></i><span><b>Minha árvore</b><small>Pendure e acenda</small></span></a><a class="mtile" href="#jogos" style="--tc:#3c7ed6"><i class="mi"><svg class="ico"><use href="#ic-game"></use></svg></i><span><b>Jogos</b><small>Trenó, quiz e memória</small></span></a><button class="mtile" data-radio="" style="--tc:#8a5cd6" type="button"><i class="mi"><svg class="ico"><use href="#ic-radio"></use></svg></i><span><b>Rádio Royal</b><small>Caixinha de música</small></span></button></div></div>
-<div class="msec" data-sec="comunidade"><p class="mega-title"><b>Comunidade</b><small>O que está acontecendo na Royal</small></p><div class="mgrid"><a class="mtile" href="#eventos" style="--tc:#e0435a"><i class="mi"><svg class="ico"><use href="#ic-party"></use></svg></i><span><b>Eventos</b><small>Confirme presença</small></span></a><a class="mtile" href="#mural" style="--tc:#d69a1e"><i class="mi"><svg class="ico"><use href="#ic-cupcake"></use></svg></i><span><b>Diário e aniversários</b><small>Avisos da Família</small></span></a><a class="mtile" href="#lucky" style="--tc:#1f6b4c"><i class="mi"><svg class="ico"><use href="#ic-lucky"></use></svg></i><span><b>Lucky Block</b><small>Edição de Natal</small></span></a><a class="mtile" href="#ao-vivo" style="--tc:#e0435a"><i class="mi"><svg class="ico"><use href="#ic-live"></use></svg></i><span><b>Lucky ao vivo</b><small>Quem ganhou o quê</small></span></a><a class="mtile" href="#galeria" style="--tc:#3c7ed6"><i class="mi"><svg class="ico"><use href="#ic-gallery"></use></svg></i><span><b>Galeria</b><small>Fotos e artes</small></span></a><a class="mtile" href="#royal-tv" style="--tc:#2f9e7a"><i class="mi"><svg class="ico"><use href="#ic-tv"></use></svg></i><span><b>Royal TV</b><small>Vídeos da Família</small></span></a></div></div>
-<div class="msec msec-mais" data-sec="mais"><p class="mega-title"><b>Mais</b><small>Conta e atalhos</small></p><div class="mgrid"><a class="mtile" href="#meu-perfil" style="--tc:#e0435a"><i class="mi"><svg class="ico"><use href="#ic-profile"></use></svg></i><span><b>Meu perfil</b><small>Sua identidade Royal</small></span></a><a class="mtile" href="https://discord.gg/EfRaFAXgHb" style="--tc:#3c7ed6"><i class="mi"><svg class="ico"><use href="#ic-headset"></use></svg></i><span><b>Discord</b><small>Entrar na Royal</small></span></a><button class="mtile" data-open-search="" style="--tc:#d69a1e" type="button"><i class="mi"><svg class="ico"><use href="#ic-search"></use></svg></i><span><b>Buscar</b><small>Ctrl + K em qualquer lugar</small></span></button></div></div>
-</div></div>
-</header>
-<nav aria-label="Menu do celular" class="mobile-dock" id="mobile-dock">
-<span aria-hidden="true" class="dock-ind" id="dock-ind"></span>
-<a data-tab="inicio" href="#inicio"><svg class="ico"><use href="#ic-home"></use></svg><span>Início</span></a>
-<button data-mega="familia" data-tab="familia" type="button"><svg class="ico"><use href="#ic-family"></use></svg><span>Família</span></button>
-<button data-mega="natal" data-tab="natal" type="button"><svg class="ico"><use href="#ic-tree"></use></svg><span>Vila</span></button>
-<a data-tab="cartoes" href="#cartoes"><svg class="ico"><use href="#ic-mail"></use></svg><span>Correio</span></a>
-<button data-mega="all" data-tab="comunidade" type="button"><svg class="ico"><use href="#ic-more"></use></svg><span>Mais</span></button>
-</nav>
+  <div class="loading-screen" id="loading-screen" aria-hidden="true">
+    <div class="loading-card">
+      <img src="/assets/royal-christmas/site-banners/loading-banner.svg" alt="Carregando portal" />
+      <h1>Portal de Natal da Família ROYAL</h1>
+      <p>Preparando banners, cartinhas, lucky blocks e todas as áreas especiais da temporada.</p>
+      <div class="loading-bar"><span></span></div>
+    </div>
+  </div>
 
-<main id="principal">
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#inicio">
+        <img src="/assets/royal-christmas/royal-crest-natal.svg" alt="Brasão oficial da Família Royal" />
+        <div>
+          <h1>Família ROYAL</h1>
+          <small>Portal de Natal · Edição 2026</small>
+        </div>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Abrir menu">☰</button>
+      <nav class="nav" id="site-nav">
+        <a href="#inicio"><img src="/assets/royal-christmas/site-icons/home.svg" alt="" />Início</a>
+        <a href="#membros"><img src="/assets/royal-christmas/site-icons/family.svg" alt="" />Família</a>
+        <a href="#lucky"><img src="/assets/royal-christmas/site-icons/lucky.svg" alt="" />Lucky</a>
+        <a href="#cartoes"><img src="/assets/royal-christmas/site-icons/cards.svg" alt="" />Cartinhas</a>
+        <a href="#royal-tv"><img src="/assets/royal-christmas/site-icons/tv.svg" alt="" />Royal TV</a>
+        <a href="#galeria"><img src="/assets/royal-christmas/site-icons/gallery.svg" alt="" />Galeria</a>
+        <a href="#perfis"><img src="/assets/royal-christmas/site-icons/profile.svg" alt="" />Perfis</a>
+        <a href="#equipe"><img src="/assets/royal-christmas/site-icons/staff.svg" alt="" />Equipe</a>
+      </nav>
+    </div>
+  </header>
 
-<!-- ============ INÍCIO ============ -->
-<section aria-labelledby="hero-heading" class="hero" id="inicio">
-<div aria-hidden="true" class="hero-grid-bg"></div>
-<div class="wrap hero-layout">
-<div class="hero-text">
-<p class="hello hand">Olá, bem-vindo(a) à</p>
-<h1 id="hero-heading"><span class="h-red">Família</span><span class="h-ink">Royal <svg aria-hidden="true" class="h-heart"><use href="#i-heart"></use></svg></span></h1>
-<p class="tag-pill">Família <i>•</i> Amizade <i>•</i> Natal 2026</p>
-<p class="hero-sub">Uma comunidade unida por amizade, respeito e muita história. Neste Natal, o portal ficou ainda mais vivo: novas cartinhas, banner oficial, trilha lo-fi, atalhos mais criativos e o Floquinho IA para ajudar quem chegar por aqui.</p>
-<div class="hero-cta"><a class="btn btn-red btn-lg" href="#membros">Conheça a família <svg><use href="#i-arrow"></use></svg></a><a class="btn btn-line btn-lg" href="#natal">Entrar na Vila <svg><use href="#i-snow"></use></svg></a></div>
-<div class="hero-stats"><div><strong id="stat-members">—</strong><span>membros oficiais</span></div><div><strong id="stat-staff">—</strong><span>na equipe</span></div><div><strong id="stat-days">—</strong><span>dias para o Natal</span></div></div>
-</div>
-<div class="hero-visual">
-<div aria-hidden="true" class="hero-blob"></div>
-<figure class="hero-frame"><img alt="Bruna, anfitriã da Família Royal, em um cenário natalino" fetchpriority="high" height="393" src="/assets/royal-christmas/bruna-hero.webp" width="1122"/></figure>
-<div class="sticky s1 hand">Feliz<br/>Natal!<br/><svg aria-hidden="true"><use href="#i-heart"></use></svg></div>
-<div class="sticky s2 hand">Rumo<br/>a 2027 ✦</div>
-<div class="hero-badge"><img alt="Brasão especial da Família Royal" src="/assets/royal-christmas/royal-crest-deluxe-256.png"/><span>edição<b>Natal 2026</b></span></div>
-<aside class="hw hw-quest glass"><span class="hw-k">Missão de hoje</span><b id="hw-quest-title">Abra a janelinha do dia</b><div class="hw-bar"><span id="hw-quest-bar"></span></div><small id="hw-quest-sub">Dia 1 de 24 do Advento</small><a class="hw-link" href="#advento">Abrir <svg><use href="#i-arrow"></use></svg></a></aside>
-<aside class="hw hw-radio glass"><button aria-pressed="false" class="hw-play" id="hw-radio" type="button" aria-label="Ligar a Rádio Royal"><svg><use href="#i-play"></use></svg></button><span><span class="hw-k">Rádio Royal</span><b id="hw-radio-name">Caixinha de música</b></span><span aria-hidden="true" class="eq"><i></i><i></i><i></i></span></aside>
-<aside class="hw hw-quick glass"><a aria-label="Cartões" href="#cartoes" title="Correio"><svg><use href="#i-mail"></use></svg></a><a aria-label="Árvore" href="#arvore" title="Árvore"><svg><use href="#i-tree"></use></svg></a><a aria-label="Jogos" href="#jogos" title="Jogos"><svg><use href="#i-game"></use></svg></a><a aria-label="Amigo secreto" href="#amigo-secreto" title="Amigo secreto"><svg><use href="#i-gift"></use></svg></a></aside>
-<div class="hero-floq" data-floq=""></div>
-<span aria-hidden="true" class="twinkle t1">✦</span><span aria-hidden="true" class="twinkle t2">✧</span><span aria-hidden="true" class="twinkle t3">✦</span>
-</div>
-</div>
-<a class="scroll-hint hand" href="#contagem">Desça para explorar <svg aria-hidden="true"><use href="#i-arrow"></use></svg></a>
-<div class="wrap quick-row">
-<a class="quick-card" href="#membros" style="--c:var(--blush)"><span class="q-icon"><svg><use href="#i-users"></use></svg></span><span><b>Nossa família</b><small>Conheça quem faz a Royal acontecer.</small></span><svg class="q-arrow"><use href="#i-arrow"></use></svg></a>
-<a class="quick-card" href="#advento" style="--c:var(--mint)"><span class="q-icon"><svg><use href="#i-cal"></use></svg></span><span><b>Advento</b><small>Uma janelinha nova todo dia.</small></span><svg class="q-arrow"><use href="#i-arrow"></use></svg></a>
-<a class="quick-card" href="#amigo-secreto" style="--c:var(--butter)"><span class="q-icon"><svg><use href="#i-gift"></use></svg></span><span><b>Amigo secreto</b><small>Sorteie e envie os links.</small></span><svg class="q-arrow"><use href="#i-arrow"></use></svg></a>
-<a class="quick-card" href="#cartoes" style="--c:var(--sky)"><span class="q-icon"><svg><use href="#i-mail"></use></svg></span><span><b>Cartões</b><small>Crie um cartão e baixe.</small></span><svg class="q-arrow"><use href="#i-arrow"></use></svg></a>
-<a class="quick-card" href="#jogos" style="--c:var(--lilac)"><span class="q-icon"><svg><use href="#i-game"></use></svg></span><span><b>Jogos</b><small>Trenó, quiz e memória.</small></span><svg class="q-arrow"><use href="#i-arrow"></use></svg></a>
-<button class="quick-card quick-card-help" data-open-helper type="button" style="--c:var(--mint)"><span class="q-icon"><span data-floq=""></span></span><span><b>Floquinho IA</b><small>Pergunte e receba ajuda no portal.</small></span><svg class="q-arrow"><use href="#i-arrow"></use></svg></button>
-</div>
-</section>
+  <main>
+    <section class="hero" id="inicio">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="kicker">Natal criativo • Portal reformulado</span>
+          <h2>Uma nova casa <em>ROYAL</em> para viver o Natal.</h2>
+          <p>O site foi reformulado com um visual mais natalino, moderno e vivo. Agora a Família tem áreas mais claras, banners próprios, ícones exclusivos, novas abas criativas e um correio natalino com envio pelo site.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#cartoes">Abrir cartinhas</a>
+            <a class="btn btn-secondary" href="#lucky">Ver Lucky Blocks</a>
+          </div>
+          <div class="chips" style="margin-top:18px">
+            <span class="chip gold">Sem calendário</span>
+            <span class="chip">Sem assistente IA</span>
+            <span class="chip">Novo visual PC + Mobile</span>
+          </div>
+        </div>
+        <div class="hero-card">
+          <img class="main-banner" src="/assets/royal-christmas/familia.webp" alt="Banner oficial natalino da Família Royal" />
+          <div class="hero-badge">
+            <img src="/assets/royal-christmas/royal-crest-natal.svg" alt="" />
+            <div><b>Bruna em destaque</b><span>personagem principal do portal</span></div>
+          </div>
+          <img class="bruna-shot" src="/assets/royal-christmas/bruna-hero.webp" alt="Bruna em destaque no portal" />
+        </div>
+      </div>
+    </section>
 
-<section class="season-spotlight" id="destaque-natal"><div class="wrap season-grid">
-<figure class="season-banner">
-<img alt="Banner especial da Família Royal no Natal de 2026" loading="lazy" src="/assets/royal-christmas/royal-family-banner-2026.webp"/>
-<div class="season-badge"><img alt="" src="/assets/royal-christmas/royal-crest-deluxe-256.png"/><span><b>Banner oficial da temporada</b><small>Família Royal · Natal 2026</small></span></div>
-<figcaption class="season-overlay"><div><h3>Nova identidade visual para a temporada</h3><p>Agora o portal ganhou um banner oficial, um novo brasão natalino e uma apresentação mais forte, inspirados na identidade visual da Família, para reforçar ainda mais a presença do servidor.</p></div><div class="season-actions"><a class="btn btn-red" href="#cartoes">Criar cartinha</a><a class="btn btn-line" href="#lucky">Ver Lucky Blocks</a></div></figcaption>
-</figure>
-<div class="season-copy">
-<span class="kicker">Atualização do portal</span>
-<h2>Mais presença, mais criatividade e mais clima de Natal.</h2>
-<p>Reforcei a cara do site com melhorias visuais e funções novas para dar mais valor à experiência da Família Royal.</p>
-<ul class="season-list">
-<li><i>01</i><div><b>Correio renovado</b><span>Novos modelos de cartinha, sugestões de mensagem num estilo mais Royal e envio mais integrado ao Discord.</span></div></li>
-<li><i>02</i><div><b>Rádio em versão lo-fi</b><span>Trilhas mais suaves para combinar com navegação, leitura e momentos de comunidade.</span></div></li>
-<li><i>03</i><div><b>Floquinho IA</b><span>Um pet natalino interativo para orientar usuários e levar direto às áreas mais importantes.</span></div></li>
-</ul>
-<button class="btn btn-line helper-launch" data-open-helper type="button">Abrir o Floquinho IA <svg><use href="#i-arrow"></use></svg></button>
-</div>
-</div></section>
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Mapa do portal</span>
+            <h3>Novas áreas e <em style="color:var(--gold);font-style:normal">opções criativas</em>.</h3>
+            <p>As antigas áreas poluídas deram lugar a blocos mais claros, com ícones próprios e visual coerente com o tema de Natal da Família.</p>
+          </div>
+        </div>
+        <div class="quick-grid" id="quick-grid"></div>
+      </div>
+    </section>
 
-<section aria-labelledby="countdown-heading" class="count-zone" id="contagem">
-<div class="wrap count-top">
-<p class="kicker">Contagem regressiva</p>
-<h2 class="count-title" id="countdown-heading"><span id="countdown-label">Falta pouco.</span><br/><span id="countdown-sub">Para o Natal.</span></h2>
-<div aria-live="off" class="countdown" id="countdown"><div><b data-cd="d">00</b><small>dias</small></div><div><b data-cd="h">00</b><small>horas</small></div><div><b data-cd="m">00</b><small>min</small></div><div><b data-cd="s">00</b><small>seg</small></div></div>
-</div>
-<div aria-hidden="true" class="count-scene"><div class="count-hills"><svg viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 Q150 20 320 56 T640 52 T960 50 T1200 44 V140 H0Z" fill="var(--hill-b)"/><path d="M0 100 Q200 60 400 92 T800 88 T1200 80 V140 H0Z" fill="var(--hill-a)"/><g fill="var(--pine)"><path d="M120 92 l14 -34 l14 34Z"/><path d="M142 92 l12 -28 l12 28Z"/><path d="M1020 88 l13 -32 l13 32Z"/><path d="M1044 88 l10 -24 l10 24Z"/></g></svg></div><div class="count-floq" data-floq=""></div><span class="count-bubble"><svg><use href="#i-heart"></use></svg></span></div>
-<div class="wrap ask-wrap"><button class="ask-bar" data-open-search="" type="button"><svg><use href="#i-spark"></use></svg><span>Pergunte ao Floquinho… <small>amigo secreto, cartões, Bruna, eventos</small></span><kbd>Ctrl K</kbd><span class="ask-go"><svg><use href="#i-arrow"></use></svg></span></button></div>
-<div class="festive-band">
-<div aria-hidden="true" class="band-wave"><svg viewBox="0 0 1200 40" preserveAspectRatio="none"><path d="M0 40 V20 Q75 0 150 20 T300 20 T450 20 T600 20 T750 20 T900 20 T1050 20 T1200 20 V40Z" fill="var(--red)"/></svg></div>
-<div class="wrap"><p class="band-kicker">Feito para a temporada</p>
-<div class="band-grid">
-<a class="band-card" href="#advento"><svg><use href="#i-cal"></use></svg><div><b>Abra a janelinha</b><p>Hoje tem surpresa no Calendário do Advento.</p><span>Abrir agora →</span></div></a>
-<a class="band-card" href="#amigo-secreto"><svg><use href="#i-gift"></use></svg><div><b>Sorteie o amigo secreto</b><p>Cada pessoa recebe um link só dela.</p><span>Organizar →</span></div></a>
-<a class="band-card" href="#cartoes"><svg><use href="#i-mail"></use></svg><div><b>Mande um cartão</b><p>Monte, baixe e poste no Discord.</p><span>Criar cartão →</span></div></a>
-</div></div>
-</div>
-</section>
+    <section class="section" id="membros">
+      <div class="wrap">
+        <div class="section-banner">
+          <img src="/assets/royal-christmas/site-banners/hero-banner.svg" alt="Banner principal do portal de Natal" />
+          <div class="overlay">
+            <h4>Família em primeiro lugar.</h4>
+            <p>A base do portal continua sendo as pessoas. A seção da Família agora destaca os membros de maneira mais limpa, legível e visualmente alinhada com o resto do site.</p>
+          </div>
+        </div>
+        <div class="section-head" style="margin-top:18px">
+          <div>
+            <span class="kicker">Membros da Família</span>
+            <h3>Quem faz parte da <em style="color:var(--gold);font-style:normal">Royal</em>.</h3>
+            <p>Selecionamos alguns integrantes para o portal. A listagem completa pode continuar sendo expandida depois, mas a base visual já fica pronta e organizada.</p>
+          </div>
+        </div>
+        <div class="members-grid" id="members-grid"></div>
+      </div>
+    </section>
 
-<section class="section home-live" id="home-live"><div class="wrap home-live-inner card-soft">
-<div><span class="kicker"><i class="live-dot"></i> Direto do Discord</span><h2>Royal <em>ao vivo.</em></h2><p id="home-live-status">Conectando às conquistas da Família…</p></div>
-<div class="home-live-items" id="home-live-items"></div>
-<a class="btn btn-red" href="#ao-vivo">Ver todas <svg><use href="#i-arrow"></use></svg></a>
-</div></section>
+    <section class="section" id="lucky">
+      <div class="wrap split">
+        <div>
+          <div class="section-head">
+            <div>
+              <span class="kicker">Lucky Blocks</span>
+              <h3>Painel com mais <em style="color:var(--gold);font-style:normal">presença</em>.</h3>
+              <p>A área das lucky blocks ganhou um bloco próprio, pensado para banners, avisos, premiações e futuras integrações com os dados do bot.</p>
+            </div>
+          </div>
+          <div class="feature-card">
+            <div class="chips"><span class="chip gold">O que mudou</span><span class="chip">Mais foco visual</span></div>
+            <p>- Área separada para destaques e futuras notificações do site.</p>
+            <p>- Visual alinhado ao banner oficial da Família.</p>
+            <p>- Espaço preparado para exibir premiações e destaques da temporada.</p>
+            <p>- Melhor leitura tanto no PC quanto no celular.</p>
+          </div>
+        </div>
+        <div class="section-banner">
+          <img src="/assets/royal-christmas/site-banners/lucky-banner.svg" alt="Banner da Lucky Block" />
+          <div class="overlay">
+            <h4>Lucky Block Experience</h4>
+            <p>Uma seção pronta para crescer com anúncios, destaques e conquistas da comunidade.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<section class="join-section" id="entrar"><div class="wrap join-card">
-<img alt="A Família Royal reunida no Natal" loading="lazy" src="/assets/royal-christmas/familia.webp"/>
-<div><span class="kicker">O próximo capítulo é seu</span><h2>Puxe uma cadeira, <em>a casa é sua.</em></h2><p>Novas amizades, eventos e uma história para construir juntos. Conheça a Royal no Discord.</p><ol class="join-steps"><li>Entre no Discord</li><li>Conheça a galera</li><li>Conquiste seu lugar</li></ol><a class="btn btn-red btn-lg" href="https://discord.gg/EfRaFAXgHb" rel="noopener noreferrer" target="_blank">Entrar no Discord <svg><use href="#i-arrow"></use></svg></a></div>
-</div></section>
+    <section class="section" id="cartoes">
+      <div class="wrap">
+        <div class="section-banner">
+          <img src="/assets/royal-christmas/site-banners/cards-banner.svg" alt="Banner do correio natalino" />
+          <div class="overlay">
+            <h4>Correio Natalino</h4>
+            <p>Novos modelos de cartinha, envio pelo site e mensagem mais Royal para o servidor e para DM.</p>
+          </div>
+        </div>
+        <div class="section-head" style="margin-top:18px">
+          <div>
+            <span class="kicker">Cartinhas</span>
+            <h3>Envie uma mensagem <em style="color:var(--gold);font-style:normal">do seu jeito</em>.</h3>
+            <p id="composer-note">Faça login no portal para pesquisar membros e enviar cartinhas pelo site.</p>
+          </div>
+        </div>
+        <div class="split">
+          <div class="card-composer">
+            <div class="form-grid">
+              <div class="field">
+                <label for="card-template">Modelo da cartinha</label>
+                <select id="card-template">
+                  <option value="royal">Dourado Royal</option>
+                  <option value="aurora">Aurora de Inverno</option>
+                  <option value="carta">Carta Elegante</option>
+                  <option value="vila">Vila Nevada</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="card-mode">Destino</label>
+                <select id="card-mode">
+                  <option value="canal">Postar no canal de cartinhas</option>
+                  <option value="dm">Mandar direto na DM</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="member-search">Escolha quem vai receber</label>
+                <input id="member-search" type="search" placeholder="Digite o nome de um membro da Família" />
+                <div class="search-results" id="search-results"></div>
+              </div>
+              <div class="field">
+                <label for="card-signature">Assinatura</label>
+                <input id="card-signature" type="text" maxlength="40" value="Bruna" />
+              </div>
+              <div class="field">
+                <label for="card-anonymous">Modo de envio</label>
+                <div class="radio-box">
+                  <label class="radio-option"><input id="card-anonymous" type="checkbox" /> Enviar de forma anônima</label>
+                </div>
+              </div>
+              <div class="field full">
+                <label for="card-message">Mensagem da cartinha</label>
+                <textarea id="card-message" maxlength="600">Que o seu Natal seja leve, bonito e cheio de momentos especiais. A casa Royal deseja carinho, amizade e muita paz para você ❤️</textarea>
+                <small>Use um texto carinhoso e direto. O bot vai formatar a postagem com o estilo da Família.</small>
+              </div>
+            </div>
+            <div class="composer-actions">
+              <button class="btn btn-primary" id="download-card" type="button">Baixar cartinha</button>
+              <button class="btn btn-secondary" id="send-card" type="button">Enviar pelo site</button>
+            </div>
+            <div class="status-box" id="card-status">Pronto para montar sua cartinha.</div>
+          </div>
+          <aside class="card-preview">
+            <div class="preview-wrap">
+              <canvas id="card-canvas" width="1200" height="675"></canvas>
+            </div>
+            <div class="chips">
+              <span class="chip gold">Prévia ao vivo</span>
+              <span class="chip">PNG pronto para Discord</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
 
-<!-- ============ FAMÍLIA ============ -->
-<section class="section" id="membros"><div class="wrap">
-<div class="page-head"><div><span class="kicker">Família / integrantes</span><h2>A turma da <em>Royal.</em></h2><p>Cada rosto tem uma história. Busque, filtre e abra o perfil de quem faz parte da nossa família.</p></div><span class="counter-chip"><b id="member-count">—</b> integrantes</span></div>
-<div class="family-banner"><img alt="Ilustração da Família ROYAL reunida no Natal" loading="lazy" src="/assets/royal-christmas/familia.webp"/><div class="family-note"><span class="hand">Todo mundo junto!</span><p>A melhor parte do Natal são as pessoas.</p></div></div>
-<div class="toolbar card-soft"><div class="toolbar-status"><i class="live-dot"></i><span id="member-status">Conectando com o Discord…</span></div><label class="search-box"><svg><use href="#i-search"></use></svg><input aria-label="Buscar membros" id="search-members" placeholder="Buscar nome ou @…" type="search"/></label><select aria-label="Filtrar membros" id="role-filter"><option value="todos">Todos</option><option value="staff">Equipe</option><option value="criadores">Criadores</option></select></div>
-<div aria-live="polite" class="members-grid" id="members-grid"><div class="empty wide">Sincronizando integrantes…</div></div>
-<div class="center"><button class="btn btn-line" hidden="" id="more-members" type="button">Ver mais integrantes</button></div>
-</div></section>
+    <section class="section" id="royal-tv">
+      <div class="wrap">
+        <div class="section-banner">
+          <img src="/assets/royal-christmas/site-banners/gallery-banner.svg" alt="Banner de Royal TV e Galeria" />
+          <div class="overlay">
+            <h4>Royal TV & bastidores</h4>
+            <p>Uma aba criativa pensada para conteúdos, vídeos, destaques e novidades da Família.</p>
+          </div>
+        </div>
+        <div class="section-head" style="margin-top:18px">
+          <div>
+            <span class="kicker">Royal TV</span>
+            <h3>Conteúdo, <em style="color:var(--gold);font-style:normal">destaques</em> e clima do servidor.</h3>
+            <p>Área ideal para postar trailers, recaps, eventos, chamadas e artes especiais da temporada.</p>
+          </div>
+        </div>
+        <div class="mini-grid" id="tv-grid"></div>
+      </div>
+    </section>
 
+    <section class="section" id="galeria">
+      <div class="wrap split">
+        <div class="section-banner">
+          <img src="/assets/royal-christmas/familia.webp" alt="Banner oficial da Família Royal" />
+          <div class="overlay">
+            <h4>Galeria de Natal</h4>
+            <p>Os banners do site agora seguem muito mais a identidade da Família, com foco no oficial da temporada.</p>
+          </div>
+        </div>
+        <div>
+          <div class="section-head">
+            <div>
+              <span class="kicker">Galeria</span>
+              <h3>Arte e identidade <em style="color:var(--gold);font-style:normal">bem mais vivas</em>.</h3>
+              <p>Os novos banners e ícones deixam o portal mais característico e menos genérico, com o visual natalino da Família no centro de tudo.</p>
+            </div>
+          </div>
+          <div class="feature-card"><h4>O que já foi preparado</h4><p>- Banners para início, cartinhas, perfis, Royal TV, Lucky e carregamento.</p><p>- Ícones próprios para as categorias principais do cabeçalho.</p><p>- Visual mais consistente com o tema de Natal e com a identidade oficial da Royal.</p></div>
+        </div>
+      </div>
+    </section>
 
+    <section class="section" id="eventos">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Eventos</span>
+            <h3>Abas criativas para novas <em style="color:var(--gold);font-style:normal">ações sazonais</em>.</h3>
+            <p>Em vez de uma experiência simples, o portal agora fica pronto para crescer com experiências, destaques e espaços temáticos.</p>
+          </div>
+        </div>
+        <div class="mini-grid" id="event-grid"></div>
+      </div>
+    </section>
 
-<section class="section" id="equipe"><div class="wrap">
-<div class="page-head"><div><span class="kicker">Família / equipe</span><h2>Por trás <em>de tudo.</em></h2><p>Organização, cuidado e liderança. Conheça as pessoas que trabalham pela nossa comunidade.</p></div></div>
-<div class="team-groups" id="team-groups"></div>
-</div></section>
+    <section class="section" id="perfis">
+      <div class="wrap">
+        <div class="section-banner">
+          <img src="/assets/royal-christmas/site-banners/profile-banner.svg" alt="Banner de perfis" />
+          <div class="overlay">
+            <h4>Perfis mais limpos</h4>
+            <p>Com títulos criativos, informações principais e um layout mais bonito para quando alguém visitar o perfil de outro membro.</p>
+          </div>
+        </div>
+        <div class="section-head" style="margin-top:18px">
+          <div>
+            <span class="kicker">Perfis</span>
+            <h3>Uma vitrine mais bonita <em style="color:var(--gold);font-style:normal">para cada pessoa</em>.</h3>
+            <p>Redesenhamos a proposta de perfil para ficar mais limpa, com títulos animados, estatísticas e identidade visual alinhada.</p>
+          </div>
+        </div>
+        <div class="profile-layout">
+          <article class="profile-card banner">
+            <img class="banner-bg" src="/assets/royal-christmas/natal.webp" alt="Fundo de perfil" />
+            <div class="profile-body">
+              <div class="profile-top">
+                <div class="avatar">BR</div>
+                <div>
+                  <h4>Bruna</h4>
+                  <p class="muted">Rainha da Família · @brunanaosouhomem.com_</p>
+                </div>
+              </div>
+              <div class="chips"><span class="chip gold">👑 Rainha da Casa</span><span class="chip">🎄 Presença Oficial</span><span class="chip">❤️ Espírito Royal</span></div>
+              <div class="profile-stats">
+                <div><b>03</b><span>títulos</span></div>
+                <div><b>12</b><span>destaques</span></div>
+                <div><b>2026</b><span>temporada</span></div>
+              </div>
+            </div>
+          </article>
+          <div>
+            <div class="title-grid" id="title-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<section class="section" id="circulo"><div class="wrap">
-<div class="page-head"><div><span class="kicker">Membros oficiais</span><h2>O nosso <em>círculo.</em></h2><p>Benefícios de quem conquistou seu lugar na Família e compartilha seus valores.</p></div></div>
-<div class="benefits-grid" id="benefits-grid"></div>
-</div></section>
+    <section class="section" id="equipe">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Equipe Administrativa</span>
+            <h3>Estrutura com novos <em style="color:var(--gold);font-style:normal">ícones natalinos</em>.</h3>
+            <p>A aba de talentos deixa de existir. Em seu lugar, a estrutura administrativa recebe um bloco próprio, com os cargos atuais e ícones temáticos para cada função.</p>
+          </div>
+        </div>
+        <div class="staff-grid" id="staff-grid"></div>
+      </div>
+    </section>
+  </main>
 
-<section class="section" id="historia"><div class="wrap">
-<div class="page-head"><div><span class="kicker">Família / origem</span><h2>Cada família tem <em>uma história.</em></h2><p>Uma jornada que começou no universo do E.B e ganhou uma nova identidade sem perder as raízes.</p></div></div>
-<div class="history-layout"><figure class="history-photo"><img alt="Arte natalina da Família Royal" loading="lazy" src="/assets/royal-christmas/natal.webp"/><figcaption class="hand">28 de janeiro de 2026 ♥</figcaption></figure>
-<ol class="timeline"><li><span>28 JAN · 2026</span><h3>Nasce a Família</h3><p>Um grupo unido por companheirismo, respeito e amizade, com raízes no E.B do ALPHA.</p></li><li><span>Uma nova era</span><h3>A identidade Royal</h3><p>A realeza e a Fênix Real passam a representar uma comunidade que cresce e se reinventa.</p></li><li><span>Dezembro · 2026</span><h3>O primeiro Natal</h3><p>A casa ganha a Vila de Natal, com advento, amigo secreto, cartões e jogos para todo mundo.</p></li><li><span>O legado continua</span><h3>O próximo capítulo</h3><p>Perfis, eventos e novas histórias para quem faz parte dessa família.</p></li></ol></div>
-</div></section>
-
-<!-- ============ VILA DE NATAL ============ -->
-<section class="section village" id="natal"><div class="wrap">
-<div class="page-head"><div><span class="kicker">Vila de Natal · novo</span><h2>Bem-vindo(a) à <em>Vila de Natal.</em></h2><p>Seis cantinhos para curtir a temporada com a Família. Tudo funciona direto no navegador, sem precisar de login.</p></div><div class="mini-count card-soft"><svg><use href="#i-tree"></use></svg><span><b id="village-days">—</b> dias para o Natal</span></div></div>
-<div class="village-grid">
-<a class="house h-advent" href="#advento"><span class="roof"></span><span class="h-icon"><svg><use href="#i-cal"></use></svg></span><b>Calendário do Advento</b><p>24 janelinhas com curiosidades, desafios e mimos. Uma abre por dia.</p><span class="h-go">Visitar →</span></a>
-<a class="house h-friend" href="#amigo-secreto"><span class="roof"></span><span class="h-icon"><svg><use href="#i-gift"></use></svg></span><b>Amigo secreto</b><p>Monte a lista, sorteie e mande para cada pessoa um link só dela.</p><span class="h-go">Visitar →</span></a>
-<a class="house h-card" href="#cartoes"><span class="roof"></span><span class="h-icon"><svg><use href="#i-mail"></use></svg></span><b>Cartões de Natal</b><p>Escolha um modelo, escreva a mensagem e baixe em PNG.</p><span class="h-go">Visitar →</span></a>
-<a class="house h-tree" href="#arvore"><span class="roof"></span><span class="h-icon"><svg><use href="#i-star"></use></svg></span><b>Minha árvore</b><p>Pendure enfeites onde quiser, acenda as luzes e salve uma foto.</p><span class="h-go">Visitar →</span></a>
-<a class="house h-game" href="#jogos"><span class="roof"></span><span class="h-icon"><svg><use href="#i-game"></use></svg></span><b>Jogos</b><p>Trenó Royal, Quiz da Família e Memória natalina.</p><span class="h-go">Visitar →</span></a>
-<button class="house h-radio" data-radio="" type="button"><span class="roof"></span><span class="h-icon"><svg><use href="#i-music"></use></svg></span><b>Rádio Royal</b><p>Caixinha de música com clássicos de Natal. Toque para ligar.</p><span class="h-go" id="radio-house-label">Ligar rádio ♫</span></button>
-</div>
-</div></section>
-
-<section class="section" id="advento"><div class="wrap">
-<div class="page-head"><div><span class="kicker">Vila de Natal / advento</span><h2>Calendário do <em>Advento.</em></h2><p>Uma janelinha por dia de 1 a 24 de dezembro, pelo horário de Brasília. As janelas que você abrir ficam salvas neste navegador.</p></div><span class="counter-chip"><b id="advent-progress">0</b>/24 abertas</span></div>
-<div class="advent-layout"><div class="advent-grid" id="advent-grid"></div>
-<aside aria-live="polite" class="advent-detail card-soft" id="advent-detail"><span class="hand">Psiu…</span><h3>Escolha uma janelinha</h3><p>As janelas de hoje e dos dias anteriores já podem ser abertas. As próximas ficam com cadeado até a data chegar.</p></aside></div>
-</div></section>
-
-<section class="section" id="amigo-secreto"><div class="wrap">
-<div class="page-head"><div><span class="kicker">Vila de Natal / amigo secreto</span><h2>Amigo <em>secreto.</em></h2><p>Monte a lista, sorteie e envie a cada pessoa o link secreto dela pelo Discord. Ninguém tira a si mesmo.</p></div></div>
-<div class="ss-layout">
-<div class="card-soft ss-setup">
-<h3><span class="step">1</span> Quem vai participar?</h3>
-<form class="ss-add" id="ss-add"><input aria-label="Nome do participante" autocomplete="off" id="ss-name" maxlength="32" placeholder="Digite um nome e aperte Enter"/><button class="btn btn-red" type="submit">Adicionar</button></form>
-<div class="ss-import"><button class="chip-btn" id="ss-import-members" type="button">+ Integrantes do Discord</button><button class="chip-btn ghost" id="ss-clear" type="button">Limpar lista</button></div>
-<ul aria-live="polite" class="ss-list" id="ss-list"></ul>
-<h3><span class="step">2</span> Combinados</h3>
-<div class="form-row"><label>Nome do grupo<input id="ss-group" maxlength="40" placeholder="Amigo secreto da Royal"/></label><label>Valor sugerido<input id="ss-value" maxlength="24" placeholder="Ex.: até R$ 50"/></label></div>
-<div class="form-row"><label>Data da revelação<input id="ss-date" type="date"/></label><label class="check-line"><input checked="" id="ss-couples" type="checkbox"/> Casais da Família não se tiram</label></div>
-<button class="btn btn-red btn-lg ss-draw" id="ss-draw" type="button"><svg><use href="#i-shuffle"></use></svg> Sortear agora</button>
-<p class="fine" id="ss-status">Adicione pelo menos 3 pessoas.</p>
-</div>
-<div class="ss-results">
-<h3><span class="step">3</span> Envelopes</h3>
-<p class="fine">Copie o link de cada pessoa e mande no privado. O link mostra apenas quem ela tirou. Não olhe os envelopes dos outros!</p>
-<div class="envelopes" id="ss-envelopes"><div class="empty">Os envelopes aparecem aqui depois do sorteio.</div></div>
-</div>
-</div>
-</div></section>
-
-<section class="section" id="revelar"><div class="wrap">
-<div class="reveal-stage" id="reveal-stage"><div class="envelope-big" id="reveal-envelope"><div class="env-flap"></div><div class="env-letter"><span class="hand" id="reveal-hi">Oi!</span><p>Seu amigo secreto é…</p><strong id="reveal-name">?</strong><small id="reveal-info"></small></div></div>
-<div class="reveal-text"><span class="kicker">Amigo secreto</span><h2 id="reveal-title">Um envelope para você</h2><p id="reveal-help">Abra só quando estiver sozinho(a). Segredo é segredo!</p><button class="btn btn-red btn-lg" id="reveal-open" type="button">Abrir envelope</button><a class="btn btn-line" href="#amigo-secreto">Organizar outro sorteio</a></div></div>
-</div></section>
-
-<section class="section mail-section" id="cartoes"><div class="wrap">
-<div class="page-head"><div><span class="kicker">Correio Natalino</span><h2>Mande um <em>cartão de Natal.</em></h2><p>Escolha entre 8 modelos repaginados, use mensagens prontas em estilo Royal, personalize do seu jeito e mande para quem você ama. O cartão é criado no seu aparelho. Baixe, copie ou, se quiser, envie pela Royal: no canal de cartinhas ou direto na DM de alguém.</p></div><div class="mail-badges"><span><b>8</b> modelos</span><span><b>3</b> formatos</span><span><b>36</b> mensagens</span></div></div>
-<div class="mail">
-<form autocomplete="off" class="mail-form" id="card-form">
-<div class="mstep card-soft"><h3><i>1</i> Escolha o modelo</h3><div aria-label="Modelo do cartão" class="tpl-grid" id="tpl-grid" role="radiogroup"></div></div>
-<div class="mstep card-soft"><h3><i>2</i> Onde você vai postar?</h3><div aria-label="Formato" class="fmt-seg" id="fmt-seg" role="radiogroup"></div></div>
-<div class="mstep card-soft"><h3><i>3</i> Para quem e o que dizer</h3>
-<div class="form-row"><label>Para<input maxlength="28" name="to" placeholder="Nome de quem vai receber"/></label><label>De<input maxlength="28" name="from" placeholder="Seu nome"/></label></div>
-<div class="cat-row"><span class="mini-label">Tom da mensagem</span><div class="chips" id="cat-chips"></div></div>
-<label>Mensagem <span class="count" id="msg-count">0/220</span><textarea maxlength="220" name="msg" rows="4"></textarea></label>
-<button class="chip-btn" id="card-suggest" type="button"><svg><use href="#i-shuffle"></use></svg> Outra sugestão</button></div>
-<div class="mstep card-soft"><h3><i>4</i> Escolha um adesivo</h3><div class="chips" id="stk-chips"></div></div>
-</form>
-<div class="mail-preview">
-<div class="mail-stage" id="mail-stage"><div class="mail-card" data-fmt="paisagem" id="mail-card"><canvas aria-label="Prévia do cartão de Natal" height="675" id="card-canvas" role="img" width="1200"></canvas><span aria-hidden="true" class="mail-stamp"><b>ENVIADO</b><small>Correio Royal</small></span></div></div>
-<div class="mail-actions"><button class="btn btn-red btn-lg" id="card-download" type="button"><svg><use href="#i-download"></use></svg> Baixar PNG</button><button class="btn btn-line" id="card-share" type="button"><svg><use href="#i-mail"></use></svg> Compartilhar</button><button class="btn btn-line" id="card-copy-img" type="button"><svg><use href="#i-photo"></use></svg> Copiar imagem</button><button class="btn btn-line" id="card-copy" type="button"><svg><use href="#i-copy"></use></svg> Copiar texto</button></div>
-<section aria-labelledby="send-title" class="send-box card-soft" id="send-box">
-<h3 id="send-title"><svg><use href="#i-mail"></use></svg> Enviar pelo Discord</h3>
-<div class="send-login" id="send-login" hidden><p>Entre com o Discord para enviar cartinhas direto pelo site.</p><a class="btn btn-red" href="/auth/discord">Entrar com Discord</a></div>
-<div class="send-main" id="send-main">
-<div aria-label="Onde enviar" class="send-seg" id="send-mode" role="radiogroup"><button aria-checked="true" data-mode="canal" role="radio" type="button"><b>No canal</b><small id="send-chan-name">canal de cartinhas</small></button><button aria-checked="false" data-mode="dm" role="radio" type="button"><b>Na DM</b><small>só a pessoa vê</small></button></div>
-<div class="send-who"><label for="send-q" id="send-q-label">Marcar alguém <small>(opcional)</small></label><div class="send-search"><input autocomplete="off" id="send-q" maxlength="32" placeholder="Digite o nome ou @usuário" role="combobox" aria-expanded="false" aria-controls="send-results" type="text"/><ul class="send-results" id="send-results" role="listbox" hidden></ul></div>
-<div class="send-picked" id="send-picked" hidden><img alt="" id="send-pic" src=""/><span id="send-pname"></span><button aria-label="Remover destinatário" id="send-clear" type="button">✕</button></div></div>
-<label class="send-check"><input id="send-anon" type="checkbox"/> <span>Enviar como <b>anônima</b> <small>(a equipe pode consultar o remetente só em caso de abuso)</small></span></label>
-<label class="send-check"><input id="send-pref" type="checkbox"/> <span>Eu aceito receber cartinhas por <b>DM</b></span></label>
-<button class="btn btn-red btn-lg send-go" id="send-go" type="button"><svg><use href="#i-mail"></use></svg> <span id="send-go-label">Postar no canal</span></button>
-<p aria-live="polite" class="send-status" id="send-status" role="status"></p>
-<p class="fine" id="send-left"></p>
-</div></section>
-<p class="fine">Dica: no Discord, use <b>Copiar imagem</b> e cole (Ctrl + V) direto na conversa.</p>
-</div>
-</div>
-</div></section>
-
-<section class="section" id="arvore"><div class="wrap">
-<div class="page-head"><div><span class="kicker">Vila de Natal / árvore</span><h2>Minha <em>árvore.</em></h2><p>Escolha um enfeite e toque na árvore para pendurar. Toque num enfeite para tirar. Sua árvore fica salva neste navegador.</p></div></div>
-<div class="tree-layout">
-<div class="tree-stage card-soft"><svg aria-label="Árvore de Natal para decorar" id="tree-svg" role="img" viewBox="0 0 400 460"><defs><radialGradient cx="50%" cy="40%" id="tg-glow" r="60%"><stop offset="0" stop-color="#fff2c9"></stop><stop offset="1" stop-color="#fff2c9" stop-opacity="0"></stop></radialGradient></defs><rect fill="url(#tg-glow)" height="460" width="400"></rect><ellipse cx="200" cy="432" fill="#ffffff" opacity=".9" rx="170" ry="16"></ellipse><rect fill="#8a5a3c" height="38" rx="4" width="40" x="180" y="392"></rect><path d="M200 46 120 156h36L80 256h40L46 372h308L280 256h40l-76-100h36z" fill="#2f7a59" id="tree-body" stroke="#1d5a42" stroke-linejoin="round" stroke-width="6"></path><path d="M200 46 156 106h24L136 166h28L104 236h40l-60 86h116z" fill="#3c9169" opacity=".55"></path><g id="tree-lights"></g><g id="tree-ornaments"></g><g id="tree-topper"><path d="M200 14l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z" fill="#f2b544" stroke="#b07a1c" stroke-width="3"></path></g></svg></div>
-<div class="tree-tools card-soft">
-<h3>Enfeites</h3>
-<div class="orn-pick" id="orn-pick" role="radiogroup" aria-label="Escolher enfeite"></div>
-<div class="tree-switches"><label class="check-line"><input checked="" id="tree-lights-on" type="checkbox"/> Pisca-pisca aceso</label></div>
-<p id="tree-status" role="status">Nenhum enfeite ainda.</p>
-<div class="maker-buttons"><button class="btn btn-red" id="tree-download" type="button"><svg><use href="#i-download"></use></svg> Baixar foto</button><button class="btn btn-line" id="tree-random" type="button"><svg><use href="#i-shuffle"></use></svg> Decorar sozinha</button><button class="btn btn-ghost" id="tree-reset" type="button"><svg><use href="#i-trash"></use></svg> Limpar</button></div>
-</div>
-</div>
-</div></section>
-
-<section class="section" id="jogos"><div class="wrap">
-<div class="page-head"><div><span class="kicker">Vila de Natal / jogos</span><h2>Hora de <em>jogar.</em></h2><p>Três joguinhos rápidos para passar o tempo. Os recordes ficam salvos neste navegador.</p></div></div>
-<div aria-label="Escolher jogo" class="seg" role="tablist"><button aria-selected="true" data-game="treno" role="tab" type="button">Trenó Royal</button><button aria-selected="false" data-game="quiz" role="tab" type="button">Quiz da Família</button><button aria-selected="false" data-game="memoria" role="tab" type="button">Memória</button></div>
-<div class="game-panel" data-panel="treno"><div class="sled-layout"><div class="sled-box"><canvas aria-label="Jogo Trenó Royal" height="420" id="sled-canvas" width="720"></canvas><div class="sled-overlay" id="sled-overlay"><p class="kicker">Trenó Royal</p><h3>Pegue os presentes!</h3><p>Use ← → ou arraste o dedo. Coroa vale 5, carvão tira uma vida.</p><button class="btn btn-red btn-lg" id="sled-start" type="button"><svg><use href="#i-play"></use></svg> Jogar</button></div></div>
-<aside class="card-soft sled-side"><div class="score-box"><small>Pontos</small><b id="sled-score">0</b></div><div class="score-box"><small>Vidas</small><b id="sled-lives">♥♥♥</b></div><div class="score-box"><small>Recorde</small><b id="sled-best">0</b></div></aside></div></div>
-<div class="game-panel" data-panel="quiz" hidden=""><div class="quiz card-soft" id="quiz"></div></div>
-<div class="game-panel" data-panel="memoria" hidden=""><div class="mem-top"><span>Jogadas: <b id="mem-moves">0</b></span><span>Recorde: <b id="mem-best">—</b></span><button class="btn btn-line" id="mem-restart" type="button"><svg><use href="#i-shuffle"></use></svg> Embaralhar</button></div><div class="mem-grid" id="mem-grid"></div></div>
-</div></section>
-
-<!-- ============ COMUNIDADE ============ -->
-<section class="section" id="eventos"><div class="wrap">
-<div class="page-head"><div><span class="kicker">Comunidade / eventos</span><h2>O que está <em>rolando?</em></h2><p>Veja os encontros anunciados pela equipe e confirme sua presença.</p></div></div>
-<div class="event-grid" id="event-grid"><div class="empty wide">Buscando eventos anunciados…</div></div>
-</div></section>
-
-<section class="section" id="mural"><div class="wrap">
-<div class="page-head"><div><span class="kicker">Comunidade / diário</span><h2>Diário da <em>Família.</em></h2><p>Anúncios, novidades, destaques e os aniversariantes do mês.</p></div></div>
-<div class="mural-layout"><div class="posts-grid" id="posts-grid"></div><aside class="birthday-card card-soft"><span class="kicker">Celebração real</span><h3>Aniversariantes do mês</h3><div class="birthdays" id="birthdays">Membros que optarem por divulgar o aniversário aparecerão aqui.</div><p class="quote hand">“A coroa nos une. A lealdade nos mantém.”</p></aside></div>
-</div></section>
-
-
-
-<section class="section" id="lucky"><div class="wrap lucky-split">
-<img alt="Banner Lucky Block edição de Natal" class="lucky-art" loading="lazy" src="/assets/royal-christmas/lucky.webp"/>
-<div><span class="kicker">Lucky Block · Christmas Edition</span><h2>Uma caixa. <em>Uma surpresa.</em></h2><p>As Lucky Blocks da Royal estão no Discord. São 10 aberturas gratuitas por ciclo e renovação de 4 horas após a última abertura. As recompensas estão sujeitas ao estoque e às regras do servidor.</p><a class="btn btn-red" href="https://discord.gg/EfRaFAXgHb" rel="noopener noreferrer" target="_blank">Abrir no Discord <svg><use href="#i-arrow"></use></svg></a><p class="fine">As aberturas continuam no Discord. Seus presentes e resgates estão disponíveis na central privada abaixo.</p></div>
-</div>
-<div class="wrap lucky-private-wrap"><div class="lucky-private card-soft" id="lucky-private">
-<div class="page-head"><div><span class="kicker">Espaço individual · Discord</span><h2>Minha central de <em>presentes.</em></h2><p>Consulte suas conquistas e solicite a entrega de uma recompensa registrada.</p></div><button id="lucky-private-refresh" type="button" class="btn btn-line">Atualizar</button></div>
-<div id="lucky-private-auth" hidden><p>Entre com sua conta Discord para acessar suas recompensas.</p><a href="/auth/discord" class="btn btn-red">Entrar com Discord</a></div>
-<div id="lucky-private-controls" hidden><label for="lucky-private-filter">Situação da recompensa</label><select id="lucky-private-filter"><option value="pendentes">Pendentes</option><option value="revisao">Em revisão</option><option value="validados">Validados</option><option value="entregues">Entregues</option><option value="todos">Todos</option></select></div>
-<p id="lucky-private-status" role="status" aria-live="polite">Abra a central para consultar suas recompensas.</p><div id="lucky-private-list" class="lucky-private-grid"></div>
-<div id="lucky-private-pagination" hidden><button class="btn btn-line" type="button" id="lucky-private-prev">Anterior</button><span id="lucky-private-page"></span><button class="btn btn-line" type="button" id="lucky-private-next">Próxima</button></div>
-<div id="lucky-mementos" hidden><hr/><h3>Lembranças da Família</h3><p>Escolha lembranças gratuitas, sem abrir caixas. Você pode usar uma delas como título do seu perfil.</p><p id="lucky-memento-status" role="status"></p><div id="lucky-memento-list" class="lucky-private-grid"></div></div>
-</div></div></section>
-
-<section class="section" id="ao-vivo"><div class="wrap">
-<div class="page-head"><div><span class="kicker"><i class="live-dot"></i> Royal ao vivo</span><h2>Olha quem <em>ganhou!</em></h2><p>Os anúncios públicos de premiações do Discord chegam aqui em tempo real.</p></div><div class="live-controls"><span id="live-status" role="status">Conectando…</span><button aria-pressed="true" class="btn btn-line" id="live-alert-toggle" type="button">Avisos ligados</button><button aria-label="Atualizar conquistas" class="icon-btn" id="live-refresh" type="button">↻</button></div></div>
-<div class="live-stage"><figure class="live-poster"><img alt="Arte do anúncio de recompensa da Royal" loading="lazy" src="/assets/royal-christmas/premiacao.webp"/><figcaption class="hand">Presentes por aqui!</figcaption></figure><div><div class="live-feed" id="live-feed"><p class="empty">Buscando anúncios públicos…</p></div><p class="fine">Exibimos apenas premiações anunciadas publicamente. Não divulgamos protocolos, estoque ou probabilidades.</p></div></div>
-</div></section>
-
-<section class="section" id="galeria"><div class="wrap">
-<div class="page-head"><div><span class="kicker">Comunidade / galeria</span><h2>Nosso álbum <em>de Natal.</em></h2><p>Artes oficiais e memórias da temporada. Toque para ampliar.</p></div></div>
-<div class="polaroids">
-<button class="polaroid" data-caption="A Família reunida" data-gallery="familia.webp" type="button"><img alt="Ilustração natalina da Família" loading="lazy" src="/assets/royal-christmas/familia.webp"/><span class="hand">A Família reunida</span></button>
-<button class="polaroid" data-caption="Banner oficial da Família" data-gallery="familia-oficial-natal.png" type="button"><img alt="Banner oficial natalino da Família Royal" loading="lazy" src="/assets/royal-christmas/familia-oficial-natal.png"/><span class="hand">Banner oficial da Família</span></button>
-<button class="polaroid" data-caption="Especial de Natal" data-gallery="natal.webp" type="button"><img alt="Castelo da Royal com árvore e boneco de neve" loading="lazy" src="/assets/royal-christmas/natal.webp"/><span class="hand">Especial de Natal</span></button>
-<button class="polaroid" data-caption="Lucky Blocks de Natal" data-gallery="lucky.webp" type="button"><img alt="Arte de abertura de Lucky Blocks" loading="lazy" src="/assets/royal-christmas/lucky.webp"/><span class="hand">Lucky Blocks de Natal</span></button>
-<button class="polaroid" data-caption="Uma conquista especial" data-gallery="premiacao.webp" type="button"><img alt="Arte de celebração das premiações" loading="lazy" src="/assets/royal-christmas/premiacao.webp"/><span class="hand">Uma conquista especial</span></button>
-<button class="polaroid" data-caption="A Bruna te recebe" data-gallery="bruna-hero.webp" type="button"><img alt="Bruna em cenário natalino" loading="lazy" src="/assets/royal-christmas/bruna-hero.webp"/><span class="hand">A Bruna te recebe</span></button>
-</div>
-</div></section>
-
-<section class="section" id="royal-tv"><div class="wrap tv-layout card-soft">
-<div><span class="kicker">Royal TV</span><h2>O Golgos está <em>de olho!</em></h2><p>Clipes, transmissões e momentos engraçados da Família. Quando houver vídeos cadastrados, eles aparecem aqui.</p><div class="video-list" id="christmas-videos"><p class="fine">Nenhum vídeo cadastrado ainda.</p></div></div>
-<div class="tv-screen" aria-hidden="true"><div class="tv-inner" data-floq=""></div><span class="tv-label">no ar em breve</span></div>
-</div></section>
-
-<!-- ============ PERFIL ============ -->
-<section class="section profile-section" id="meu-perfil"><div class="wrap">
-<div class="page-head"><div><span class="kicker">Meu perfil</span><h2>Sua identidade <em>Royal.</em></h2><p>Escolha suas cores, conte sua história e compartilhe seu cartão com a Família.</p></div></div>
-<div class="login-gate card-soft" id="login-gate"><img alt="" loading="lazy" src="/assets/royal-christmas/royal-crest-natal.svg"/><div><span class="kicker">Torne-se parte da história</span><h3>Entre para criar sua identidade Royal.</h3><p>Login oficial do Discord, sem senhas compartilhadas. Apenas membros do servidor podem editar seus perfis.</p><p class="fine" id="oauth-note"></p></div><a class="btn btn-red btn-lg" href="/auth/discord">Conectar com Discord <svg><use href="#i-arrow"></use></svg></a></div>
-<div class="studio" hidden="" id="profile-studio"><div class="card-soft editor-panel"><div class="panel-top"><h3>Estúdio de identidade</h3><span class="save-indicator" id="save-indicator">Tudo salvo</span></div><form id="profile-form"><div class="form-row"><label>Nome de exibição<input maxlength="48" name="display_name" placeholder="Seu nome Royal"/></label><label>Título real<input maxlength="50" name="title" placeholder="Ex.: Guardião da Coroa"/></label></div><label>Frase de destaque<input maxlength="120" name="motto" placeholder="O que representa você?"/></label><label>Biografia<textarea maxlength="420" name="bio" placeholder="Conte sua história…" rows="3"></textarea></label><div class="form-row"><label>Jogos favoritos<input maxlength="220" name="games" placeholder="Roblox, Minecraft, Valorant…"/></label><label>Aniversário (opcional)<input aria-label="Aniversário no formato mês-dia" maxlength="5" name="birthday" placeholder="MM-DD" type="text"/></label></div><div class="form-row"><label>Cor de destaque<select name="color"><option value="gold">Dourado imperial</option><option value="crimson">Carmesim</option><option value="amethyst">Ametista real</option><option value="ice">Safira glacial</option><option value="emerald">Esmeralda</option></select></label><label>Moldura do avatar<select name="frame"><option value="gold">Ouro</option><option value="silver">Prata</option><option value="phoenix">Fênix</option><option value="neon">Neon</option></select></label></div><div class="form-row"><label>Efeito de fundo<select name="fx"><option value="sparks">Partículas</option><option value="glow">Brilho</option><option value="flames">Chamas</option><option value="none">Sem efeitos</option></select></label><label>Banner pessoal<input accept="image/jpeg,image/png,image/webp" id="banner-file" type="file"/><small>Corte 1400 × 480 · até 4 MB</small></label></div><div class="form-row"><label>Instagram (HTTPS)<input name="instagram" placeholder="https://instagram.com/…" type="url"/></label><label>GitHub (HTTPS)<input name="github" placeholder="https://github.com/…" type="url"/></label></div><div class="form-row"><label>YouTube (HTTPS)<input name="youtube" placeholder="https://youtube.com/…" type="url"/></label><label>TikTok (HTTPS)<input name="tiktok" placeholder="https://tiktok.com/@…" type="url"/></label></div><div class="form-row three"><label>Twitch (HTTPS)<input name="twitch" placeholder="https://twitch.tv/…" type="url"/></label><label>Roblox (HTTPS)<input name="roblox" placeholder="https://www.roblox.com/…" type="url"/></label><label>Link principal (HTTPS)<input name="link" placeholder="https://…" type="url"/></label></div><label>Assinatura<input maxlength="80" name="signature" placeholder="Lealdade sempre…"/></label><label class="check-line"><input checked="" name="is_public" type="checkbox"/> Meu perfil pode ser visto pelos visitantes</label><div class="form-actions"><button class="btn btn-red" id="save-profile" type="submit">Salvar meu perfil</button><button class="btn btn-line" id="logout" type="button">Sair da conta</button></div></form><div class="pending-messages" id="pending-messages"></div></div>
-<div class="preview-panel"><div class="preview-header"><span class="kicker">Prévia ao vivo</span><span class="hand">seu cartão ♥</span></div><div class="identity-card" data-color="gold" data-frame="gold" data-fx="sparks" id="identity-card"><div class="identity-banner" id="identity-banner"></div><div class="identity-body"><img alt="Avatar" id="identity-avatar" src="/assets/royal-christmas/royal-crest-natal.svg"/><div class="verified">✦ Identidade Royal</div><h3 id="identity-name">Seu nome Royal</h3><div class="identity-title" id="identity-title">Seu título real</div><p class="identity-motto" id="identity-motto">“Honra. União. Lealdade.”</p><p id="identity-bio">Seu perfil será exibido aqui.</p><p class="identity-joined" id="identity-joined">Membro da Família Royal</p></div></div><div class="completion"><div><b>Perfil completo</b><span id="profile-completion">0%</span></div><div class="completion-bar"><span id="completion-fill"></span></div></div><a class="btn btn-line share-profile" hidden="" href="#" id="share-profile" rel="noopener noreferrer" target="_blank">Compartilhar perfil público</a><p class="fine" id="profile-save-note"></p></div></div>
-</div></section>
-
-<section class="section admin-section" hidden="" id="administracao"><div class="wrap">
-<div class="page-head"><div><span class="kicker">Área restrita / equipe</span><h2>Controle do <em>reino.</em></h2><p>Moderação de perfis, comunicados e eventos com histórico de ações.</p></div></div>
-<div class="admin-stats" id="admin-stats"></div>
-<div class="admin-layout"><div class="card-soft admin-card"><h3>Publicar comunicado</h3><form id="admin-post"><label>Tipo<select name="kind"><option value="noticia">Notícia</option><option value="aviso">Aviso</option><option value="destaque">Membro do mês / Destaque</option></select></label><label>Título<input maxlength="95" name="title" required=""/></label><label>Conteúdo<textarea maxlength="1800" name="body" required="" rows="3"></textarea></label><button class="btn btn-red" type="submit">Publicar</button></form></div><div class="card-soft admin-card"><h3>Criar evento</h3><form id="admin-event"><label>ID para editar evento existente (opcional)<input min="1" name="id" type="number"/></label><label>Nome do evento<input maxlength="90" name="title" required=""/></label><label>Descrição<textarea maxlength="700" name="description"></textarea></label><label>Data e horário<input name="starts_at" required="" type="datetime-local"/></label><label>Imagem do evento<input accept="image/png,image/jpeg,image/webp" id="event-image" type="file"/><small>Opcional, para o cartão do evento.</small></label><button class="btn btn-red" type="submit">Publicar evento</button></form></div><div class="card-soft admin-card"><h3>Moderar perfil</h3><form id="admin-moderate"><label>ID Discord do membro<input name="user_id" pattern="[0-9]{16,22}" required=""/></label><label>Decisão<select name="action"><option value="suspend">Suspender edição</option><option value="release">Liberar edição</option><option value="clear_banner">Remover banner impróprio</option><option value="clear_bio">Remover biografia imprópria</option></select></label><button class="btn btn-line" type="submit">Aplicar moderação</button></form></div></div>
-<div class="card-soft audit-card"><h3>Crescimento da comunidade</h3><div class="activity-bars" id="admin-growth"></div><div class="admin-popular" id="admin-popular"></div><h3>Auditoria</h3><div id="audit-list"></div></div>
-</div></section>
-
-</main>
-
-<footer class="footer">
-<div aria-hidden="true" class="footer-land"><svg viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 Q150 20 320 56 T640 52 T960 50 T1200 44 V140 H0Z" fill="var(--fhill-b)"/><path d="M0 100 Q200 60 400 92 T800 88 T1200 80 V140 H0Z" fill="var(--fhill-a)"/><g fill="var(--pine)"><path d="M120 92 l14 -34 l14 34Z"/><path d="M142 92 l12 -28 l12 28Z"/><path d="M1020 88 l13 -32 l13 32Z"/><path d="M1044 88 l10 -24 l10 24Z"/></g></svg></div>
-<div class="footer-body"><div class="wrap footer-top"><div class="footer-brand"><img alt="" src="/assets/royal-christmas/royal-crest-deluxe-256.png"/><div><h3>Família Royal</h3><p class="hand">Mais que uma família. Um legado real.</p></div></div>
-<nav aria-label="Rodapé" class="footer-nav"><div><b>Família</b><a href="#membros">Integrantes</a><a href="#equipe">Equipe</a><a href="#historia">História</a></div><div><b>Vila de Natal</b><a href="#advento">Advento</a><a href="#amigo-secreto">Amigo secreto</a><a href="#cartoes">Cartões</a><a href="#jogos">Jogos</a></div><div><b>Comunidade</b><a href="#eventos">Eventos</a><a href="#mural">Diário</a><a href="#ao-vivo">Lucky ao vivo</a><a href="https://discord.gg/EfRaFAXgHb" rel="noopener noreferrer" target="_blank">Discord ↗</a></div></nav></div>
-<div class="wrap footer-bottom"><span>© <span id="year">2026</span> Família Royal. Fundada em 28.01.2026.</span><b>Honra · União · Lealdade</b></div></div>
-</footer>
-
-<div class="radio-chip" hidden="" id="radio-chip"><span class="eq"><i></i><i></i><i></i></span><span id="radio-song">Rádio Royal</span><button aria-label="Próxima música" id="radio-next" type="button">⏭</button><button aria-label="Desligar rádio" id="radio-stop" type="button">✕</button></div>
-
-<div class="royal-helper" id="royal-helper">
-<button aria-controls="royal-helper-panel" aria-expanded="false" class="helper-fab" id="royal-helper-fab" type="button">
-<span class="helper-avatar" data-floq=""></span>
-<span><b>Floquinho IA</b><small>Dicas, atalhos e ajuda rápida</small></span>
-</button>
-<div class="helper-panel" hidden id="royal-helper-panel">
-<div class="helper-top"><div class="helper-id"><span class="helper-avatar" data-floq=""></span><div><b>Floquinho IA</b><small>Assistente natalino da Família Royal</small></div></div><button aria-label="Fechar" class="helper-close" id="royal-helper-close" type="button">×</button></div>
-<div class="helper-mode">
-<button class="helper-chip" data-prompt="Como funcionam as cartinhas?" type="button">Cartinhas</button>
-<button class="helper-chip" data-prompt="Quero ouvir a rádio lo-fi" type="button">Rádio lo-fi</button>
-<button class="helper-chip" data-prompt="Onde vejo as Lucky Blocks?" type="button">Lucky Blocks</button>
-<button class="helper-chip" data-prompt="Como editar meu perfil?" type="button">Perfil</button>
-</div>
-<div class="helper-feed" id="royal-helper-feed"></div>
-<form class="helper-form" id="royal-helper-form"><input autocomplete="off" id="royal-helper-input" placeholder="Pergunte algo para o Floquinho…" type="text"/><button type="submit">Enviar</button></form>
-</div>
-</div>
-
-<div aria-labelledby="modal-title" aria-modal="true" class="modal" hidden="" id="member-modal" role="dialog"><div class="modal-dim" data-close=""></div><div class="modal-box"><button aria-label="Fechar perfil" class="modal-x" data-close="" type="button">✕</button><div id="member-detail"></div></div></div>
-
-<div aria-label="Busca" aria-modal="true" class="modal search-modal" hidden="" id="search-modal" role="dialog"><div class="modal-dim" data-close=""></div><div class="modal-box search-box-modal"><div class="search-head"><div aria-hidden="true" class="search-mascot" data-floq=""></div><label class="search-field"><svg><use href="#i-search"></use></svg><input aria-label="O que você procura?" autocomplete="off" id="search-input" placeholder="Pergunte ao Floquinho…"/></label><button aria-label="Fechar busca" class="modal-x" data-close="" type="button">✕</button></div><ul class="search-results" id="search-results" role="listbox"></ul><p class="fine search-foot">Enter abre · Esc fecha · procura abas e integrantes</p></div></div>
-<dialog aria-labelledby="gallery-caption" class="gallery-dialog" id="gallery-dialog"><button aria-label="Fechar imagem" class="dialog-dismiss" data-gallery-close="" type="button">✕</button><img alt="" id="gallery-image"/><p class="hand" id="gallery-caption"></p></dialog>
-<div aria-atomic="false" aria-live="polite" id="studio-announcements"></div>
+  <footer class="footer">
+    <div class="wrap footer-card">
+      <div class="footer-brand">
+        <img src="/assets/royal-christmas/royal-crest-natal.svg" alt="Brasão da Família Royal" />
+        <div>
+          <strong>Família ROYAL · Portal de Natal</strong>
+          <small>Atualização visual com novas abas, novos banners, novos ícones e correio natalino integrado.</small>
+        </div>
+      </div>
+      <div class="chips">
+        <span class="chip gold">Pronto para PC</span>
+        <span class="chip">Pronto para Mobile</span>
+        <span class="chip">Cartinhas via site</span>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

@@ -348,12 +348,34 @@ class Cartinhas(commands.Cog):
 
             arquivo = discord.File(io.BytesIO(img), filename=f'cartinha-royal.{ext}', description=neutralizar(msg)[:1000])
             quem = 'Alguém especial' if anon else remetente.mention
-            if dest is not None:
-                texto = (f'## {EMOJI_NATAL} Feliz Natal {dest.mention}\n\n'
-                         f'{quem} enviou uma cartinha para você!')
+            remetente_linha = '`anônimo(a)`' if anon else quem
+            if modo == 'dm' and dest is not None:
+                texto = (
+                    f'> {EMOJI_NATAL} **Correio Natalino • Família ROYAL**\n'
+                    f'> ❤️ {dest.mention}, chegou uma cartinha especial para você.\n'
+                    f'> - Remetente: {remetente_linha}\n'
+                    f'> - Entrega: `mensagem direta`\n'
+                    f'> - Abra a imagem abaixo e aproveite o carinho recebido.\n\n'
+                    f'`Desejamos um Natal leve, bonito e cheio de bons momentos.`'
+                )
+            elif dest is not None:
+                texto = (
+                    f'> {EMOJI_NATAL} **Correio Natalino • Família ROYAL**\n'
+                    f'> 💌 {dest.mention}, uma cartinha acabou de chegar para você.\n'
+                    f'> - Remetente: {remetente_linha}\n'
+                    f'> - Entrega: `canal de cartinhas`\n'
+                    f'> - Veja a imagem abaixo e guarde esse momento com carinho.\n\n'
+                    f'`Que a magia do Natal continue viva na nossa Família.`'
+                )
             else:
-                texto = (f'## {EMOJI_NATAL} Feliz Natal, Família!\n\n'
-                         f'{quem} enviou uma cartinha para todos vocês!')
+                texto = (
+                    f'> {EMOJI_NATAL} **Correio Natalino • Família ROYAL**\n'
+                    f'> 🎄 Uma nova cartinha foi enviada para a nossa casa.\n'
+                    f'> - Remetente: {remetente_linha}\n'
+                    f'> - Entrega: `canal de cartinhas`\n'
+                    f'> - Aproveitem a mensagem e espalhem carinho pela Família.\n\n'
+                    f'`Natal é tempo de união, cuidado e presença.`'
+                )
             status, mid = 'ok', None
             try:
                 if modo == 'canal':

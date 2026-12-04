@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Família">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6d3aa7"/><stop offset="1" stop-color="#1a1020"/></linearGradient></defs>
+    <rect x="4" y="4" width="56" height="56" rx="18" fill="url(#g)" stroke="#f4d17a" stroke-width="2.2"/>
+    <circle cx="50" cy="14" r="6" fill="#fff7d1" opacity=".9"/>
+    <g transform="translate(0,0)" fill="#f7d26f"><path d="M8 10a3 3 0 1 0 0.1 0z" fill="none" stroke="#2c1620" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 11a2.5 2.5 0 1 0 0.1 0z" fill="none" stroke="#2c1620" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 20a4.8 4.8 0 0 1 9.6 0" fill="none" stroke="#2c1620" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 20a4 4 0 0 1 8 0" fill="none" stroke="#2c1620" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <path d="M14 49h36" stroke="#f4d17a" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>
+    </svg>
