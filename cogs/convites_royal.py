@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-
-
 import asyncio
+import logging
 
 import json
 
@@ -14,8 +13,9 @@ import discord
 
 from discord.ext import commands
 
+logger = logging.getLogger("sants.bot.convites")
 
-CANAL_CONVITES_ID = 1569924797259980820
+CANAL_CONVITES_ID = 1576665839862550688
 
 CARGOS_STAFF = [
     1553832098404499516,
@@ -28,7 +28,7 @@ JANELA_AGRUPAR = 2.0
 JANELA_DELETE = 30
 NOME_SERVIDOR = "Família Royal"
 
-COR_PRINCIPAL = 0x8B202D  
+COR_PRINCIPAL = 0x8B202D
 COR_SUCESSO = 0x237A53
 COR_ALERTA = 0xD4AF37
 COR_ERRO = 0xB54148
@@ -39,7 +39,6 @@ NOME_BANNER = "convites_royal.png"
 PASTA_ASSETS = Path(__file__).resolve().parent.parent / "assets"
 SEM_MENCOES = discord.AllowedMentions.none()
 
-
 def caminho_banner() -> Path | None:
     """Encontra o arquivo local mesmo se o processo iniciar fora da raiz do projeto."""
     candidatos = (
@@ -49,31 +48,34 @@ def caminho_banner() -> Path | None:
     )
     return next((arquivo for arquivo in candidatos if arquivo.is_file()), None)
 
-
 async def enviar_v2(destino, view: discord.ui.LayoutView, banner: Path | None = None):
-    """Um único Components V2 com banner anexado, se existir."""
+    """Preserva o registro e os botões se o banner não puder ser anexado."""
     if banner is not None:
-        with banner.open("rb") as arq:
-            return await destino.send(
-                view=view, file=discord.File(arq, filename=NOME_BANNER),
-                allowed_mentions=SEM_MENCOES,
-            )
+        try:
+            with banner.open("rb") as arq:
+                return await destino.send(
+                    view=view, file=discord.File(arq, filename=NOME_BANNER),
+                    allowed_mentions=SEM_MENCOES,
+                )
+        except OSError:
+            logger.warning("Banner de convites indisponível", exc_info=True)
+        except discord.HTTPException as exc:
+            if exc.status not in (400, 403, 413):
+                raise
+            logger.warning("Discord recusou o banner de convites: HTTP %s", exc.status)
+        for container in view.children:
+            if isinstance(container, discord.ui.Container):
+                for item in list(container.children):
+                    if isinstance(item, discord.ui.MediaGallery):
+                        container.remove_item(item)
     return await destino.send(view=view, allowed_mentions=SEM_MENCOES)
-
 
 # Quantas pessoas aparecem nas listas.
 LIMITE_CONVIDADOS = 30
 
-
-
 PASTA_DADOS = "dados_convites"
 
 F_CONVITES = os.path.join(PASTA_DADOS, "convites.json")  # só para a migração antiga
-SEM_MENCOES = discord.AllowedMentions.none()
-
-
-
-
 
 # ════════════════════════════════════════════════════════════════
 #                    ARMAZENAMENTO (POSTGRESQL)
@@ -134,8 +136,6 @@ CREATE TABLE IF NOT EXISTS convite_nomes (
 
 """
 
-
-
 SQL_UPSERT_NOME = """
 
 INSERT INTO convite_nomes (guild_id, user_id, nome)
@@ -145,10 +145,6 @@ VALUES ($1, $2, $3)
 ON CONFLICT (guild_id, user_id) DO UPDATE SET nome = EXCLUDED.nome
 
 """
-
-
-
-
 
 def _ler_json(caminho: str, padrao):
 
@@ -166,10 +162,6 @@ def _ler_json(caminho: str, padrao):
 
     return padrao
 
-
-
-
-
 def _cands(valor) -> list:
 
     """JSONB pode voltar como str (asyncpg sem codec) ou como lista."""
@@ -185,10 +177,6 @@ def _cands(valor) -> list:
             return []
 
     return valor if isinstance(valor, list) else []
-
-
-
-
 
 def _row_para_rec(row) -> dict:
 
@@ -218,10 +206,6 @@ def _row_para_rec(row) -> dict:
 
     }
 
-
-
-
-
 async def criar_tabelas_postgres(pool):
 
     """Cria as tabelas necessárias sem apagar nenhum dado existente."""
@@ -229,10 +213,6 @@ async def criar_tabelas_postgres(pool):
     async with pool.acquire() as conn:
 
         await conn.execute(SQL_CRIAR_TABELAS)
-
-
-
-
 
 async def migrar_json_para_postgres(pool) -> int:
 
@@ -248,8 +228,6 @@ async def migrar_json_para_postgres(pool) -> int:
 
         return 0
 
-
-
     dados = _ler_json(F_CONVITES, {"guilds": {}})
 
     guilds = dados.get("guilds", {}) if isinstance(dados, dict) else {}
@@ -258,15 +236,11 @@ async def migrar_json_para_postgres(pool) -> int:
 
         return 0
 
-
-
     async with pool.acquire() as conn:
 
         if await conn.fetchval("SELECT COUNT(*) FROM convite_membros"):
 
             return 0
-
-
 
         migrados = 0
 
@@ -282,8 +256,6 @@ async def migrar_json_para_postgres(pool) -> int:
 
                     continue
 
-
-
                 for uid_str, nome in g.get("nomes", {}).items():
 
                     try:
@@ -298,8 +270,6 @@ async def migrar_json_para_postgres(pool) -> int:
 
                         await conn.execute(SQL_UPSERT_NOME, gid, uid, str(nome))
 
-
-
                 for uid_str, rec in g.get("membros", {}).items():
 
                     try:
@@ -309,8 +279,6 @@ async def migrar_json_para_postgres(pool) -> int:
                     except (TypeError, ValueError):
 
                         continue
-
-
 
                     await conn.execute(
 
@@ -362,17 +330,11 @@ async def migrar_json_para_postgres(pool) -> int:
 
                     migrados += 1
 
-
-
         if migrados:
 
             print(f"[convites] Migração JSON → PostgreSQL concluída: {migrados} registros.")
 
         return migrados
-
-
-
-
 
 # ── Consultas agregadas (feitas direto no banco, sem carregar tudo) ─────────
 async def db_resumo(pool, gid: int, uid: int) -> dict:
@@ -400,10 +362,6 @@ async def db_resumo(pool, gid: int, uid: int) -> dict:
     )
 
     return {k: int(row[k] or 0) for k in ("total", "ativos", "saiu", "novas")}
-
-
-
-
 
 async def db_ranking(pool, gid: int) -> list[dict]:
 
@@ -451,10 +409,6 @@ async def db_ranking(pool, gid: int) -> list[dict]:
 
     ]
 
-
-
-
-
 async def db_sem_origem(pool, gid: int) -> int:
 
     return int(
@@ -479,10 +433,6 @@ async def db_sem_origem(pool, gid: int) -> int:
 
     )
 
-
-
-
-
 async def db_totais(pool, gid: int) -> dict:
 
     row = await pool.fetchrow(
@@ -505,10 +455,6 @@ async def db_totais(pool, gid: int) -> dict:
 
     return {k: int(row[k] or 0) for k in ("registrados", "ativos", "vanity")}
 
-
-
-
-
 async def db_nomes(pool, gid: int, ids: list[int]) -> dict[int, str]:
 
     if not ids:
@@ -524,10 +470,6 @@ async def db_nomes(pool, gid: int, ids: list[int]) -> dict[int, str]:
     )
 
     return {r["user_id"]: r["nome"] for r in rows}
-
-
-
-
 
 # ════════════════════════════════════════════════════════════════
 #                              AUXILIARES
@@ -546,10 +488,6 @@ def eh_staff(membro) -> bool:
 
     return any(c in ids for c in CARGOS_STAFF)
 
-
-
-
-
 def apenas_staff():
 
     async def predicate(ctx: commands.Context):
@@ -560,21 +498,11 @@ def apenas_staff():
 
         raise commands.CheckFailure("sem_permissao")
 
-
-
     return commands.check(predicate)
-
-
-
-
 
 def pessoas(n: int) -> str:
 
     return f"{n} pessoa" if n == 1 else f"{n} pessoas"
-
-
-
-
 
 def idade_conta_txt(criada: datetime, ate: datetime | None = None) -> tuple[str, int]:
 
@@ -593,10 +521,6 @@ def idade_conta_txt(criada: datetime, ate: datetime | None = None) -> tuple[str,
         return f"menos de 1 dia ({horas}h)", 0
 
     return f"{dias} dia" + ("" if dias == 1 else "s"), dias
-
-
-
-
 
 def duracao_txt(segundos: int) -> str:
 
@@ -620,17 +544,9 @@ def duracao_txt(segundos: int) -> str:
 
     return " ".join(partes)
 
-
-
-
-
 def pct(parte: int, total: int) -> str:
 
     return f"{round(parte * 100 / total)}%" if total else "—"
-
-
-
-
 
 def embed_base(
 
@@ -663,15 +579,7 @@ def embed_base(
     # Embeds secundários permanecem sem fotos; o banner é reservado aos painéis V2.
     return e
 
-
-
-
-
 MEDALHAS = {1: "🥇", 2: "🥈", 3: "🥉"}
-
-
-
-
 
 # ════════════════════════════════════════════════════════════════
 #                       PAINEL (BOTÕES PERSISTENTES)
@@ -688,15 +596,17 @@ def montar_registro_v2(titulo: str, cor: int, partes: list[str], *, com_banner: 
             )
         ))
     painel.add_item(discord.ui.TextDisplay(
-        f"## {titulo}\n Família Royal • NATAL 2026"
+        f"## {titulo}\n-# 🎄 Família ROYAL • Registro de convites"
     ))
     painel.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
-    for parte in partes:
+    for i, parte in enumerate(partes):
+        if i:
+            painel.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small, visible=False))
         painel.add_item(discord.ui.TextDisplay(parte))
+    painel.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
+    painel.add_item(discord.ui.TextDisplay("-# Registro automático • Natal 2026"))
     view.add_item(painel)
     return view
-
-
 
 class PainelConvitesView(discord.ui.LayoutView):
     """Central Components V2 com botões persistentes e IDs preservados."""
@@ -712,27 +622,23 @@ class PainelConvitesView(discord.ui.LayoutView):
                     description="Banner da Central de Convites Royal",
                 )
             ))
-        else:
-            bloco.add_item(discord.ui.TextDisplay(
-                "-# 🖼️ Banner reservado: `assets/convites_royal.png`"
-            ))
 
         bloco.add_item(discord.ui.TextDisplay(
-            "## 👑 CENTRAL DE CONVITES  •  FAMÍLIA ROYAL\n"
-            "╭┈ ✦ **Convites, crescimento e reconhecimento**\n"
-            "╰┈ Acompanhe quem fortalece o reino trazendo novos integrantes."
+            "## <a:coroa:1564000189167960177> CENTRAL DE CONVITES • ROYAL\n"
+            "Neste Natal, cada nova chegada é mais uma história para a nossa Família. "
+            "Acompanhe as entradas, os recrutadores e o crescimento da comunidade."
         ))
         bloco.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
         bloco.add_item(discord.ui.TextDisplay(
-            "**✉️  PAINEL DE CONTROLE**\n"
-            "╭ 📊 **Meus convites** — histórico e retenção\n"
-            "├ 🏆 **Ranking** — destaques dos recrutadores\n"
-            "├ 🩺 **Status** — integridade do rastreamento\n"
-            "╰ 📖 **Ajuda** — comandos disponíveis"
+            "**☰・CENTRAL ADMINISTRATIVA**\n"
+            "> `📊` **Meus convites:** histórico e retenção.\n"
+            "> `🏆` **Ranking:** destaques da comunidade.\n"
+            "> `🩺` **Status:** diagnóstico do rastreamento.\n"
+            "> `📖` **Ajuda:** comandos e informações."
         ))
         bloco.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
         bloco.add_item(discord.ui.TextDisplay(
-            "-# ⚜️ Reentradas não concedem um segundo crédito. Entradas sem origem confiável não são atribuídas."
+            "-# 🎄 Natal 2026 • Uso exclusivo da staff. Reentradas não geram crédito duplicado; origens incertas não recebem atribuição."
         ))
 
         acoes = discord.ui.ActionRow()
@@ -748,6 +654,17 @@ class PainelConvitesView(discord.ui.LayoutView):
         bloco.add_item(acoes)
         self.add_item(bloco)
 
+    async def on_error(self, interaction: discord.Interaction, error: Exception, item):
+        logger.error("Falha no painel de convites", exc_info=(type(error), error, error.__traceback__))
+        texto = "⚠️ Não foi possível concluir a consulta. Tente novamente ou use o diagnóstico."
+        try:
+            if interaction.response.is_done():
+                await interaction.followup.send(texto, ephemeral=True)
+            else:
+                await interaction.response.send_message(texto, ephemeral=True)
+        except discord.HTTPException:
+            logger.warning("Não foi possível responder à interação de convites.")
+
     async def _somente_staff(self, interaction: discord.Interaction) -> bool:
         if eh_staff(interaction.user):
             return True
@@ -759,12 +676,18 @@ class PainelConvitesView(discord.ui.LayoutView):
     async def btn_meus(self, interaction: discord.Interaction):
         if not await self._somente_staff(interaction):
             return
+        if not self.cog.db_pronto or self.cog.pool is None:
+            await interaction.response.send_message("⚠️ Banco de convites indisponível. Tente novamente mais tarde.", ephemeral=True)
+            return
         await interaction.response.defer(ephemeral=True, thinking=True)
         embed = await self.cog.embed_resumo(interaction.guild, interaction.user)
         await interaction.followup.send(embed=embed, ephemeral=True)
 
     async def btn_ranking(self, interaction: discord.Interaction):
         if not await self._somente_staff(interaction):
+            return
+        if not self.cog.db_pronto or self.cog.pool is None:
+            await interaction.response.send_message("⚠️ Banco de convites indisponível. Tente novamente mais tarde.", ephemeral=True)
             return
         await interaction.response.defer(ephemeral=True, thinking=True)
         embed = await self.cog.embed_ranking(interaction.guild, 10)
@@ -785,7 +708,6 @@ class PainelConvitesView(discord.ui.LayoutView):
         await interaction.response.send_message(
             embed=self.cog.embed_ajuda(prefixo), ephemeral=True
         )
-
 
 # ════════════════════════════════════════════════════════════════
 #                                COG
@@ -809,8 +731,9 @@ class ConvitesCog(commands.Cog, name="Convites"):
         self.aviso_perm: dict[int, float] = {}
 
         self.tarefas: set[asyncio.Task] = set()
-
-
+        self.db_pronto = False
+        self.inicializacao = asyncio.Event()
+        self.saidas_pendentes: dict[tuple[int, int, int], int] = {}
 
     @property
 
@@ -818,13 +741,9 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
         return getattr(self.bot, "pool", None)
 
-
-
     def _lock(self, gid: int) -> asyncio.Lock:
 
         return self.locks.setdefault(gid, asyncio.Lock())
-
-
 
     def _criar_tarefa(self, coro):
 
@@ -832,64 +751,48 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
         self.tarefas.add(t)
 
-        t.add_done_callback(self.tarefas.discard)
-
-
+        def concluida(task):
+            self.tarefas.discard(task)
+            if not task.cancelled() and (erro := task.exception()) is not None:
+                logger.error("Tarefa de convites falhou", exc_info=(type(erro), erro, erro.__traceback__))
+        t.add_done_callback(concluida)
 
     async def cog_load(self):
 
-        self.bot.add_view(PainelConvitesView(self))
+        self.painel_persistente = PainelConvitesView(self)
+        self.bot.add_view(self.painel_persistente)
 
         self._criar_tarefa(self._iniciar())
 
-
-
     async def cog_unload(self):
+        if hasattr(self, "painel_persistente"):
+            self.painel_persistente.stop()
 
         for t in list(self.tarefas):
 
             t.cancel()
 
-
-
     async def _iniciar(self):
-
-        await self.bot.wait_until_ready()
-
-
-
-        if self.pool is None:
-
-            print(
-
-                "[convites] ERRO: bot.pool não existe. Configure o pool PostgreSQL "
-
-                "no main.py antes de carregar este Cog."
-
-            )
-
-            return
-
-
-
         try:
-
+            if self.pool is None:
+                logger.error("bot.pool não configurado; convites indisponíveis.")
+                return
             await criar_tabelas_postgres(self.pool)
-
             await migrar_json_para_postgres(self.pool)
+            self.db_pronto = True
+            await self.bot.wait_until_ready()
+            for guild in self.bot.guilds:
+                await self._iniciar_guild(guild)
+        except Exception:
+            logger.exception("Falha ao inicializar o rastreador de convites")
+        finally:
+            self.inicializacao.set()
 
-        except Exception as e:  # noqa: BLE001
-            print(f"[convites] ERRO ao preparar PostgreSQL: {type(e).__name__}: {e}")
-
-            return
-
-
-
-        for guild in self.bot.guilds:
-
-            await self._iniciar_guild(guild)
-
-
+    async def cog_check(self, ctx: commands.Context) -> bool:
+        if ctx.command and ctx.command.name in {"convites", "topconvites", "quemconvidou", "convidados"}:
+            if not self.db_pronto or self.pool is None:
+                raise commands.CheckFailure("banco_indisponivel")
+        return True
 
     # ── Cache de convites ───────────────────────────────────────
     async def _iniciar_guild(self, guild: discord.Guild):
@@ -911,8 +814,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
             except (discord.Forbidden, discord.HTTPException) as e:
 
                 print(f"[convites] não consegui ler os convites de {guild.name}: {e}")
-
-
 
     async def _buscar_estado(self, guild: discord.Guild) -> dict:
 
@@ -962,23 +863,17 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
         return estado
 
-
-
     @commands.Cog.listener()
 
     async def on_guild_join(self, guild: discord.Guild):
 
         await self._iniciar_guild(guild)
 
-
-
     @commands.Cog.listener()
 
     async def on_guild_remove(self, guild: discord.Guild):
 
         self.cache.pop(guild.id, None)
-
-
 
     @commands.Cog.listener()
 
@@ -1012,8 +907,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
             )
 
-
-
     @commands.Cog.listener()
 
     async def on_invite_delete(self, invite: discord.Invite):
@@ -1023,8 +916,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
         if gid is not None:
 
             self.deletados[(gid, invite.code)] = time.monotonic()
-
-
 
     # ── Entrada de membros ──────────────────────────────────────
     @commands.Cog.listener()
@@ -1041,11 +932,14 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
             self._criar_tarefa(self._processar_fila(member.guild))
 
-
-
     async def _processar_fila(self, guild: discord.Guild):
 
         try:
+            await self.inicializacao.wait()
+            if not self.db_pronto or self.pool is None:
+                logger.error("Entradas sem registro: banco de convites indisponível (guild=%s)", guild.id)
+                self.fila.pop(guild.id, None)
+                return
 
             while self.fila.get(guild.id):
 
@@ -1066,8 +960,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
             self.processando.discard(guild.id)
 
-
-
     def _calcular_usos(self, gid: int, antes: dict, depois: dict, n: int) -> dict[str, int]:
 
         """Quantos usos novos cada convite teve desde a última leitura."""
@@ -1076,45 +968,17 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
         for code, d in depois.items():
 
-            base = antes.get(code, {}).get("uses", 0)
+            if code not in antes:
+                continue  # sem contador anterior confiável
+            base = antes[code]["uses"]
 
             if d["uses"] > base:
 
                 usos[code] = d["uses"] - base
 
-
-
-        faltam = n - sum(usos.values())
-
-        if faltam > 0:
-
-            agora = time.monotonic()
-
-            sumiram = [
-
-                (c, a)
-
-                for c, a in antes.items()
-
-                if c not in depois
-
-                and not a.get("vanity")
-
-                and a["max"] > a["uses"]
-
-                and agora - self.deletados.get((gid, c), -1e9) <= JANELA_DELETE
-
-            ]
-
-            if len(sumiram) == 1:
-
-                c, a = sumiram[0]
-
-                usos[c] = min(a["max"] - a["uses"], faltam)
-
+        # Um convite apagado manualmente é indistinguível de um convite esgotado.
+        # Não atribuir crédito apenas pelo desaparecimento do código.
         return usos
-
-
 
     async def _resolver_lote(self, guild: discord.Guild, lote: list[discord.Member]):
 
@@ -1138,25 +1002,16 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
                 erro = "falha_api"
 
-
-
-            extra = self.fila.get(gid)
-
-            if extra:
-
-                lote.extend(extra)
-
-                self.fila[gid] = []
-
-
+            # Entradas recebidas durante a consulta ficam para o próximo lote.
+            # Se a leitura falhar, a próxima coleta apenas restabelece a base.
+            if depois is None:
+                self.cache.pop(gid, None)
 
             humanos = [m for m in lote if not m.bot]
 
             bots = [m for m in lote if m.bot]
 
             resultados: dict[int, dict] = {b.id: {"tipo": "bot"} for b in bots}
-
-
 
             if humanos:
 
@@ -1172,7 +1027,12 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
                     self.cache[gid] = depois
 
-                    if antes is None:
+                    if self.fila.get(gid):
+                        # O snapshot pode já incluir outra entrada ainda não processada.
+                        # Não associar um contador a um membro quando há sobreposição.
+                        for m in humanos:
+                            resultados[m.id] = {"tipo": "desconhecido", "motivo": "lote_sobreposto"}
+                    elif antes is None:
 
                         for m in humanos:
 
@@ -1198,6 +1058,8 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
                                 base = {"tipo": "vanity", "codigo": code.split(":", 1)[1]}
 
+                            elif info.get("inviter") is None:
+                                base = {"tipo": "desconhecido", "motivo": "sem_recrutador", "codigo": code}
                             else:
 
                                 base = {
@@ -1240,16 +1102,17 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
                             resultados[m.id] = dict(base)
 
-
+            if not humanos and depois is not None:
+                self.cache[gid] = depois
 
             # limpa registros antigos de exclusão
+            limite_saida = int(time.time()) - 3600
+            self.saidas_pendentes = {k: v for k, v in self.saidas_pendentes.items() if v >= limite_saida}
             limite = time.monotonic() - 300
 
             for k in [k for k, v in self.deletados.items() if v < limite]:
 
                 self.deletados.pop(k, None)
-
-
 
             for membro in lote:
 
@@ -1258,21 +1121,30 @@ class ConvitesCog(commands.Cog, name="Convites"):
                 try:
 
                     rec, reentrada = await self._registrar_entrada(guild, membro, res)
+                    chave = (gid, membro.id, int(membro.joined_at.timestamp()) if membro.joined_at else 0)
+                    saida = self.saidas_pendentes.pop(chave, None)
+                    if saida is not None:
+                        row_saida = await self.pool.fetchrow(
+                            """UPDATE convite_membros SET saiu_ts=$3
+                               WHERE guild_id=$1 AND user_id=$2 AND ultima_entrada_ts <= $3 RETURNING *""",
+                            gid, membro.id, saida,
+                        )
+                        if row_saida is not None:
+                            rec = _row_para_rec(row_saida)
 
                 except Exception as e:  # noqa: BLE001
                     print(f"[convites] erro ao salvar {membro.id}: {type(e).__name__}: {e}")
 
                     continue
 
-                await self._enviar_log_entrada(guild, membro, res, rec, reentrada)
-
-
+                try:
+                    await self._enviar_log_entrada(guild, membro, res, rec, reentrada)
+                except Exception:
+                    logger.exception("Registro salvo, mas envio do log falhou: %s", membro.id)
 
             if erro == "sem_permissao":
 
                 await self._avisar_permissao(guild)
-
-
 
     async def _registrar_entrada(self, guild: discord.Guild, membro: discord.Member, res: dict):
 
@@ -1282,13 +1154,9 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
             raise RuntimeError("bot.pool não está configurado")
 
-
-
-        agora = int(time.time())
+        agora = int((membro.joined_at or datetime.now(timezone.utc)).timestamp())
 
         conta_ts = int(membro.created_at.timestamp())
-
-
 
         async with self.pool.acquire() as conn:
 
@@ -1296,21 +1164,15 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
                 await conn.execute(SQL_UPSERT_NOME, guild.id, membro.id, membro.display_name)
 
-
-
                 if res.get("inviter") is not None and res.get("inviter_nome"):
 
                     await conn.execute(SQL_UPSERT_NOME, guild.id, res["inviter"], res["inviter_nome"])
-
-
 
                 for c in res.get("candidatos", []):
 
                     if c.get("inviter") is not None and c.get("nome"):
 
                         await conn.execute(SQL_UPSERT_NOME, guild.id, c["inviter"], c["nome"])
-
-
 
                 row = await conn.fetchrow(
 
@@ -1321,8 +1183,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
                 )
 
                 reentrada = row is not None
-
-
 
                 if row is None:
 
@@ -1372,8 +1232,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
                     return _row_para_rec(novo), False
 
-
-
                 # Reentrada: o crédito fica com o primeiro convite identificado.
                 inviter_id = row["inviter_id"]
 
@@ -1384,8 +1242,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
                 tipo = row["tipo"]
 
                 candidatos = _cands(row["candidatos"])
-
-
 
                 if inviter_id is None and res["tipo"] == "convite":
 
@@ -1406,8 +1262,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
                     codigo = res.get("codigo")
 
                     candidatos = []
-
-
 
                 atualizado = await conn.fetchrow(
 
@@ -1447,8 +1301,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
                 return _row_para_rec(atualizado), True
 
-
-
     # ── Nomes ───────────────────────────────────────────────────
     async def _nomes(self, guild: discord.Guild, ids: list[int]) -> dict[int, str]:
 
@@ -1482,14 +1334,18 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
         return nomes
 
-
-
     # ── Mensagens (embeds) ──────────────────────────────────────
     async def _canal_log(self, guild: discord.Guild):
 
-        return guild.get_channel(CANAL_CONVITES_ID) if CANAL_CONVITES_ID else None
-
-
+        if not CANAL_CONVITES_ID:
+            return None
+        canal = guild.get_channel(CANAL_CONVITES_ID)
+        if canal is None:
+            try:
+                canal = await guild.fetch_channel(CANAL_CONVITES_ID)
+            except (discord.HTTPException, discord.InvalidData):
+                return None
+        return canal if isinstance(canal, discord.TextChannel) else None
 
     async def _enviar_log_entrada(self, guild, membro, res, rec, reentrada):
         """Log V2 seguro: sem imagem de perfil; registro fiel à origem detectada."""
@@ -1504,21 +1360,20 @@ class ConvitesCog(commands.Cog, name="Convites"):
         if tipo == "bot":
             cor, titulo = COR_NEUTRA, "🤖  BOT ADICIONADO"
         elif reentrada:
-            cor, titulo = COR_REENTRADA, "🔁  RETORNO AO REINO"
+            cor, titulo = COR_REENTRADA, "🔁 RETORNO À FAMÍLIA"
         elif conta_nova:
             cor, titulo = COR_ALERTA, "⚠️  NOVO INTEGRANTE • CONTA RECENTE"
         elif tipo in ("ambiguo", "desconhecido"):
             cor, titulo = COR_NEUTRA, "❔  NOVO INTEGRANTE • ORIGEM INCERTA"
         else:
-            cor, titulo = COR_SUCESSO, "✦  NOVO INTEGRANTE DA ROYAL"
+            cor, titulo = COR_SUCESSO, "🎁 NOVA CHEGADA À ROYAL"
 
-        ids_nomes = [uid for uid in (credito, res.get("inviter")) if uid is not None]
-        nomes = await self._nomes(guild, ids_nomes)
         partes = [
-            "`👮🏼` **IDENTIFICAÇÃO**\n"
-            f"> Membro: {membro.mention}\n"
-            f"> ID do usuário: `{membro.id}`",
-            "`⏳` **CONTA DO DISCORD**\n"
+            "**☰・IDENTIFICAÇÃO**\n"
+            f"> `👤` **Membro:** {membro.mention}\n"
+            f"> `🪪` **ID:** `{membro.id}`\n"
+            f"> `📅` **Entrada:** <t:{rec['ultima_entrada_ts']}:f>",
+            "**☰・CONTA DO DISCORD**\n"
             f"> Idade da conta: **{idade}**" + (" ⚠️" if conta_nova else "") + "\n"
             f"> Criada em: <t:{int(membro.created_at.timestamp())}:D>",
         ]
@@ -1555,21 +1410,23 @@ class ConvitesCog(commands.Cog, name="Convites"):
                 "falha_api": "A API do Discord não respondeu adequadamente.",
                 "sem_base": "O rastreador ainda não tinha uma base de convites.",
                 "sem_uso": "Nenhum convite rastreável foi alterado (ou veio por Descoberta).",
+                "lote_sobreposto": "Outra entrada ocorreu durante a consulta; origem não confirmada.",
+                "sem_recrutador": "O convite foi identificado, mas seu criador não está disponível.",
             }
             origem = "> " + causas.get(res.get("motivo"), "Não foi possível identificar a origem.") + "\n-# ❕ Sem crédito atribuído."
 
-        partes.append("`💌` **ORIGEM**\n" + origem)
+        partes.append("**☰・ORIGEM DO CONVITE**\n" + origem)
         if reentrada:
             if credito is not None:
                 dono_credito = f"<@{credito}>"
-                nota = f"> O crédito permanece com {dono_credito} (primeira entrada)."
+                nota = f"> Crédito registrado para {dono_credito} (primeiro convite identificado)."
             else:
                 nota = "> A reentrada **não gera um novo convite**."
-            partes.append("`♻️` **HISTÓRICO DE ENTRADA**\n" + nota)
+            partes.append("**☰・HISTÓRICO DE ENTRADA**\n" + nota)
         if credito is not None and self.pool is not None:
             resumo = await db_resumo(self.pool, guild.id, credito)
             partes.append(
-                "`🏆` **DESEMPENHO DO RECRUTADOR**\n"
+                "**☰・DESEMPENHO DO RECRUTADOR**\n"
                 f"> Convites registrados: **{resumo['total']}**\n"
                 f"> Ativos: **{resumo['ativos']}** · Saíram: **{resumo['saiu']}**"
             )
@@ -1618,19 +1475,23 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
                 pass
 
-
-
     # ── Saída de membros ────────────────────────────────────────
     @commands.Cog.listener()
     async def on_member_remove(self, member: discord.Member):
-        if self.pool is None:
+        if self.pool is None or not self.db_pronto:
             return
         saiu_ts = int(time.time())
-        row = await self.pool.fetchrow(
-            """UPDATE convite_membros SET saiu_ts=$3
-               WHERE guild_id=$1 AND user_id=$2 RETURNING *""",
-            member.guild.id, member.id, saiu_ts,
-        )
+        gid = member.guild.id
+        chave = (gid, member.id, int(member.joined_at.timestamp()) if member.joined_at else 0)
+        if any(m.id == member.id and m.joined_at == member.joined_at for m in self.fila.get(gid, [])):
+            self.saidas_pendentes[chave] = saiu_ts
+            return
+        async with self._lock(gid):
+            row = await self.pool.fetchrow(
+                """UPDATE convite_membros SET saiu_ts=$3
+                   WHERE guild_id=$1 AND user_id=$2 AND ultima_entrada_ts <= $3 RETURNING *""",
+                gid, member.id, saiu_ts,
+            )
         if row is None or not LOGAR_SAIDAS:
             return
         canal = await self._canal_log(member.guild)
@@ -1639,18 +1500,18 @@ class ConvitesCog(commands.Cog, name="Convites"):
         rec = _row_para_rec(row)
         duracao = duracao_txt(saiu_ts - rec.get("ultima_entrada_ts", saiu_ts))
         partes = [
-            f"**👤  INTEGRANTE**\n╰┈ {member.mention} (`{member.id}`)",
-            f"**⏳  PERMANÊNCIA**\n╰┈ **{duracao}**",
+            f"**☰・INTEGRANTE**\n> {member.mention} (`{member.id}`)",
+            f"**☰・PERMANÊNCIA**\n> **{duracao}**",
         ]
         if rec.get("inviter") is not None:
             nomes = await self._nomes(member.guild, [rec["inviter"]])
             responsavel = discord.utils.escape_markdown(nomes.get(rec["inviter"], "Não identificado"))
-            partes.append(f"**🔗  RECRUTADOR ORIGINAL**\n╰┈ {responsavel}")
+            partes.append(f"**☰・RECRUTADOR ORIGINAL**\n> {responsavel}")
         banner = caminho_banner()
         try:
             await enviar_v2(
                 canal,
-                montar_registro_v2("🚪  SAÍDA DO REINO", COR_ERRO, partes, com_banner=banner is not None),
+                montar_registro_v2("🚪 SAÍDA DA FAMÍLIA", COR_ERRO, partes, com_banner=banner is not None),
                 banner,
             )
         except (discord.HTTPException, OSError) as exc:
@@ -1669,19 +1530,15 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
         nome = nomes.get(usuario.id, usuario.name)
 
-
-
         embed = embed_base(
 
-            "📊  ✦ MEUS CONVITES · ROYAL",
+            "📊 MEUS CONVITES・ROYAL",
 
             f"**{nome}** convidou **{pessoas(r['total'])}**.",
 
             banner=True,
 
         )
-
-        
 
         embed.add_field(name="✅ Ativos", value=f"**{r['ativos']}**", inline=True)
 
@@ -1711,23 +1568,19 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
         return embed
 
-
-
     async def embed_ranking(self, guild: discord.Guild, quantidade: int = 10) -> discord.Embed:
 
         quantidade = max(1, min(quantidade, 30))
 
         rank = await db_ranking(self.pool, guild.id)
 
-        embed = embed_base("🏆  ✦ RANKING REAL DE CONVITES", banner=True)
+        embed = embed_base("🏆 RANKING DE CONVITES・ROYAL", banner=True)
 
         if not rank:
 
             embed.description = "📭 Ainda não há convites registrados."
 
             return embed
-
-
 
         nomes = await self._nomes(guild, [x["uid"] for x in rank[:quantidade]])
 
@@ -1741,13 +1594,11 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
                 f"{marca} **{nomes.get(x['uid'])}** — **{pessoas(x['total'])}**\n"
 
-                f"╰ ✅ {x['ativos']} ativos • 🚪 {x['saiu']} saíram"
+                f"> `✅` {x['ativos']} ativos • `🚪` {x['saiu']} saíram"
 
             )
 
-        embed.description = "\n".join(linhas)
-
-
+        embed.description = "\n".join(linhas)[:4000]
 
         total_ok = sum(x["total"] for x in rank)
 
@@ -1759,27 +1610,30 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
         return embed
 
-
-
     async def embed_status(self, guild: discord.Guild) -> discord.Embed:
 
-        perm = guild.me.guild_permissions.manage_guild
+        perm = bool(guild.me and guild.me.guild_permissions.manage_guild)
 
         cache = self.cache.get(guild.id)
 
-        canal = guild.get_channel(CANAL_CONVITES_ID) if CANAL_CONVITES_ID else None
+        canal = await self._canal_log(guild)
 
-        totais = await db_totais(self.pool, guild.id)
+        banco_ok = self.db_pronto and self.pool is not None
+        totais = {"registrados": 0, "ativos": 0, "vanity": 0}
+        sem = 0
+        if banco_ok:
+            try:
+                totais = await db_totais(self.pool, guild.id)
+                sem = await db_sem_origem(self.pool, guild.id)
+            except Exception:
+                banco_ok = False
+                logger.exception("Falha ao consultar diagnóstico de convites")
 
-        sem = await db_sem_origem(self.pool, guild.id)
-
-
-
-        saudavel = bool(perm and cache is not None and self.bot.intents.members)
+        saudavel = bool(perm and cache is not None and self.bot.intents.members and banco_ok and canal and guild.me and canal.permissions_for(guild.me).view_channel and canal.permissions_for(guild.me).send_messages)
 
         embed = embed_base(
 
-            "🩺  ✦ STATUS DOS CONVITES",
+            "🩺 DIAGNÓSTICO・CONVITES",
 
             "Tudo funcionando." if saudavel else "⚠️ Há algo para ajustar abaixo.",
 
@@ -1839,13 +1693,13 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
             value=(
 
-                f"Pool: {'✅' if self.pool is not None else '❌'}\n"
+                f"Banco: {'✅ disponível' if banco_ok else '❌ indisponível'}\n"
 
-                f"Pessoas registradas: **{totais['registrados']}** "
+                f"Pessoas registradas: **{totais['registrados'] if banco_ok else '—'}** "
 
-                f"({totais['ativos']} ativas)\n"
+                f"({totais['ativos'] if banco_ok else '—'} ativas)\n"
 
-                f"Sem origem identificada: **{sem}**"
+                f"Sem origem identificada: **{sem if banco_ok else '—'}**"
 
             ),
 
@@ -1861,13 +1715,11 @@ class ConvitesCog(commands.Cog, name="Convites"):
         )
         return embed
 
-
-
     def embed_ajuda(self, p: str) -> discord.Embed:
 
         embed = embed_base(
 
-            "📖  ✦ CENTRAL DE AJUDA · CONVITES",
+            "📖 CENTRAL DE AJUDA・CONVITES",
 
             "Todos os comandos são exclusivos da staff.",
 
@@ -1919,8 +1771,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
         return embed
 
-
-
     def embed_painel(self) -> discord.Embed:
         """Compatibilidade com chamadas antigas; o painel publicado é Components V2."""
         return embed_base(
@@ -1933,7 +1783,8 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
         if isinstance(error, commands.CheckFailure):
 
-            await ctx.send("❌ Você não tem permissão para usar este comando.", delete_after=5)
+            texto = "⚠️ Banco de convites indisponível." if str(error) == "banco_indisponivel" else "❌ Você não tem permissão para usar este comando."
+            await ctx.send(texto, delete_after=5)
 
         elif isinstance(error, (commands.BadArgument, commands.MissingRequiredArgument)):
 
@@ -1946,8 +1797,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
         else:
 
             raise error
-
-
 
     # ── Comandos ────────────────────────────────────────────────
     @commands.command(name="painelconvites")
@@ -2021,13 +1870,14 @@ class ConvitesCog(commands.Cog, name="Convites"):
         autor = ctx.author
         idade, _ = idade_conta_txt(autor.created_at)
         partes = [
-            "`👮🏼` **IDENTIFICAÇÃO**\n"
-            f"> Membro: {autor.mention}\n"
-            f"> ID do usuário: `{autor.id}`",
-            "`⏳` **CONTA DO DISCORD**\n"
+            "**☰・IDENTIFICAÇÃO**\n"
+            f"> `👤` **Membro:** {autor.mention}\n"
+            f"> `🪪` **ID:** `{autor.id}`\n"
+            f"> `📅` **Entrada (simulação):** <t:{int(time.time())}:f>",
+            "**☰・CONTA DO DISCORD**\n"
             f"> Idade da conta: **{idade}**\n"
             f"> Criada em: <t:{int(autor.created_at.timestamp())}:D>",
-            "`💌` **ORIGEM**\n"
+            "**☰・ORIGEM DO CONVITE**\n"
             "> Recrutador(a): **Simulação da Família Royal**\n"
             "> Código utilizado: `EXEMPLO`",
             "-# 🧪 ESTA É UMA SIMULAÇÃO. Nenhum convite foi registrado nem contabilizado.",
@@ -2059,8 +1909,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
         await ctx.send(embed=embed, allowed_mentions=SEM_MENCOES)
 
-
-
     @commands.command(name="topconvites")
 
     @apenas_staff()
@@ -2072,8 +1920,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
         embed = await self.embed_ranking(ctx.guild, quantidade)
 
         await ctx.send(embed=embed, allowed_mentions=SEM_MENCOES)
-
-
 
     @commands.command(name="quemconvidou")
 
@@ -2109,8 +1955,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
             )
 
-
-
         rec = _row_para_rec(row)
 
         idade, dias = idade_conta_txt(
@@ -2124,8 +1968,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
         tipo = rec.get("tipo")
 
         nomes = await self._nomes(ctx.guild, [rec["inviter"]] if rec.get("inviter") else [])
-
-
 
         if tipo == "convite" and rec.get("inviter") is not None:
 
@@ -2151,15 +1993,13 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
             origem = "Desconhecida"
 
-
-
         presente = not rec.get("saiu_ts")
 
         conta_nova = dias < ALERTA_CONTA_NOVA_DIAS
 
         embed = embed_base(
 
-            "🔎  ✦ HISTÓRICO DE ENTRADA",
+            "🔎 HISTÓRICO DE ENTRADA・ROYAL",
 
             f"**{rec.get('nome', membro.name)}** • ID `{membro.id}`",
 
@@ -2167,9 +2007,7 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
         )
 
-        
-
-        embed.add_field(name="🔗 Convidado por", value=origem, inline=False)
+        embed.add_field(name="🔗 Convidado por", value=origem[:1000], inline=False)
 
         embed.add_field(
 
@@ -2196,8 +2034,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
         )
 
         await ctx.send(embed=embed, allowed_mentions=SEM_MENCOES)
-
-
 
     @commands.command(name="convidados")
 
@@ -2243,8 +2079,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
             )
 
-
-
         nomes = await self._nomes(ctx.guild, [membro.id])
 
         linhas = []
@@ -2265,17 +2099,13 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
             )
 
-
-
         embed = embed_base(
 
             f"📋  CONVIDADOS DE {nomes.get(membro.id, membro.name)}",
 
-            "\n".join(linhas),
+            "\n".join(linhas)[:4000],
 
         )
-
-        
 
         embed.add_field(
 
@@ -2289,8 +2119,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
         await ctx.send(embed=embed, allowed_mentions=SEM_MENCOES)
 
-
-
     @commands.command(name="statusconvites")
 
     @apenas_staff()
@@ -2301,8 +2129,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
 
         await ctx.send(embed=await self.embed_status(ctx.guild))
 
-
-
     @commands.command(name="conviteajuda")
 
     @apenas_staff()
@@ -2312,10 +2138,6 @@ class ConvitesCog(commands.Cog, name="Convites"):
         """Lista os comandos do rastreador de convites."""
 
         await ctx.send(embed=self.embed_ajuda(ctx.clean_prefix))
-
-
-
-
 
 async def setup(bot: commands.Bot):
 

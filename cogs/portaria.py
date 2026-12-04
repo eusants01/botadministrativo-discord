@@ -10,25 +10,28 @@ from discord.ext import commands
 logger = logging.getLogger("sants.bot.boas_vindas")
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# IDs originais preservados. Também aceitam substituição por variáveis de ambiente.
+# IDs dos canais. Variáveis de ambiente válidas têm prioridade, se configuradas.
 CHANNEL_IDS = {
-    "WELCOME_CHANNEL_ID": 1563991142159360150,
+    "WELCOME_CHANNEL_ID": 1577894104296202394,
     "ROYAL_RULES_CHANNEL_ID": 1553829609160835342,
     "ROYAL_ROLES_CHANNEL_ID": 1553820522322862200,
     "ROYAL_GIVEAWAYS_CHANNEL_ID": 1553829712621740103,
     "ROYAL_SUPPORT_CHANNEL_ID": 1553843978229522633,
 }
 
-# Novo banner das seis integrantes da Família Royal.
+# Banner local, substituível sem alterar o código.
 NOME_ANEXO = "boas_vindas_royal.png"
-COR_ROYAL = discord.Colour.from_rgb(116, 66, 154)  # Roxo da nova identidade visual
+COR_ROYAL = discord.Colour.from_rgb(139, 32, 45)  # Vermelho natalino Royal
 
 
 def channel_id(key: str) -> int:
     value = os.getenv(key, "").strip()
     if value:
         try:
-            return int(value)
+            numero = int(value)
+            if numero <= 0:
+                raise ValueError("ID deve ser positivo")
+            return numero
         except ValueError:
             logger.warning("ID inválido para %s: %r; usando padrão", key, value)
     return CHANNEL_IDS[key]
@@ -67,75 +70,43 @@ def suporta_components_v2() -> bool:
     ) and hasattr(discord, "MediaGalleryItem")
 
 
+def textos_boas_vindas(member: discord.Member) -> tuple[str, ...]:
+    """Uma única fonte de texto para o painel V2 e o formato alternativo."""
+    return (
+        "## <a:coroa:1564000189167960177> BEM-VINDO(A) À ROYAL!\n"
+        f"Que alegria ter você aqui, {member.mention}! ❤️\n"
+        "As portas da nossa casa estão abertas. Que este Natal seja o começo de novas "
+        "amizades, boas risadas e histórias que vamos guardar juntos.",
+        "**<a:05_christmas:1578141616579944698> NOSSA CASA, SUA HISTÓRIA**\n"
+        "> Desde **28/01/2026**, com raízes no E.B. do ALPHA, construímos uma comunidade "
+        "onde respeito, amizade e união fazem a diferença.",
+        "**<a:Sg21_Sparkles:1576120732419891251> POR ONDE COMEÇAR?**\n"
+        f"> `📜` **Regras:** {channel_ref('ROYAL_RULES_CHANNEL_ID')}\n"
+        f"> `🎭` **Cargos:** {channel_ref('ROYAL_ROLES_CHANNEL_ID')}\n"
+        f"> `🎁` **Sorteios:** {channel_ref('ROYAL_GIVEAWAYS_CHANNEL_ID')}\n"
+        f"> `🎫` **Suporte:** {channel_ref('ROYAL_SUPPORT_CHANNEL_ID')}",
+        "-# 🎄 Família ROYAL • Natal 2026 | Sinta-se em casa!",
+    )
+
+
 def montar_painel(member: discord.Member, *, com_banner: bool) -> discord.ui.LayoutView:
-    """Painel de boas-vindas em Components V2, inspirado no novo banner."""
     view = discord.ui.LayoutView(timeout=None)
     panel = discord.ui.Container(accent_colour=COR_ROYAL)
-
     if com_banner:
-        panel.add_item(
-            discord.ui.MediaGallery(
-                discord.MediaGalleryItem(
-                    media=f"attachment://{NOME_ANEXO}",
-                    description="Boas-vindas à Família Royal com Bruna, Tatah, Kananda, Pietra, Lívia e Soso.",
-                )
-            )
-        )
-
-    panel.add_item(
-        discord.ui.TextDisplay(
-            "## 🌸 Um novo capítulo começa aqui!\n"
-            f"Seja muito bem-vindo(a), {member.mention}! <a:coroa:1564000189167960177>\n"
-            "Agora você faz parte da **Família Royal**, onde cada pessoa tem sua história, "
-            "cada amizade importa e a diversão nunca fica de fora."
-        )
-    )
-    panel.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
-    panel.add_item(
-        discord.ui.TextDisplay(
-            "**<:pi_gift:1553900917466865789> Conheça a nossa Família**\n"
-            "Fundada em **28/01/2026**, com raízes no **E.B. do ALPHA**, a Royal reúne "
-            "amizades, resenhas, desafios, eventos e histórias inesquecíveis.\n"
-        )
-    )
-    panel.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
-    panel.add_item(
-        discord.ui.TextDisplay(
-            "<:pi_bow:1565454181207244820> **Saiba mais**\n"
-            f"`📜` Conheça nossas regras e evite problemas\n"
-            f"`🎭` Conheça nossos cargos e suas responsabilidades\n"
-            f"`🎁` Acompanhe nossos sorteios e promoções\n"
-            f"`🎫` Solicite suporte quando necessário"
-        )
-    )
-    panel.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
-    panel.add_item(
-        discord.ui.TextDisplay(
-            "-# 👑 Família Royal"
-        )
-    )
-
+        panel.add_item(discord.ui.MediaGallery(discord.MediaGalleryItem(
+            media=f"attachment://{NOME_ANEXO}",
+            description="Banner de boas-vindas da Família ROYAL — Natal 2026.",
+        )))
+    for i, texto in enumerate(textos_boas_vindas(member)):
+        if i:
+            panel.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
+        panel.add_item(discord.ui.TextDisplay(texto))
     view.add_item(panel)
     return view
 
 
 def mensagem_simples(member: discord.Member) -> str:
-    """Texto alternativo para instalações sem suporte a Components V2."""
-    return (
-        "**🌸 BOAS-VINDAS À FAMÍLIA ROYAL!**\n"
-        f"Seja muito bem-vindo(a), {member.mention}! <a:coroa:1564000189167960177>\n"
-        "Aqui cada pessoa tem sua história, cada amizade importa e a diversão nunca fica de fora.\n\n"
-        "**<:pi_gift:1553900917466865789> Nossa Família**\n"
-        "Fundada em **28/01/2026**, com raízes no **E.B. do ALPHA**, a Royal "
-        "é feita de amizades, eventos, desafios e boas histórias.\n"
-        "**⚜️ Honra • União • Lealdade**\n\n"
-        "**<:pi_bow:1565454181207244820> Saiba mais**\n"
-        f"`📜` Regras: {channel_ref('ROYAL_RULES_CHANNEL_ID')}\n"
-        f"`🎭` Cargos: {channel_ref('ROYAL_ROLES_CHANNEL_ID')}\n"
-        f"`🎁` Sorteios: {channel_ref('ROYAL_GIVEAWAYS_CHANNEL_ID')}\n"
-        f"`🎫` Suporte: {channel_ref('ROYAL_SUPPORT_CHANNEL_ID')}\n\n"
-        "-# 👑 Família Royal — Aproveite sua chegada!"
-    )
+    return "\n\n".join(textos_boas_vindas(member))
 
 
 class BoasVindasRoyal(commands.Cog):
@@ -171,7 +142,7 @@ class BoasVindasRoyal(commands.Cog):
         if not isinstance(channel, discord.TextChannel):
             try:
                 channel = await guild.fetch_channel(cid)
-            except (discord.Forbidden, discord.NotFound, discord.HTTPException) as exc:
+            except (discord.HTTPException, discord.InvalidData) as exc:
                 logger.warning("Não foi possível obter canal Royal %s: %r", cid, exc)
                 return None
         return channel if isinstance(channel, discord.TextChannel) else None
@@ -209,7 +180,7 @@ class BoasVindasRoyal(commands.Cog):
         banner = banner_path()
         pode_anexar = bool(perms.attach_files)
         usar_banner = banner is not None and pode_anexar
-        mentions = discord.AllowedMentions(users=[member], roles=False, everyone=False)
+        mentions = discord.AllowedMentions(users=[member], roles=False, everyone=False, replied_user=False)
 
         if not pode_anexar:
             logger.warning("Bot sem permissão 'Anexar arquivos' no canal %s", cid)
@@ -230,7 +201,7 @@ class BoasVindasRoyal(commands.Cog):
                 except OSError as exc:
                     logger.warning("Não foi possível abrir o banner: %r", exc)
                 except discord.HTTPException as exc:
-                    if exc.status != 400:
+                    if exc.status not in (400, 403, 413):
                         raise
                     logger.warning("Discord recusou o anexo (HTTP 400); usando texto: %s", exc)
 
@@ -266,7 +237,7 @@ class BoasVindasRoyal(commands.Cog):
                         logger.warning("Falha ao abrir banner (%r); tentando painel sem imagem", exc)
                         banner_enviado = await enviar_v2_sem_banner()
                     except discord.HTTPException as exc:
-                        if exc.status != 400:
+                        if exc.status not in (400, 403, 413):
                             raise
                         logger.warning("Banner V2 recusado (HTTP 400); tentando formato alternativo: %s", exc)
                         # Não tenta enviar o mesmo arquivo repetidamente em V2.
