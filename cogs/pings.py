@@ -244,7 +244,6 @@ class RoyalPingPanel(discord.ui.LayoutView):
             c.add_item(discord.ui.MediaGallery(discord.MediaGalleryItem(media=banner_uri)))
         c.add_item(discord.ui.TextDisplay(
             f'## {EMOJI_SINO} CONEXÃO ROYAL・NOTIFICAÇÕES\n'
-            '-# 🎄 Edição de Natal 2026\n\n'
             'O melhor da Família, do seu jeito. Escolha as novidades que deseja receber '
             'e fique por dentro dos momentos que mais importam para você. ❤️'))
         c.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
@@ -259,7 +258,6 @@ class RoyalPingPanel(discord.ui.LayoutView):
             '> `📋` Consulte suas preferências a qualquer momento.'))
         c.add_item(discord.ui.ActionRow(PingSelect(cog)))
         c.add_item(discord.ui.ActionRow(OptionButton(cog, 'mine'), OptionButton(cog, 'all'), OptionButton(cog, 'none')))
-        c.add_item(discord.ui.TextDisplay('-# Família ROYAL・Suas escolhas são privadas e podem ser alteradas quando quiser.'))
         self.add_item(c)
 
 
