@@ -63,3 +63,16 @@ Arquivos novos/alterados: `royal_site.html`, `assets/royal-noel.js`, `assets/roy
 - **30 ícones exclusivos** desenhados para o site (casa, família, árvore, correio, coroa, coroa de Natal, globo de neve, advento, presente, bolinha, controle, rádio, confete, cupcake, Lucky Block, ao vivo, polaroid, TV, headset...). Cada um anima ao passar o mouse ou quando a aba está ativa (`assets/noel/header.css` e `header.js`; o desenho está no sprite `#ic-sprite` dentro do `royal_site.html`).
 - **Removidos**: abas Personagens e Talentos (menu, rodapé, busca, quiz e painel da equipe) e o cargo Organizador de Leilões (`painel.py`). As rotas de talentos no `royal_features.py` continuam existindo no servidor, mas nada no site chama elas.
 - **Cartinhas**: canal padrão 1554189668319502426. A mensagem sai assim: `## <a:05_christmas:1578141616579944698> Feliz Natal @pessoa` + `@remetente enviou uma cartinha para você!` e a imagem anexada. O emoji pode ser trocado pela variável `CARTINHAS_EMOJI`.
+
+## v4 (03/12/2026): site refeito do zero
+Arquivos: `royal_site.html`, `painel.py` (só as linhas das prévias do `/membro/...`) e a pasta nova `assets/royal26/`
+(`royal26.css`, `royal26.js`, `fonts/` e `img/`). Nada do bot, das rotas ou do banco mudou.
+- **Visual cinematográfico**: hero em tela cheia com 4 cenas que trocam sozinhas, miniaturas na lateral, varal de luzes piscando, neve que reage ao mouse e à rolagem, trenó cruzando o céu e contagem regressiva para a meia-noite de Natal (Brasília).
+- **Fontes próprias, todas locais**: Fraunces (títulos), Cinzel (rótulos), Pinyon Script (caligrafia), Manrope (texto) e Mountains of Christmas (detalhes).
+- **Dados reais do Discord** em todas as seções: membros oficiais e influencers (`/api/royal`), equipe e apoio, Lucky Blocks ao vivo com faixa rolante e aviso de novas raridades, agenda com confirmação de presença, mural, aniversariantes.
+- **Perfis**: clicar em alguém abre o perfil com reações, seguir, recados e “Mandar cartinha”. Links `/membro/slug` abrem o perfil direto.
+- **Meu perfil**: editor completo (título, frase, cor, moldura, efeito, aniversário, público/privado) com prévia ao vivo, notificações e aprovação de recados.
+- **Correio Natalino**: 4 modelos redesenhados com brasão, azevinho e as fontes novas; no canal dá para marcar alguém (opcional); na DM é obrigatório.
+- **Galeria** com todos os banners da temporada e visualização ampliada (setas, teclado e deslizar no celular). **Royal TV** toca os vídeos de `assets/royal-christmas/conteudo.json` (YouTube/Twitch).
+- Sininhos opcionais (botão de som no topo), respeita “reduzir movimento” do sistema, menu em folha no celular.
+- Imagens convertidas para WebP: os banners PNG de ~3 MB viraram arquivos de 150–400 KB.

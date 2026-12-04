@@ -180,11 +180,11 @@ async def public_member_page(slug: str, request: Request):
     absolute_origin = f'{parsed.scheme}://{parsed.netloc}' if parsed.scheme=='https' else str(request.base_url).rstrip('/')
     image = html.escape(absolute_origin+image, quote=True)
     markup=(BASE / 'royal_site.html').read_text(encoding='utf-8')
-    markup=markup.replace('<title>Família ROYAL · Christmas Studio</title>',
+    markup=markup.replace('<title>Família ROYAL · Natal 2026</title>',
         f'<title>{safe_name} | Família Royal</title>')
-    markup=markup.replace('content="Família ROYAL · Christmas Studio"',
+    markup=markup.replace('content="Família ROYAL · Natal 2026"',
         f'content="{safe_name} · Família Royal"')
-    markup=markup.replace('content="Uma família, muitas histórias. Conheça a Royal neste Natal."',
+    markup=markup.replace('content="Uma família, muitas histórias. Viva o Natal da Família ROYAL: lucky blocks, cartinhas, eventos e a casa inteira iluminada."',
         f'content="{safe_text}"')
     markup=markup.replace('content="/assets/royal-christmas/familia.webp"',f'content="{image}"')
     return HTMLResponse(markup,headers={'Cache-Control':'no-store'})

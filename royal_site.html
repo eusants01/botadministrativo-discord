@@ -2,340 +2,555 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="theme-color" content="#120d16" />
-  <meta name="description" content="Portal de Natal da Família ROYAL com lucky blocks, cartinhas, perfis, galeria, Royal TV e novos banners personalizados." />
-  <title>Família ROYAL · Portal de Natal</title>
-  <link rel="icon" href="/assets/royal-christmas/royal-crest-natal.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/assets/noel/fonts.css" />
-  <link rel="stylesheet" href="/assets/royal-reboot.css?v=2026.12.04" />
-  <script defer src="/assets/royal-reboot.js?v=2026.12.04"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0812" />
+  <title>Família ROYAL · Natal 2026</title>
+  <meta name="description" content="Uma família, muitas histórias. Viva o Natal da Família ROYAL: lucky blocks, cartinhas, eventos e a casa inteira iluminada." />
+  <meta property="og:title" content="Família ROYAL · Natal 2026" />
+  <meta property="og:description" content="Uma família, muitas histórias. Viva o Natal da Família ROYAL: lucky blocks, cartinhas, eventos e a casa inteira iluminada." />
+  <meta property="og:image" content="/assets/royal-christmas/familia.webp" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/assets/royal26/img/favicon.png" type="image/png" />
+  <link rel="preload" href="/assets/royal26/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/royal26/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/royal26/img/hero-familia.webp" as="image" />
+  <link rel="stylesheet" href="/assets/royal26/royal26.css?v=2026.12.04" />
+  <script defer src="/assets/royal26/royal26.js?v=2026.12.04"></script>
 </head>
-<body>
-  <div class="bg-snow" aria-hidden="true"></div>
+<body class="is-loading">
+  <!-- Ícones de interface (traço fino, desenhados para o portal) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="g-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7b5"/><stop offset=".5" stop-color="#e2b866"/><stop offset="1" stop-color="#a8762e"/></linearGradient>
+    </defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24"><path fill="currentColor" d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.4 15.4 0 0 0-5.4 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C2.1 9.2 1.4 13 1.7 16.8a16.7 16.7 0 0 0 5 2.5l1.1-1.7c-.6-.2-1.2-.5-1.7-.8l.4-.3a11.9 11.9 0 0 0 11 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.4-4.4-.7-8.2-3-11.5ZM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7S10.5 3 8 3.6 8.2 7 12 7Zm0 0s1.5-4 4-3.4S15.8 7 12 7Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 3v4M16 3v4M3.5 10h17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.4 3.4 0 0 1 0 6.4M18 14.8c2 .6 3.2 2.4 3.5 5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="currentColor"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m16 10 4 4m0-4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  </svg>
 
-  <div class="loading-screen" id="loading-screen" aria-hidden="true">
-    <div class="loading-card">
-      <img src="/assets/royal-christmas/site-banners/loading-banner.svg" alt="Carregando portal" />
-      <h1>Portal de Natal da Família ROYAL</h1>
-      <p>Preparando banners, cartinhas, lucky blocks e todas as áreas especiais da temporada.</p>
-      <div class="loading-bar"><span></span></div>
+  <!-- Tela de carregamento -->
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="loader__glow" aria-hidden="true"></div>
+    <div class="loader__crest">
+      <svg class="loader__ring" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92"/><circle class="loader__arc" cx="100" cy="100" r="92"/></svg>
+      <img src="/assets/royal26/img/crest-natal.webp" alt="" width="150" height="160" />
     </div>
+    <p class="loader__script">Família</p>
+    <p class="loader__title">ROYAL</p>
+    <p class="loader__msg" id="loader-msg">Acendendo as luzes da casa…</p>
   </div>
 
-  <header class="header">
-    <div class="wrap header-inner">
-      <a class="brand" href="#inicio">
-        <img src="/assets/royal-christmas/royal-crest-natal.svg" alt="Brasão oficial da Família Royal" />
-        <div>
-          <h1>Família ROYAL</h1>
-          <small>Portal de Natal · Edição 2026</small>
-        </div>
+  <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
+  <!-- Cabeçalho -->
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#inicio" aria-label="Família ROYAL, ir para o início">
+      <span class="brand__crest"><img src="/assets/royal26/img/crest-natal.webp" alt="" width="46" height="49" /></span>
+      <span class="brand__text"><b>Família <i>ROYAL</i></b><small>Natal 2026</small></span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Seções do portal">
+      <span class="nav__pill" id="nav-pill" aria-hidden="true"></span>
+      <a href="#inicio" data-nav>Início</a>
+      <a href="#membros" data-nav>Família</a>
+      <a href="#lucky" data-nav>Lucky</a>
+      <a href="#cartoes" data-nav>Correio</a>
+      <a href="#eventos" data-nav>Agenda</a>
+      <a href="#galeria" data-nav>Galeria</a>
+      <a href="#equipe" data-nav>Equipe</a>
+    </nav>
+
+    <div class="topbar__actions">
+      <button class="icon-btn" id="sound-toggle" type="button" aria-pressed="false" aria-label="Ligar sininhos de Natal" title="Sininhos">
+        <svg><use href="#i-mute"/></svg>
+      </button>
+      <a class="account" id="account" href="/auth/discord">
+        <svg class="account__ic"><use href="#i-discord"/></svg>
+        <span class="account__label">Entrar</span>
       </a>
-      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Abrir menu">☰</button>
-      <nav class="nav" id="site-nav">
-        <a href="#inicio"><img src="/assets/royal-christmas/site-icons/home.svg" alt="" />Início</a>
-        <a href="#membros"><img src="/assets/royal-christmas/site-icons/family.svg" alt="" />Família</a>
-        <a href="#lucky"><img src="/assets/royal-christmas/site-icons/lucky.svg" alt="" />Lucky</a>
-        <a href="#cartoes"><img src="/assets/royal-christmas/site-icons/cards.svg" alt="" />Cartinhas</a>
-        <a href="#royal-tv"><img src="/assets/royal-christmas/site-icons/tv.svg" alt="" />Royal TV</a>
-        <a href="#galeria"><img src="/assets/royal-christmas/site-icons/gallery.svg" alt="" />Galeria</a>
-        <a href="#perfis"><img src="/assets/royal-christmas/site-icons/profile.svg" alt="" />Perfis</a>
-        <a href="#equipe"><img src="/assets/royal-christmas/site-icons/staff.svg" alt="" />Equipe</a>
-      </nav>
+      <button class="icon-btn nav-burger" id="nav-burger" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menu">
+        <svg><use href="#i-menu"/></svg>
+      </button>
     </div>
   </header>
 
-  <main>
-    <section class="hero" id="inicio">
-      <div class="wrap hero-grid">
+  <!-- Menu do celular -->
+  <div class="sheet" id="mobile-menu" hidden>
+    <div class="sheet__panel">
+      <div class="sheet__head">
+        <span class="eyebrow">Navegar pela casa</span>
+        <button class="icon-btn" type="button" data-close-sheet aria-label="Fechar menu"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <div class="sheet__grid">
+        <a href="#inicio"><img src="/assets/royal26/img/ic-inicio.webp" alt="" />Início</a>
+        <a href="#membros"><img src="/assets/royal26/img/ic-membros.webp" alt="" />Família</a>
+        <a href="#lucky"><img src="/assets/royal26/img/ic-lucky.webp" alt="" />Lucky</a>
+        <a href="#cartoes"><img src="/assets/royal26/img/ic-cartoes.webp" alt="" />Correio</a>
+        <a href="#eventos"><img src="/assets/royal26/img/ic-eventos.webp" alt="" />Agenda</a>
+        <a href="#royal-tv"><img src="/assets/royal26/img/ic-royal-tv.webp" alt="" />Royal TV</a>
+        <a href="#galeria"><img src="/assets/royal26/img/ic-galeria.webp" alt="" />Galeria</a>
+        <a href="#equipe"><img src="/assets/royal26/img/ic-equipe.webp" alt="" />Equipe</a>
+        <a href="#meu-perfil"><img src="/assets/royal26/img/ic-meu-perfil.webp" alt="" />Meu perfil</a>
+      </div>
+    </div>
+  </div>
+
+  <main id="conteudo">
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="inicio" aria-label="Boas-vindas">
+      <div class="hero__slides" id="hero-slides">
+        <figure class="hero__slide is-active" data-caption="Retrato de inverno" data-sub="A casa inteira reunida"><img src="/assets/royal26/img/hero-familia.webp" alt="" fetchpriority="high" /></figure>
+        <figure class="hero__slide" data-caption="Noite das Lucky Blocks" data-sub="Presentes com surpresa"><img src="/assets/royal26/img/hero-lucky.webp" alt="" loading="lazy" /></figure>
+        <figure class="hero__slide" data-caption="A Rainha da casa" data-sub="Bruna recebe a Família"><img src="/assets/royal26/img/hero-bruna.webp" alt="" loading="lazy" /></figure>
+        <figure class="hero__slide" data-caption="Bastidores Royal" data-sub="Gravando o Natal"><img src="/assets/royal26/img/hero-royal.webp" alt="" loading="lazy" /></figure>
+      </div>
+      <div class="hero__shade" aria-hidden="true"></div>
+      <div class="garland" id="garland" aria-hidden="true"></div>
+
+      <div class="hero__inner wrap">
+        <div class="hero__copy">
+          <p class="eyebrow eyebrow--line" data-reveal>Celebre <i>·</i> Conviva <i>·</i> Brilhe</p>
+          <h1 class="hero__title">
+            <span class="split" data-split>Um Natal digno</span>
+            <span class="split" data-split>de <em class="gold-text">realeza.</em></span>
+          </h1>
+          <p class="hero__lead" data-reveal>A lareira está acesa e a casa ROYAL abriu as portas para a temporada mais bonita do ano. Troque cartinhas, abra Lucky Blocks, marque presença nos eventos e deixe sua marca na Família.</p>
+          <div class="hero__cta" data-reveal>
+            <a class="btn btn--gold magnetic" id="hero-join" href="https://discord.gg/EfRaFAXgHb" target="_blank" rel="noopener">
+              <span>Entrar na Família</span><svg><use href="#i-arrow"/></svg>
+            </a>
+            <a class="btn-play" href="#cartoes">
+              <span class="btn-play__ring"><svg><use href="#i-send"/></svg></span>
+              <span><b>Escrever cartinha</b><small>Correio Natalino</small></span>
+            </a>
+          </div>
+          <dl class="hero__stats" data-reveal>
+            <div><dt>Membros oficiais</dt><dd><span id="stat-members" data-count>—</span></dd></div>
+            <div><dt>Na equipe</dt><dd><span id="stat-staff" data-count>—</span></dd></div>
+            <div><dt>Dias para o Natal</dt><dd><span id="stat-days">—</span></dd></div>
+          </dl>
+        </div>
+
+        <aside class="countdown glass" id="countdown" aria-label="Contagem regressiva para o Natal" data-reveal>
+          <div class="countdown__top">
+            <img src="/assets/royal26/img/ic-arvore.webp" alt="" />
+            <div><span class="eyebrow">Contagem regressiva</span><b id="cd-title">Noite de Natal</b></div>
+          </div>
+          <div class="countdown__grid">
+            <div><span id="cd-d">00</span><small>dias</small></div>
+            <div><span id="cd-h">00</span><small>horas</small></div>
+            <div><span id="cd-m">00</span><small>min</small></div>
+            <div><span id="cd-s">00</span><small>seg</small></div>
+          </div>
+          <p class="countdown__foot" id="cd-foot">24 de dezembro, 00h · horário de Brasília</p>
+        </aside>
+      </div>
+
+      <div class="hero__rail" aria-label="Cenas em destaque">
+        <div class="hero__thumbs" id="hero-thumbs"></div>
+        <div class="hero__count"><b id="hero-index">01</b><span>/</span><span id="hero-total">04</span></div>
+      </div>
+      <p class="hero__caption" id="hero-caption"><b>Retrato de inverno</b><span>A casa inteira reunida</span></p>
+      <a class="scroll-cue" href="#reino"><span>Role para entrar</span><i><svg><use href="#i-down"/></svg></i></a>
+    </section>
+
+    <!-- Faixa ao vivo das Lucky Blocks -->
+    <div class="ticker" aria-label="Conquistas recentes nas Lucky Blocks">
+      <span class="ticker__label"><i class="live-dot"></i>Ao vivo</span>
+      <div class="ticker__track"><div class="ticker__move" id="ticker-move"></div></div>
+    </div>
+
+    <!-- ============ O REINO ============ -->
+    <section class="section reino" id="reino">
+      <div class="wrap reino__grid">
+        <div class="reino__crest" data-reveal="zoom">
+          <div class="halo" aria-hidden="true"></div>
+          <img class="float" src="/assets/royal26/img/crest-deluxe.webp" alt="Brasão natalino da Família Royal" width="520" height="520" loading="lazy" />
+          <span class="orbit orbit--1" aria-hidden="true"></span><span class="orbit orbit--2" aria-hidden="true"></span>
+        </div>
         <div>
-          <span class="kicker">Natal criativo • Portal reformulado</span>
-          <h2>Uma nova casa <em>ROYAL</em> para viver o Natal.</h2>
-          <p>O site foi reformulado com um visual mais natalino, moderno e vivo. Agora a Família tem áreas mais claras, banners próprios, ícones exclusivos, novas abas criativas e um correio natalino com envio pelo site.</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#cartoes">Abrir cartinhas</a>
-            <a class="btn btn-secondary" href="#lucky">Ver Lucky Blocks</a>
-          </div>
-          <div class="chips" style="margin-top:18px">
-            <span class="chip gold">Sem calendário</span>
-            <span class="chip">Sem assistente IA</span>
-            <span class="chip">Novo visual PC + Mobile</span>
-          </div>
+          <p class="eyebrow eyebrow--line" data-reveal>A casa ROYAL</p>
+          <h2 class="title" data-reveal>Uma família, <em class="gold-text">muitas histórias</em>.</h2>
+          <p class="lead" data-reveal>Aqui ninguém passa o Natal sozinho. A ROYAL é feita de gente que canta, grava, organiza, provoca e cuida. Entrar para a Família é ganhar um lugar à mesa, um apelido e uma história para contar no ano que vem.</p>
+          <div class="perks" id="perks"></div>
         </div>
-        <div class="hero-card">
-          <img class="main-banner" src="/assets/royal-christmas/familia.webp" alt="Banner oficial natalino da Família Royal" />
-          <div class="hero-badge">
-            <img src="/assets/royal-christmas/royal-crest-natal.svg" alt="" />
-            <div><b>Bruna em destaque</b><span>personagem principal do portal</span></div>
-          </div>
-          <img class="bruna-shot" src="/assets/royal-christmas/bruna-hero.webp" alt="Bruna em destaque no portal" />
-        </div>
+      </div>
+
+      <div class="wrap explore" data-reveal>
+        <a class="explore__item" href="#membros"><img src="/assets/royal26/img/ic-membros.webp" alt="" /><b>Família</b><span>Quem está na casa</span></a>
+        <a class="explore__item" href="#lucky"><img src="/assets/royal26/img/ic-lucky.webp" alt="" /><b>Lucky Blocks</b><span>Sorte de Natal</span></a>
+        <a class="explore__item" href="#cartoes"><img src="/assets/royal26/img/ic-correio.webp" alt="" /><b>Correio</b><span>Cartinhas no Discord</span></a>
+        <a class="explore__item" href="#eventos"><img src="/assets/royal26/img/ic-eventos.webp" alt="" /><b>Agenda</b><span>Eventos e mural</span></a>
+        <a class="explore__item" href="#royal-tv"><img src="/assets/royal26/img/ic-royal-tv.webp" alt="" /><b>Royal TV</b><span>Vídeos da casa</span></a>
+        <a class="explore__item" href="#galeria"><img src="/assets/royal26/img/ic-galeria.webp" alt="" /><b>Galeria</b><span>Artes da temporada</span></a>
+        <a class="explore__item" href="#equipe"><img src="/assets/royal26/img/ic-equipe.webp" alt="" /><b>Equipe</b><span>Quem cuida de tudo</span></a>
+        <a class="explore__item" href="#meu-perfil"><img src="/assets/royal26/img/ic-meu-perfil.webp" alt="" /><b>Meu perfil</b><span>Sua vitrine Royal</span></a>
       </div>
     </section>
 
-    <section class="section">
+    <!-- ============ FAMÍLIA ============ -->
+    <section class="section familia" id="membros">
+      <span class="anchor" id="perfis" aria-hidden="true"></span>
       <div class="wrap">
-        <div class="section-head">
-          <div>
-            <span class="kicker">Mapa do portal</span>
-            <h3>Novas áreas e <em style="color:var(--gold);font-style:normal">opções criativas</em>.</h3>
-            <p>As antigas áreas poluídas deram lugar a blocos mais claros, com ícones próprios e visual coerente com o tema de Natal da Família.</p>
-          </div>
-        </div>
-        <div class="quick-grid" id="quick-grid"></div>
-      </div>
-    </section>
+        <header class="section__head section__head--center">
+          <p class="eyebrow eyebrow--dots" data-reveal>Membros da Família</p>
+          <h2 class="title" data-reveal>Quem acende a <em class="gold-text">lareira</em>.</h2>
+          <p class="lead" data-reveal>Os integrantes oficiais e os influencers da casa, direto do Discord. Toque em alguém para abrir o perfil.</p>
+        </header>
 
-    <section class="section" id="membros">
-      <div class="wrap">
-        <div class="section-banner">
-          <img src="/assets/royal-christmas/site-banners/hero-banner.svg" alt="Banner principal do portal de Natal" />
-          <div class="overlay">
-            <h4>Família em primeiro lugar.</h4>
-            <p>A base do portal continua sendo as pessoas. A seção da Família agora destaca os membros de maneira mais limpa, legível e visualmente alinhada com o resto do site.</p>
-          </div>
+        <div class="tabs" role="tablist" aria-label="Filtrar a Família" data-reveal>
+          <button class="tab is-active" role="tab" aria-selected="true" data-tab="oficiais">Oficiais <span class="tab__n" id="n-oficiais"></span></button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="influencers">Influencers <span class="tab__n" id="n-influencers"></span></button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="retrato">Retrato de Natal</button>
         </div>
-        <div class="section-head" style="margin-top:18px">
-          <div>
-            <span class="kicker">Membros da Família</span>
-            <h3>Quem faz parte da <em style="color:var(--gold);font-style:normal">Royal</em>.</h3>
-            <p>Selecionamos alguns integrantes para o portal. A listagem completa pode continuar sendo expandida depois, mas a base visual já fica pronta e organizada.</p>
-          </div>
-        </div>
-        <div class="members-grid" id="members-grid"></div>
-      </div>
-    </section>
 
-    <section class="section" id="lucky">
-      <div class="wrap split">
-        <div>
-          <div class="section-head">
-            <div>
-              <span class="kicker">Lucky Blocks</span>
-              <h3>Painel com mais <em style="color:var(--gold);font-style:normal">presença</em>.</h3>
-              <p>A área das lucky blocks ganhou um bloco próprio, pensado para banners, avisos, premiações e futuras integrações com os dados do bot.</p>
+        <div class="tabpanel" data-panel="oficiais influencers">
+          <div class="member-tools">
+            <label class="search">
+              <svg><use href="#i-search"/></svg>
+              <input id="member-filter" type="search" placeholder="Procurar alguém da Família…" autocomplete="off" />
+            </label>
+            <span class="member-tools__note" id="members-note">Sincronizando com o Discord…</span>
+          </div>
+          <div class="members" id="members-grid" aria-live="polite"></div>
+        </div>
+
+        <div class="tabpanel" data-panel="retrato" hidden>
+          <figure class="portrait">
+            <div class="portrait__frame">
+              <img src="/assets/royal26/img/retrato-oficial.webp" alt="Ilustração oficial de Natal com a Família Royal reunida na sala da lareira, cada integrante identificado pelo nome" loading="lazy" />
             </div>
-          </div>
-          <div class="feature-card">
-            <div class="chips"><span class="chip gold">O que mudou</span><span class="chip">Mais foco visual</span></div>
-            <p>- Área separada para destaques e futuras notificações do site.</p>
-            <p>- Visual alinhado ao banner oficial da Família.</p>
-            <p>- Espaço preparado para exibir premiações e destaques da temporada.</p>
-            <p>- Melhor leitura tanto no PC quanto no celular.</p>
-          </div>
-        </div>
-        <div class="section-banner">
-          <img src="/assets/royal-christmas/site-banners/lucky-banner.svg" alt="Banner da Lucky Block" />
-          <div class="overlay">
-            <h4>Lucky Block Experience</h4>
-            <p>Uma seção pronta para crescer com anúncios, destaques e conquistas da comunidade.</p>
-          </div>
+            <figcaption>
+              <span class="script">Retrato oficial · Natal 2026</span>
+              <p>A Família inteira reunida na sala da lareira. Passe o mouse para ver de perto.</p>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>
 
-    <section class="section" id="cartoes">
+    <!-- ============ LUCKY ============ -->
+    <section class="section lucky" id="lucky">
+      <span class="anchor" id="ao-vivo" aria-hidden="true"></span>
+      <div class="wrap lucky__grid">
+        <div class="lucky__art" data-reveal="left">
+          <div class="frame frame--tilt tilt">
+            <img src="/assets/royal26/img/lucky-painel.webp" alt="Arte Lucky Block com Snow, Sants, Kananda, Lívia e Bruna abrindo blocos de presente" loading="lazy" />
+          </div>
+          <div class="frame frame--float tilt">
+            <img src="/assets/royal26/img/lucky-premio.webp" alt="Arte Recompensa Encontrada das Lucky Blocks" loading="lazy" />
+          </div>
+          <span class="sticker" aria-hidden="true">?</span>
+        </div>
+
+        <div class="lucky__copy">
+          <p class="eyebrow eyebrow--line" data-reveal>Sorte de Natal</p>
+          <h2 class="title" data-reveal>Abra uma <em class="gold-text">Lucky Block</em> e torça.</h2>
+          <p class="lead" data-reveal>Cada bloco guarda um presente. Os mais raros aparecem aqui assim que alguém tira a sorte grande no Discord.</p>
+          <ul class="rarities" data-reveal>
+            <li class="r-rare">Rara</li><li class="r-epic">Épica</li><li class="r-legendary">Lendária</li><li class="r-secret">Secreta</li>
+          </ul>
+          <div class="feed glass" data-reveal>
+            <div class="feed__head"><b><i class="live-dot"></i>Últimas conquistas</b><span id="feed-updated">—</span></div>
+            <ol class="feed__list" id="lucky-feed"></ol>
+          </div>
+          <a class="btn btn--ghost" href="https://discord.gg/EfRaFAXgHb" target="_blank" rel="noopener" data-reveal><svg><use href="#i-discord"/></svg><span>Abrir no Discord</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CORREIO NATALINO ============ -->
+    <section class="section correio" id="cartoes">
+      <span class="anchor" id="cartinhas" aria-hidden="true"></span>
       <div class="wrap">
-        <div class="section-banner">
-          <img src="/assets/royal-christmas/site-banners/cards-banner.svg" alt="Banner do correio natalino" />
-          <div class="overlay">
-            <h4>Correio Natalino</h4>
-            <p>Novos modelos de cartinha, envio pelo site e mensagem mais Royal para o servidor e para DM.</p>
+        <div class="correio__banner" data-reveal>
+          <img src="/assets/royal26/img/bruna-carta.webp" alt="Bruna segurando uma cartinha lacrada com o selo Royal" loading="lazy" />
+          <div class="correio__banner-copy">
+            <p class="eyebrow">Correio Natalino</p>
+            <h2 class="title">Escreva com <em class="gold-text">carinho</em>.</h2>
+            <p>Monte sua cartinha, veja a prévia e mande para o canal de cartinhas ou direto na DM de alguém.</p>
           </div>
         </div>
-        <div class="section-head" style="margin-top:18px">
-          <div>
-            <span class="kicker">Cartinhas</span>
-            <h3>Envie uma mensagem <em style="color:var(--gold);font-style:normal">do seu jeito</em>.</h3>
-            <p id="composer-note">Faça login no portal para pesquisar membros e enviar cartinhas pelo site.</p>
-          </div>
-        </div>
-        <div class="split">
-          <div class="card-composer">
-            <div class="form-grid">
-              <div class="field">
-                <label for="card-template">Modelo da cartinha</label>
-                <select id="card-template">
-                  <option value="royal">Dourado Royal</option>
-                  <option value="aurora">Aurora de Inverno</option>
-                  <option value="carta">Carta Elegante</option>
-                  <option value="vila">Vila Nevada</option>
-                </select>
+
+        <div class="composer">
+          <form class="composer__form glass" id="card-form" autocomplete="off" data-reveal="left">
+            <fieldset class="field">
+              <legend>Modelo</legend>
+              <div class="swatches" id="card-templates">
+                <label class="swatch" data-t="royal"><input type="radio" name="template" value="royal" checked /><span class="swatch__chip"></span>Dourado Royal</label>
+                <label class="swatch" data-t="aurora"><input type="radio" name="template" value="aurora" /><span class="swatch__chip"></span>Aurora</label>
+                <label class="swatch" data-t="carta"><input type="radio" name="template" value="carta" /><span class="swatch__chip"></span>Pergaminho</label>
+                <label class="swatch" data-t="vila"><input type="radio" name="template" value="vila" /><span class="swatch__chip"></span>Vila Nevada</label>
               </div>
-              <div class="field">
-                <label for="card-mode">Destino</label>
-                <select id="card-mode">
-                  <option value="canal">Postar no canal de cartinhas</option>
-                  <option value="dm">Mandar direto na DM</option>
-                </select>
+            </fieldset>
+
+            <fieldset class="field">
+              <legend>Para onde vai</legend>
+              <div class="segmented" id="card-mode">
+                <label><input type="radio" name="mode" value="canal" checked /><span>Canal de cartinhas</span></label>
+                <label><input type="radio" name="mode" value="dm" /><span>Direto na DM</span></label>
               </div>
-              <div class="field full">
-                <label for="member-search">Escolha quem vai receber</label>
-                <input id="member-search" type="search" placeholder="Digite o nome de um membro da Família" />
-                <div class="search-results" id="search-results"></div>
+            </fieldset>
+
+            <div class="field">
+              <label for="member-search" id="to-label">Marcar alguém <small>(opcional no canal)</small></label>
+              <div class="picker">
+                <svg><use href="#i-search"/></svg>
+                <input id="member-search" type="search" placeholder="Nome de quem vai receber" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" />
+                <button type="button" class="picker__clear" id="to-clear" hidden aria-label="Remover destinatário"><svg><use href="#i-close"/></svg></button>
               </div>
+              <div class="results" id="search-results" role="listbox"></div>
+            </div>
+
+            <div class="field-row">
               <div class="field">
                 <label for="card-signature">Assinatura</label>
-                <input id="card-signature" type="text" maxlength="40" value="Bruna" />
+                <input id="card-signature" type="text" maxlength="40" placeholder="Seu nome" />
               </div>
-              <div class="field">
-                <label for="card-anonymous">Modo de envio</label>
-                <div class="radio-box">
-                  <label class="radio-option"><input id="card-anonymous" type="checkbox" /> Enviar de forma anônima</label>
-                </div>
-              </div>
-              <div class="field full">
-                <label for="card-message">Mensagem da cartinha</label>
-                <textarea id="card-message" maxlength="600">Que o seu Natal seja leve, bonito e cheio de momentos especiais. A casa Royal deseja carinho, amizade e muita paz para você ❤️</textarea>
-                <small>Use um texto carinhoso e direto. O bot vai formatar a postagem com o estilo da Família.</small>
-              </div>
+              <label class="toggle">
+                <input id="card-anonymous" type="checkbox" />
+                <span class="toggle__ui" aria-hidden="true"></span>
+                <span>Enviar anônima</span>
+              </label>
             </div>
-            <div class="composer-actions">
-              <button class="btn btn-primary" id="download-card" type="button">Baixar cartinha</button>
-              <button class="btn btn-secondary" id="send-card" type="button">Enviar pelo site</button>
+
+            <div class="field">
+              <label for="card-message">Mensagem <small class="counter" id="msg-count">0/600</small></label>
+              <textarea id="card-message" maxlength="600" rows="5">Que o seu Natal seja leve, bonito e cheio de momentos especiais. A casa Royal deseja carinho, amizade e muita paz para você.</textarea>
+              <div class="ideas" id="card-ideas" aria-label="Sugestões de mensagem"></div>
             </div>
-            <div class="status-box" id="card-status">Pronto para montar sua cartinha.</div>
+
+            <div class="composer__actions">
+              <button class="btn btn--gold magnetic" id="send-card" type="submit"><svg><use href="#i-send"/></svg><span>Enviar pelo site</span></button>
+              <button class="btn btn--ghost" id="download-card" type="button"><svg><use href="#i-download"/></svg><span>Baixar PNG</span></button>
+            </div>
+            <p class="status" id="card-status" role="status">Entre com o Discord para enviar. A prévia e o download funcionam sem login.</p>
+          </form>
+
+          <div class="composer__preview" data-reveal="right">
+            <div class="envelope">
+              <canvas id="card-canvas" width="1200" height="675" aria-label="Prévia da cartinha"></canvas>
+              <span class="stamp" aria-hidden="true"><img src="/assets/royal26/img/crest-natal.webp" alt="" /></span>
+            </div>
+            <div class="mine" id="my-cards" hidden>
+              <h3>Suas últimas cartinhas</h3>
+              <ul id="my-cards-list"></ul>
+            </div>
           </div>
-          <aside class="card-preview">
-            <div class="preview-wrap">
-              <canvas id="card-canvas" width="1200" height="675"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ AGENDA ============ -->
+    <section class="section agenda" id="eventos">
+      <span class="anchor" id="mural" aria-hidden="true"></span>
+      <div class="wrap">
+        <header class="section__head">
+          <div>
+            <p class="eyebrow eyebrow--line" data-reveal>Agenda da casa</p>
+            <h2 class="title" data-reveal>O que vem por aí <em class="gold-text">neste Natal</em>.</h2>
+          </div>
+          <p class="lead" data-reveal>Eventos marcados pela equipe, avisos do mural e quem faz aniversário neste mês.</p>
+        </header>
+
+        <div class="agenda__grid">
+          <div class="events" id="events-list" aria-live="polite"></div>
+          <aside class="agenda__side">
+            <div class="board glass" data-reveal>
+              <div class="board__head"><img src="/assets/royal26/img/ic-mural.webp" alt="" /><div><span class="eyebrow">Mural</span><b>Avisos da Família</b></div></div>
+              <ul class="posts" id="posts-list"></ul>
             </div>
-            <div class="chips">
-              <span class="chip gold">Prévia ao vivo</span>
-              <span class="chip">PNG pronto para Discord</span>
+            <div class="board glass" data-reveal>
+              <div class="board__head"><img src="/assets/royal26/img/ic-amigo-secreto.webp" alt="" /><div><span class="eyebrow">Parabéns</span><b>Aniversariantes do mês</b></div></div>
+              <ul class="bdays" id="bdays-list"></ul>
             </div>
           </aside>
         </div>
       </div>
     </section>
 
-    <section class="section" id="royal-tv">
-      <div class="wrap">
-        <div class="section-banner">
-          <img src="/assets/royal-christmas/site-banners/gallery-banner.svg" alt="Banner de Royal TV e Galeria" />
-          <div class="overlay">
-            <h4>Royal TV & bastidores</h4>
-            <p>Uma aba criativa pensada para conteúdos, vídeos, destaques e novidades da Família.</p>
+    <!-- ============ ROYAL TV ============ -->
+    <section class="section tv" id="royal-tv">
+      <div class="wrap tv__grid">
+        <div class="tv__screen" data-reveal="zoom">
+          <div class="tv__bezel">
+            <div class="tv__player" id="tv-player">
+              <img src="/assets/royal26/img/hero-royal.webp" alt="" loading="lazy" />
+              <div class="tv__empty">
+                <img src="/assets/royal26/img/ic-royal-tv.webp" alt="" />
+                <b>Royal TV</b>
+                <span id="tv-empty-text">Os primeiros episódios da temporada chegam em breve.</span>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="section-head" style="margin-top:18px">
-          <div>
-            <span class="kicker">Royal TV</span>
-            <h3>Conteúdo, <em style="color:var(--gold);font-style:normal">destaques</em> e clima do servidor.</h3>
-            <p>Área ideal para postar trailers, recaps, eventos, chamadas e artes especiais da temporada.</p>
-          </div>
-        </div>
-        <div class="mini-grid" id="tv-grid"></div>
-      </div>
-    </section>
-
-    <section class="section" id="galeria">
-      <div class="wrap split">
-        <div class="section-banner">
-          <img src="/assets/royal-christmas/familia.webp" alt="Banner oficial da Família Royal" />
-          <div class="overlay">
-            <h4>Galeria de Natal</h4>
-            <p>Os banners do site agora seguem muito mais a identidade da Família, com foco no oficial da temporada.</p>
-          </div>
+          <span class="tv__glow" aria-hidden="true"></span>
         </div>
         <div>
-          <div class="section-head">
-            <div>
-              <span class="kicker">Galeria</span>
-              <h3>Arte e identidade <em style="color:var(--gold);font-style:normal">bem mais vivas</em>.</h3>
-              <p>Os novos banners e ícones deixam o portal mais característico e menos genérico, com o visual natalino da Família no centro de tudo.</p>
+          <p class="eyebrow eyebrow--line" data-reveal>Royal TV</p>
+          <h2 class="title" data-reveal>Luz, câmera e <em class="gold-text">neve</em>.</h2>
+          <p class="lead" data-reveal>Recaps, gravações e bastidores da Família em um lugar só. Escolha um vídeo e assista aqui mesmo.</p>
+          <ol class="playlist" id="tv-list" data-reveal></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ GALERIA ============ -->
+    <section class="section galeria" id="galeria">
+      <div class="wrap">
+        <header class="section__head section__head--center">
+          <p class="eyebrow eyebrow--dots" data-reveal>Galeria</p>
+          <h2 class="title" data-reveal>As artes da <em class="gold-text">temporada</em>.</h2>
+          <p class="lead" data-reveal>Banners e ilustrações oficiais da Família. Toque para ampliar.</p>
+        </header>
+        <div class="masonry" id="gallery"></div>
+      </div>
+    </section>
+
+    <!-- ============ EQUIPE ============ -->
+    <section class="section equipe" id="equipe">
+      <span class="anchor" id="hierarquia" aria-hidden="true"></span>
+      <div class="wrap">
+        <header class="section__head">
+          <div>
+            <p class="eyebrow eyebrow--line" data-reveal>Equipe administrativa</p>
+            <h2 class="title" data-reveal>Quem cuida para a festa <em class="gold-text">dar certo</em>.</h2>
+          </div>
+          <p class="lead" data-reveal>Da direção ao estágio, cada cargo tem uma função. Precisa de ajuda? Chame alguém da equipe no Discord.</p>
+        </header>
+        <ol class="ladder" id="staff-list"></ol>
+        <div class="support" id="support-list"></div>
+      </div>
+    </section>
+
+    <!-- ============ MEU PERFIL ============ -->
+    <section class="section me" id="meu-perfil">
+      <span class="anchor" id="conta" aria-hidden="true"></span>
+      <div class="wrap">
+        <!-- Visitante -->
+        <div class="me__guest" id="me-guest">
+          <div class="me__guest-art" data-reveal="left"><img src="/assets/royal26/img/bruna-convite.webp" alt="Bruna acenando em frente ao castelo nevado" loading="lazy" /></div>
+          <div data-reveal="right">
+            <p class="eyebrow eyebrow--line">Meu perfil</p>
+            <h2 class="title">Sua vitrine na <em class="gold-text">casa Royal</em>.</h2>
+            <p class="lead">Entre com o Discord para montar seu perfil, escolher título e moldura, receber recados, seguir a Família e enviar cartinhas pelo site.</p>
+            <a class="btn btn--gold magnetic" href="/auth/discord"><svg><use href="#i-discord"/></svg><span>Entrar com Discord</span></a>
+            <p class="fine" id="oauth-note"></p>
+          </div>
+        </div>
+
+        <!-- Logado -->
+        <div class="me__app" id="me-app" hidden>
+          <article class="pcard" id="me-card"></article>
+          <form class="editor glass" id="me-form" autocomplete="off">
+            <div class="editor__head">
+              <div><p class="eyebrow">Editar perfil</p><h3>Como a Família te vê</h3></div>
+              <a class="btn btn--ghost btn--sm" id="me-share" href="#" target="_blank" rel="noopener"><svg><use href="#i-link"/></svg><span>Ver público</span></a>
             </div>
-          </div>
-          <div class="feature-card"><h4>O que já foi preparado</h4><p>- Banners para início, cartinhas, perfis, Royal TV, Lucky e carregamento.</p><p>- Ícones próprios para as categorias principais do cabeçalho.</p><p>- Visual mais consistente com o tema de Natal e com a identidade oficial da Royal.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="eventos">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <span class="kicker">Eventos</span>
-            <h3>Abas criativas para novas <em style="color:var(--gold);font-style:normal">ações sazonais</em>.</h3>
-            <p>Em vez de uma experiência simples, o portal agora fica pronto para crescer com experiências, destaques e espaços temáticos.</p>
-          </div>
-        </div>
-        <div class="mini-grid" id="event-grid"></div>
-      </div>
-    </section>
-
-    <section class="section" id="perfis">
-      <div class="wrap">
-        <div class="section-banner">
-          <img src="/assets/royal-christmas/site-banners/profile-banner.svg" alt="Banner de perfis" />
-          <div class="overlay">
-            <h4>Perfis mais limpos</h4>
-            <p>Com títulos criativos, informações principais e um layout mais bonito para quando alguém visitar o perfil de outro membro.</p>
-          </div>
-        </div>
-        <div class="section-head" style="margin-top:18px">
-          <div>
-            <span class="kicker">Perfis</span>
-            <h3>Uma vitrine mais bonita <em style="color:var(--gold);font-style:normal">para cada pessoa</em>.</h3>
-            <p>Redesenhamos a proposta de perfil para ficar mais limpa, com títulos animados, estatísticas e identidade visual alinhada.</p>
-          </div>
-        </div>
-        <div class="profile-layout">
-          <article class="profile-card banner">
-            <img class="banner-bg" src="/assets/royal-christmas/natal.webp" alt="Fundo de perfil" />
-            <div class="profile-body">
-              <div class="profile-top">
-                <div class="avatar">BR</div>
-                <div>
-                  <h4>Bruna</h4>
-                  <p class="muted">Rainha da Família · @brunanaosouhomem.com_</p>
-                </div>
-              </div>
-              <div class="chips"><span class="chip gold">👑 Rainha da Casa</span><span class="chip">🎄 Presença Oficial</span><span class="chip">❤️ Espírito Royal</span></div>
-              <div class="profile-stats">
-                <div><b>03</b><span>títulos</span></div>
-                <div><b>12</b><span>destaques</span></div>
-                <div><b>2026</b><span>temporada</span></div>
-              </div>
+            <div class="field-row">
+              <div class="field"><label for="f-name">Nome de exibição</label><input id="f-name" name="display_name" maxlength="48" /></div>
+              <div class="field"><label for="f-title">Título</label><input id="f-title" name="title" maxlength="50" placeholder="Ex.: Voz da Família" /></div>
             </div>
-          </article>
-          <div>
-            <div class="title-grid" id="title-grid"></div>
+            <div class="field"><label for="f-motto">Frase</label><input id="f-motto" name="motto" maxlength="120" placeholder="Uma frase que é a sua cara" /></div>
+            <div class="field"><label for="f-bio">Sobre mim</label><textarea id="f-bio" name="bio" maxlength="420" rows="3"></textarea></div>
+            <div class="field-row">
+              <div class="field"><label for="f-games">Jogos favoritos</label><input id="f-games" name="games" maxlength="220" /></div>
+              <div class="field"><label for="f-birthday">Aniversário</label><input id="f-birthday" name="birthday" maxlength="5" placeholder="MM-DD" pattern="(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="f-signature">Assinatura</label><input id="f-signature" name="signature" maxlength="80" /></div>
+              <div class="field"><label for="f-link">Link (https)</label><input id="f-link" name="link" maxlength="240" type="url" placeholder="https://" /></div>
+            </div>
+            <fieldset class="field"><legend>Cor de destaque</legend><div class="dots" id="f-color"></div></fieldset>
+            <div class="field-row">
+              <div class="field"><label for="f-frame">Moldura</label><select id="f-frame" name="frame"><option value="gold">Ouro</option><option value="silver">Prata</option><option value="phoenix">Fênix</option><option value="neon">Neon</option></select></div>
+              <div class="field"><label for="f-fx">Efeito</label><select id="f-fx" name="fx"><option value="sparks">Faíscas</option><option value="glow">Brilho</option><option value="flames">Chamas</option><option value="none">Nenhum</option></select></div>
+            </div>
+            <label class="toggle"><input id="f-public" type="checkbox" checked /><span class="toggle__ui" aria-hidden="true"></span><span>Perfil público</span></label>
+            <div class="composer__actions">
+              <button class="btn btn--gold" type="submit"><svg><use href="#i-check"/></svg><span>Salvar perfil</span></button>
+              <button class="btn btn--ghost" type="button" id="logout"><svg><use href="#i-logout"/></svg><span>Sair</span></button>
+            </div>
+            <p class="status" id="me-status" role="status"></p>
+          </form>
+          <div class="inbox">
+            <div class="board glass"><div class="board__head"><img src="/assets/royal26/img/ic-notificacoes.webp" alt="" /><div><span class="eyebrow">Avisos</span><b>Notificações</b></div></div><ul class="posts" id="me-notes"></ul></div>
+            <div class="board glass"><div class="board__head"><img src="/assets/royal26/img/ic-cartoes.webp" alt="" /><div><span class="eyebrow">Para aprovar</span><b>Recados recebidos</b></div></div><ul class="posts" id="me-recados"></ul></div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="equipe">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <span class="kicker">Equipe Administrativa</span>
-            <h3>Estrutura com novos <em style="color:var(--gold);font-style:normal">ícones natalinos</em>.</h3>
-            <p>A aba de talentos deixa de existir. Em seu lugar, a estrutura administrativa recebe um bloco próprio, com os cargos atuais e ícones temáticos para cada função.</p>
-          </div>
-        </div>
-        <div class="staff-grid" id="staff-grid"></div>
+    <!-- ============ CONVITE ============ -->
+    <section class="invite" aria-label="Convite para o Discord">
+      <img class="invite__bg parallax" src="/assets/royal26/img/hero-eventos.webp" alt="" loading="lazy" />
+      <div class="invite__inner wrap" data-reveal>
+        <span class="script">Ainda não é da Família?</span>
+        <h2 class="title">Tem lugar para você <em class="gold-text">à mesa</em>.</h2>
+        <a class="btn btn--gold magnetic" href="https://discord.gg/EfRaFAXgHb" target="_blank" rel="noopener"><svg><use href="#i-discord"/></svg><span>Entrar no Discord</span></a>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="wrap footer-card">
-      <div class="footer-brand">
-        <img src="/assets/royal-christmas/royal-crest-natal.svg" alt="Brasão da Família Royal" />
-        <div>
-          <strong>Família ROYAL · Portal de Natal</strong>
-          <small>Atualização visual com novas abas, novos banners, novos ícones e correio natalino integrado.</small>
-        </div>
+    <svg class="footer__snow" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52c80-30 160-30 240 0s160 30 240 0 160-40 240-10 160 30 240 0 170-40 250-10 150 30 230 0v58H0z" fill="#fff6ec" opacity=".14"/><path d="M0 70c90-22 180-22 270 0s180 22 270 0 180-26 270-6 180 22 270 0 180-26 360 4v22H0z" fill="#0b0812"/></svg>
+    <div class="wrap footer__grid">
+      <div class="footer__brand">
+        <img src="/assets/royal26/img/crest-natal.webp" alt="" width="64" height="69" />
+        <div><b>Família <i>ROYAL</i></b><span class="script">Boas festas, Família!</span></div>
       </div>
-      <div class="chips">
-        <span class="chip gold">Pronto para PC</span>
-        <span class="chip">Pronto para Mobile</span>
-        <span class="chip">Cartinhas via site</span>
+      <nav class="footer__col" aria-label="Família"><h4>Família</h4><a href="#membros">Membros</a><a href="#equipe">Equipe</a><a href="#meu-perfil">Meu perfil</a></nav>
+      <nav class="footer__col" aria-label="Temporada"><h4>Temporada</h4><a href="#lucky">Lucky Blocks</a><a href="#cartoes">Correio Natalino</a><a href="#eventos">Agenda</a></nav>
+      <nav class="footer__col" aria-label="Conteúdo"><h4>Conteúdo</h4><a href="#royal-tv">Royal TV</a><a href="#galeria">Galeria</a><a href="#reino">A casa Royal</a></nav>
+      <div class="footer__cta">
+        <p>Tudo acontece no nosso servidor.</p>
+        <a class="btn btn--ghost" href="https://discord.gg/EfRaFAXgHb" target="_blank" rel="noopener"><svg><use href="#i-discord"/></svg><span>Discord da Família</span></a>
       </div>
     </div>
+    <div class="wrap footer__base">
+      <span>© 2026 Família ROYAL · Feito com carinho para a comunidade</span>
+      <a href="#inicio" class="to-top">Voltar ao topo <svg><use href="#i-arrow"/></svg></a>
+    </div>
   </footer>
+
+  <!-- Perfil público -->
+  <dialog class="modal" id="profile-modal" aria-labelledby="pm-name">
+    <button class="icon-btn modal__close" type="button" data-close aria-label="Fechar perfil"><svg><use href="#i-close"/></svg></button>
+    <div id="profile-body"></div>
+  </dialog>
+
+  <!-- Galeria ampliada -->
+  <dialog class="lightbox" id="lightbox" aria-label="Arte ampliada">
+    <button class="icon-btn lightbox__close" type="button" data-close aria-label="Fechar"><svg><use href="#i-close"/></svg></button>
+    <button class="icon-btn lightbox__nav lightbox__nav--prev" type="button" data-step="-1" aria-label="Anterior"><svg><use href="#i-left"/></svg></button>
+    <figure><img id="lb-img" alt="" /><figcaption id="lb-cap"></figcaption></figure>
+    <button class="icon-btn lightbox__nav lightbox__nav--next" type="button" data-step="1" aria-label="Próxima"><svg><use href="#i-right"/></svg></button>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="sleigh" id="sleigh" aria-hidden="true"></div>
 </body>
 </html>
