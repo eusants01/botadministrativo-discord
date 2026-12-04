@@ -379,9 +379,8 @@ class Cartinhas(commands.Cog):
             status, mid = 'ok', None
             try:
                 if modo == 'canal':
-                    permitidos = discord.AllowedMentions(everyone=False, roles=False, replied_user=False,
-                                                         users=[dest] if dest else False)
-                    enviada = await canal.send(content=texto, file=arquivo, allowed_mentions=permitidos)
+                    # No canal vai só a imagem da cartinha, sem texto do bot.
+                    enviada = await canal.send(file=arquivo, allowed_mentions=discord.AllowedMentions.none())
                     mid = enviada.id
                 else:
                     enviada = await dest.send(content=texto, file=arquivo, allowed_mentions=discord.AllowedMentions.none())

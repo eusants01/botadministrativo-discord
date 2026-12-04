@@ -76,3 +76,12 @@ Arquivos: `royal_site.html`, `painel.py` (só as linhas das prévias do `/membro
 - **Galeria** com todos os banners da temporada e visualização ampliada (setas, teclado e deslizar no celular). **Royal TV** toca os vídeos de `assets/royal-christmas/conteudo.json` (YouTube/Twitch).
 - Sininhos opcionais (botão de som no topo), respeita “reduzir movimento” do sistema, menu em folha no celular.
 - Imagens convertidas para WebP: os banners PNG de ~3 MB viraram arquivos de 150–400 KB.
+
+## v4.1 (03/12/2026): cargos novos, lofi, estúdio de cartinhas e árvore da Família
+- **Cargos** (`painel.py`): Diretor Geral, Administrador Geral, Coordenador Executivo, Supervisor Interno, Moderador e Auxiliar Administrativo; apoio: Analista Institucional (responsável pelas Famílias do E.B). Ícones de cargo em `assets/royal26/img/role-*.webp`.
+- **Contribuidores**: `/api/royal` agora devolve `contribuidores` (cargo 1566514909267894352).
+- **Família**: três abas (Staff, Membros oficiais, Contribuidores). Cada pessoa é um enfeite pendurado; o escolhido aparece no destaque à esquerda, que troca sozinho a cada 7 s enquanto a seção está na tela.
+- **Cartinhas no canal**: o bot posta **só a imagem**, sem texto e sem marcação (`cogs/cartinhas.py`). A DM continua com a mensagem de entrega.
+- **Estúdio de cartinhas**: 10 modelos (Dourado Royal, Aurora Boreal, Pergaminho, Vila Nevada, Bengala Doce, Noite Feliz, Biscoito de Gengibre, Globo de Neve, Lareira, Laço de Presente), passo a passo em 4 etapas, inclinação 3D da carta, animação do envelope ao enviar e caixa de saída.
+- **Lofi de Natal** (`assets/royal26/audio/lofi-natal.mp3`, 1min48s, em loop): composto e sintetizado do zero, com o refrão de Jingle Bells e Deck the Halls (domínio público). Disco no canto inferior esquerdo e botão de som no topo. O navegador só deixa tocar depois de um clique; a escolha fica salva. Para recriar ou mudar: `python ferramentas/compor_lofi.py`.
+- Ícones do site trocados pelo pacote escuro (`ic2-*.webp`, recortados de `icones.png`).

@@ -30,17 +30,18 @@ OFC_ID = 1554367619463913582
 INFLUENCER_ID = 1565443626388164790
 
 STAFF = [
-    ("Manager", 1553923854877990945, "Direção e organização geral", "♛"),
-    ("Administrador", 1562909560430264420, "Gestão e administração", "⚜"),
-    ("Coordenador", 1553832097255260260, "Coordenação das equipes", "✦"),
-    ("Supervisor", 1562950237117481000, "Acompanhamento operacional", "◆"),
+    ("Diretor Geral", 1553923854877990945, "Direção e organização geral da Família", "♛"),
+    ("Administrador Geral", 1562909560430264420, "Gestão e administração do servidor", "⚜"),
+    ("Coordenador Executivo", 1553832097255260260, "Coordenação das equipes e projetos", "✦"),
+    ("Supervisor Interno", 1562950237117481000, "Acompanhamento interno e operacional", "◆"),
     ("Moderador", 1553832097905377422, "Segurança e convivência", "◇"),
-    ("Estagiário", 1553832098404499516, "Formação e apoio à equipe", "✧"),
+    ("Auxiliar Administrativo", 1553832098404499516, "Apoio às rotinas da equipe", "✧"),
 ]
 OTHER = [
-    ("Analista de Famílias", 1556295901293715486, "Fiscalização independente da hierarquia administrativa", "◎"),
-    ("Organizador de Eventos", 1561231585993293864, "Planejamento de eventos e atividades", "✧"),
+    ("Analista Institucional", 1556295901293715486, "Responsável pelas Famílias do E.B", "◎"),
 ]
+CONTRIB_ID = 1566514909267894352
+
 BENEFITS = [
     ("Sorteios exclusivos", "Premiações reservadas aos integrantes oficiais.", "🎁"),
     ("Indicações familiares", "Recomende novos candidatos para avaliação.", "📜"),
@@ -226,7 +227,7 @@ async def home():
 async def royal_data():
     g = guild()
     if g is None:
-        return {"online": False, "membros": [], "influencers": [], "staff": [], "apoio": [],
+        return {"online": False, "membros": [], "influencers": [], "contribuidores": [], "staff": [], "apoio": [],
                 "beneficios": [{"nome": n, "descricao": d, "emoji": e} for n,d,e in BENEFITS],
                 "insignias": insignias(), "error": "Sincronização com o Discord indisponível."}
     def group(entry):
@@ -235,15 +236,16 @@ async def royal_data():
                 "pessoas": members_of(g, rid)}
     members = members_of(g, OFC_ID)
     influencers = members_of(g, INFLUENCER_ID)
+    contribuidores = members_of(g, CONTRIB_ID)
     try:
         pool = await profile_db()
         from royal_features import initialize as royal_initialize
         await royal_initialize(pool)
-        ids = list({int(m['id']) for m in members + influencers})
+        ids = list({int(m['id']) for m in members + influencers + contribuidores})
         if ids:
             profiles = await pool.fetch('SELECT user_id,display_name,bio,title,motto,color,link,badge_a,badge_b,signature FROM royal_site_profiles WHERE user_id=ANY($1::bigint[]) AND is_public=TRUE AND suspended=FALSE',ids)
             indexed = {str(p['user_id']): {k:p[k] for k in ('display_name','bio','title','motto','color','link','badge_a','badge_b','signature')} for p in profiles}
-            for m in members + influencers:
+            for m in members + influencers + contribuidores:
                 m['perfil'] = indexed.get(m['id'])
     except Exception:
         LOG.warning('Perfis públicos temporariamente indisponíveis',exc_info=True)
@@ -257,7 +259,7 @@ async def royal_data():
     except Exception:
         LOG.warning('Não foi possível registrar a evolução da comunidade.',exc_info=True)
     return {"online": True, "guild": g.name,
-            "membros": members, "influencers": influencers,
+            "membros": members, "influencers": influencers, "contribuidores": contribuidores,
             "staff": [group(r) for r in STAFF], "apoio": [group(r) for r in OTHER],
             "beneficios": [{"nome": n, "descricao": d, "emoji": e} for n,d,e in BENEFITS],
             "insignias": insignias()}

@@ -66,7 +66,7 @@
   /* -------------------------------------------------------------- estado */
   const state = {
     royal: null, me: null, viewer: null, oauthReady: true,
-    members: [], influencers: [], tab: 'oficiais', filter: '',
+    members: [], influencers: [], contribs: [], staffFlat: [], tab: 'staff', filter: '', spot: null, spotPausedUntil: 0,
     byId: new Map(), wins: [], seenWins: new Set(),
   };
 
@@ -326,51 +326,126 @@
 
   /* ---------------------------------------------------------- família */
   const ACCENTS = { gold: '#e7bf78', crimson: '#e0475f', amethyst: '#b98cff', ice: '#8fd6ff', emerald: '#5fd39a', ivory: '#f3e8d2', rose: '#ff8fae', onyx: '#9aa0a6' };
+  const ROLE_ICON = {
+    'Diretor Geral': 'diretor-geral', 'Administrador Geral': 'administrador-geral', 'Coordenador Executivo': 'coordenador-executivo',
+    'Supervisor Interno': 'supervisor-interno', Moderador: 'moderador-staff', 'Auxiliar Administrativo': 'auxiliar-administrativo',
+    'Analista Institucional': 'analista-institucional',
+  };
+  const roleImg = (name) => `${IMG}role-${ROLE_ICON[name] || 'moderador-staff'}.webp`;
+  const TAB_LABEL = { staff: 'Staff', oficiais: 'Membro oficial', contribuidores: 'Contribuidor' };
+  const TAB_ICON = { staff: 'ic2-equipe', oficiais: 'ic2-membros', contribuidores: 'ic2-amigosecreto' };
   function avatar(m, cls = '') {
     return m.avatar ? `<img class="${cls}" src="${esc(m.avatar)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"/>` : `<span class="initials ${cls}">${esc(initials(m.nome))}</span>`;
   }
-  function memberCard(m, i) {
-    const p = m.perfil || {};
-    const name = p.display_name || m.nome;
-    const accent = ACCENTS[p.color] || ACCENTS.gold;
-    const line = p.motto || p.bio || m.descricao || (m.cargos || []).slice(0, 2).join(' · ') || 'Integrante da Família Royal';
-    const hat = i % 3 === 0 ? `<svg class="hat" viewBox="0 0 64 56" aria-hidden="true"><path d="M8 44C14 20 30 6 50 8c-6 8-6 18-2 30z" fill="#c8324f"/><path d="M50 8c4 4 6 10 5 16" stroke="#9b2140" stroke-width="3" fill="none"/><rect x="4" y="40" width="50" height="12" rx="6" fill="#fff5e6"/><circle cx="56" cy="26" r="6" fill="#fff5e6"/></svg>` : '';
-    return `<button type="button" class="mcard tilt" style="--i:${i};--accent:${accent}" data-id="${esc(m.id || '')}" data-name="${esc(name)}">
-      <span class="mcard__av">${avatar(m)}${hat}</span>
-      ${p.title ? `<span class="ttl">${esc(p.title)}</span>` : ''}
-      <h3>${esc(name)}</h3>
-      ${m.usuario ? `<span class="user">@${esc(m.usuario)}</span>` : '<span class="user">Família Royal</span>'}
-      <p>${esc(line)}</p>
-      ${m.id ? `<span class="more">Ver perfil <svg><use href="#i-arrow"/></svg></span>` : ''}
-    </button>`;
+  const accentOf = (m) => ACCENTS[m.perfil?.color] || ACCENTS.gold;
+  const nameOf = (m) => m.perfil?.display_name || m.nome;
+  function currentList() {
+    if (state.tab === 'staff') return state.staffFlat;
+    if (state.tab === 'contribuidores') return state.contribs;
+    return state.members;
+  }
+  function filtered() {
+    const q = state.filter.trim().toLowerCase();
+    const list = currentList();
+    return q ? list.filter((m) => [m.nome, m.usuario, m.perfil?.display_name, m.perfil?.title, m.role].some((v) => String(v || '').toLowerCase().includes(q))) : list;
+  }
+  function ornament(m, i) {
+    const sub = state.tab === 'staff' ? m.role : (m.perfil?.title || m.descricao || TAB_LABEL[state.tab]);
+    const badge = state.tab === 'staff' ? `<img class="orn__badge" src="${roleImg(m.role)}" alt=""/>` : '';
+    const on = state.spot && state.spot.key === m.key ? ' is-on' : '';
+    return `<button type="button" class="orn${on}" style="--i:${i};--accent:${accentOf(m)}" data-key="${esc(m.key)}" aria-label="${esc(nameOf(m))}, ${esc(sub || '')}">
+      <span class="orn__wrap"><span class="orn__cap"></span><span class="orn__ball">${avatar(m)}</span>${badge}</span>
+      <b>${esc(nameOf(m))}</b><small>${esc(sub || '')}</small></button>`;
   }
   function renderMembers() {
     const grid = $('#members-grid'); if (!grid) return;
-    const list = state.tab === 'influencers' ? state.influencers : state.members;
-    const q = state.filter.trim().toLowerCase();
-    const shown = q ? list.filter((m) => [m.nome, m.usuario, m.perfil?.display_name, m.perfil?.title].some((v) => String(v || '').toLowerCase().includes(q))) : list;
-    if (!list.length && !state.royal) { grid.innerHTML = Array.from({ length: 8 }, () => '<div class="skeleton"></div>').join(''); return; }
+    if (!state.royal) { grid.innerHTML = Array.from({ length: 10 }, () => '<div class="orn-skel"></div>').join(''); renderSpot(); return; }
+    const shown = filtered();
     if (!shown.length) {
-      grid.innerHTML = `<div class="empty"><img src="${IMG}ic-buscar.webp" alt=""/><b>${q ? 'Ninguém com esse nome' : 'Ninguém por aqui ainda'}</b><span>${q ? 'Tente outro nome ou apelido.' : 'Assim que o Discord sincronizar, a lista aparece.'}</span></div>`;
+      const q = state.filter.trim();
+      grid.innerHTML = `<div class="empty"><img src="${IMG}ic2-floquinho.webp" alt=""/><b>${q ? 'Ninguém com esse nome' : 'Nenhum enfeite aqui ainda'}</b><span>${q ? 'Tente outro nome ou apelido.' : (state.royal.online ? 'Ninguém com esse cargo no momento.' : 'Assim que o Discord sincronizar, a árvore se enche.')}</span></div>`;
+      renderSpot(); return;
+    }
+    let html = ''; let lastRole = '';
+    shown.forEach((m, i) => {
+      if (state.tab === 'staff' && m.role !== lastRole) { lastRole = m.role; html += `<div class="tree__group"><img src="${roleImg(m.role)}" alt=""/>${esc(m.role)}</div>`; }
+      html += ornament(m, i);
+    });
+    grid.innerHTML = html;
+    if (!state.spot || !shown.some((m) => m.key === state.spot.key)) setSpot(shown[0], false);
+    else renderSpot();
+  }
+  function renderSpot() {
+    const box = $('#spot'); if (!box) return;
+    const m = state.spot;
+    if (!m) {
+      box.classList.add('is-empty'); box.style.removeProperty('--accent');
+      box.innerHTML = `<div class="spot__in"><img src="${IMG}ic2-floquinho.webp" alt="" style="width:90px;border-radius:20px;margin-bottom:1rem"/><b style="font:600 1.3rem var(--f-display);color:var(--cream)">Escolha um enfeite</b><span>Toque em alguém da árvore para ver quem é.</span></div>`;
       return;
     }
-    grid.innerHTML = shown.map(memberCard).join('');
-    bindTilt(grid);
+    box.classList.remove('is-empty');
+    box.style.setProperty('--accent', accentOf(m));
+    const p = m.perfil || {};
+    const tag = state.tab === 'staff' ? `<img src="${roleImg(m.role)}" alt=""/>${esc(m.role)}` : `<img src="${IMG}${TAB_ICON[state.tab]}.webp" alt=""/>${esc(TAB_LABEL[state.tab])}`;
+    const since = m.ingresso_servidor ? new Date(m.ingresso_servidor).toLocaleDateString('pt-BR', { ...tz, month: 'short', year: 'numeric' }) : '—';
+    const roles = (m.cargos || []).filter((c) => c !== m.role).slice(0, 2).join(' · ') || TAB_LABEL[state.tab];
+    box.innerHTML = `<div class="spot__bg" style="${m.avatar ? `background-image:url('${esc(m.avatar)}')` : `background:${accentOf(m)}`}"></div>
+      <div class="spot__in swap">
+        <span class="spot__tag">${tag}</span>
+        <div class="spot__hang"><span class="orn__wrap" style="transform-origin:50% -42px"><span class="orn__cap" style="top:-10px"></span><span class="orn__ball">${avatar(m)}</span></span></div>
+        <h3>${esc(nameOf(m))}</h3>
+        <span class="user">${m.usuario ? '@' + esc(m.usuario) : 'Família Royal'}</span>
+        ${p.title && state.tab !== 'staff' ? `<span class="ttl">${esc(p.title)}</span>` : ''}
+        ${p.motto || m.descricao ? `<blockquote>“${esc(p.motto || m.descricao)}”</blockquote>` : ''}
+        <dl class="spot__facts"><div><dt>Na casa desde</dt><dd>${esc(since)}</dd></div><div><dt>Também é</dt><dd>${esc(roles)}</dd></div></dl>
+        <div class="spot__acts">
+          ${m.id ? `<button type="button" class="btn btn--gold btn--sm" data-spot="profile"><svg><use href="#i-users"/></svg><span>Ver perfil</span></button>` : ''}
+          <button type="button" class="btn btn--ghost btn--sm" data-spot="card"><svg><use href="#i-send"/></svg><span>Mandar cartinha</span></button>
+        </div>
+      </div><span class="spot__timer" id="spot-timer"></span>`;
+    restartSpotTimer();
   }
+  function setSpot(m, user) {
+    state.spot = m || null;
+    $$('#members-grid .orn').forEach((o) => o.classList.toggle('is-on', !!m && o.dataset.key === m.key));
+    if (user) state.spotPausedUntil = Date.now() + 25000;
+    renderSpot();
+  }
+  // troca automática do destaque enquanto a seção está na tela
+  let spotTimer = 0, spotVisible = false;
+  function restartSpotTimer() {
+    clearTimeout(spotTimer);
+    const bar = $('#spot-timer');
+    if (reduced || !spotVisible) return;
+    if (bar) { bar.classList.remove('run'); void bar.offsetWidth; bar.classList.add('run'); }
+    spotTimer = setTimeout(() => {
+      if (document.hidden || Date.now() < (state.spotPausedUntil || 0)) { restartSpotTimer(); return; }
+      const list = filtered(); if (list.length < 2) return;
+      const i = list.findIndex((m) => m.key === state.spot?.key);
+      setSpot(list[(i + 1) % list.length], false);
+    }, 7000);
+  }
+  new IntersectionObserver((es) => es.forEach((e) => { spotVisible = e.isIntersecting; restartSpotTimer(); }), { threshold: 0.25 }).observe($('#membros'));
   $('#members-grid')?.addEventListener('click', (e) => {
-    const card = e.target.closest('.mcard'); if (!card) return;
-    if (card.dataset.id) openProfile(card.dataset.id); else toast('Os perfis abrem quando o portal estiver conectado ao Discord.');
+    const o = e.target.closest('.orn'); if (!o) return;
+    const m = filtered().find((x) => x.key === o.dataset.key); if (!m) return;
+    if (state.spot?.key === m.key && m.id) { openProfile(m.id); return; }
+    setSpot(m, true);
+    if (matchMedia('(max-width:1020px)').matches) $('#spot').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+  });
+  $('#spot')?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-spot]'); const m = state.spot; if (!b || !m) return;
+    if (b.dataset.spot === 'profile') openProfile(m.id);
+    else { card.setTarget(m.id || '', nameOf(m)); location.hash = '#cartoes'; }
   });
   $('#member-filter')?.addEventListener('input', (e) => { state.filter = e.target.value; renderMembers(); });
-  $$('.tab').forEach((t) => t.addEventListener('click', () => {
-    state.tab = t.dataset.tab;
-    $$('.tab').forEach((x) => { const on = x === t; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', String(on)); });
-    $$('.tabpanel').forEach((p) => { p.hidden = !p.dataset.panel.split(' ').includes(state.tab); });
-    if (state.tab !== 'retrato') renderMembers();
+  const TABS = ['staff', 'oficiais', 'contribuidores'];
+  $$('.cast-tab').forEach((t) => t.addEventListener('click', () => {
+    state.tab = t.dataset.tab; state.spot = null;
+    $$('.cast-tab').forEach((x) => { const on = x === t; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', String(on)); });
+    $('#cast-glider').style.transform = `translateX(${TABS.indexOf(state.tab) * 100}%)`;
+    renderMembers();
   }));
-  // zoom do retrato segue o mouse
-  const frame = $('.portrait__frame');
-  frame?.addEventListener('pointermove', (e) => { const r = frame.getBoundingClientRect(); frame.style.setProperty('--zx', ((e.clientX - r.left) / r.width * 100) + '%'); frame.style.setProperty('--zy', ((e.clientY - r.top) / r.height * 100) + '%'); });
 
   /* ------------------------------------------------------------- lucky */
   const RARITY = { rare: ['Rara', '#7cc4ff'], epic: ['Épica', '#c792ff'], legendary: ['Lendária', '#ffcd6b'], secret: ['Secreta', '#ff6b8b'] };
@@ -390,7 +465,7 @@
   function renderFeed() {
     const list = $('#lucky-feed'); if (!list) return;
     if (!state.wins.length) {
-      list.innerHTML = `<li><img src="${IMG}ic-lucky.webp" alt="" style="border-radius:10px"/><div class="who"><b>Nenhuma raridade por enquanto</b><span>Quando alguém tirar algo raro no Discord, aparece aqui na hora.</span></div></li>`;
+      list.innerHTML = `<li><img src="${IMG}ic2-lucky.webp" alt="" style="border-radius:10px"/><div class="who"><b>Nenhuma raridade por enquanto</b><span>Quando alguém tirar algo raro no Discord, aparece aqui na hora.</span></div></li>`;
       return;
     }
     list.innerHTML = state.wins.slice(0, 12).map((w) => {
@@ -418,128 +493,312 @@
   }
 
   /* --------------------------------------------------- correio natalino */
+  // 10 modelos desenhados em canvas. Cada um define cores, fundo e enfeites;
+  // o texto é sempre composto pela mesma função para ficar legível em todos.
+  const CardArt = (() => {
+    const crest = new Image(); crest.src = IMG + 'crest-natal.webp';
+    function rng(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+    function rr(c, x, y, w, h, r, keep) { if (!keep) c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+    function lin(c, W, H, stops, x1 = W, y1 = H) { const g = c.createLinearGradient(0, 0, x1, y1); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+    function glow(c, x, y, r, col) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+    function dots(c, R, W, H, n, col, max = 3.2, ymax = 1) { c.fillStyle = col; for (let k = 0; k < n; k++) { const x = R() * W, y = R() * H * ymax, r = 0.8 + R() * max; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); } }
+    function frame(c, W, H, col, alpha = 0.9) { c.save(); c.strokeStyle = col; c.globalAlpha = alpha; c.lineWidth = 3; rr(c, 34, 34, W - 68, H - 68, 30); c.stroke(); c.globalAlpha = alpha * 0.5; c.lineWidth = 1.5; rr(c, 48, 48, W - 96, H - 96, 22); c.stroke(); c.restore(); }
+    function holly(c, x, y, sc, flip) {
+      c.save(); c.translate(x, y); c.scale(flip ? -sc : sc, sc);
+      const leaf = (rot) => { c.save(); c.rotate(rot); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(20, -18, 52, -14, 74, 0); c.bezierCurveTo(52, 14, 20, 18, 0, 0); c.fillStyle = '#1f6b47'; c.fill(); c.strokeStyle = '#0f3d27'; c.lineWidth = 2; c.beginPath(); c.moveTo(4, 0); c.lineTo(68, 0); c.stroke(); c.restore(); };
+      leaf(-0.35); leaf(0.55); leaf(1.4);
+      [[10, -6], [24, 8], [6, 16]].forEach(([bx, by]) => { const g = c.createRadialGradient(bx - 3, by - 3, 1, bx, by, 11); g.addColorStop(0, '#ff8a9c'); g.addColorStop(1, '#b3142f'); c.fillStyle = g; c.beginPath(); c.arc(bx, by, 10, 0, 6.283); c.fill(); });
+      c.restore();
+    }
+    function flake(c, x, y, r, col, lw = 2) {
+      c.save(); c.translate(x, y); c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round';
+      for (let k = 0; k < 6; k++) { c.rotate(Math.PI / 3); c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -r); c.moveTo(0, -r * 0.55); c.lineTo(-r * 0.22, -r * 0.75); c.moveTo(0, -r * 0.55); c.lineTo(r * 0.22, -r * 0.75); c.stroke(); }
+      c.restore();
+    }
+    function star4(c, x, y, r, col) { c.save(); c.fillStyle = col; c.beginPath(); c.moveTo(x, y - r); c.quadraticCurveTo(x, y, x + r, y); c.quadraticCurveTo(x, y, x, y + r); c.quadraticCurveTo(x, y, x - r, y); c.quadraticCurveTo(x, y, x, y - r); c.fill(); c.restore(); }
+    function candy(c, x, y, r) {
+      c.save(); c.translate(x, y);
+      for (let k = 0; k < 12; k++) { c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, (k * Math.PI) / 6, ((k + 1) * Math.PI) / 6); c.fillStyle = k % 2 ? '#fff' : '#d22a47'; c.fill(); }
+      c.beginPath(); c.arc(0, 0, r * 0.3, 0, 6.283); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(120,10,30,.25)'; c.beginPath(); c.arc(0, 0, r, 0, 6.283); c.stroke();
+      c.restore();
+    }
+    function sleigh(c, x, y, s, col) {
+      c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 2;
+      const deer = (dx) => { c.save(); c.translate(dx, 0); c.beginPath(); c.ellipse(0, 0, 16, 6, -0.15, 0, 6.283); c.fill(); c.beginPath(); c.moveTo(12, -3); c.lineTo(20, -14); c.lineTo(24, -12); c.lineTo(16, -1); c.fill(); c.beginPath(); c.moveTo(20, -14); c.lineTo(18, -22); c.moveTo(21, -15); c.lineTo(27, -21); c.stroke(); c.beginPath(); c.moveTo(-10, 3); c.lineTo(-16, 14); c.moveTo(8, 3); c.lineTo(14, 13); c.stroke(); c.restore(); };
+      deer(60); deer(100); deer(140);
+      c.beginPath(); c.moveTo(-40, -10); c.lineTo(10, -10); c.quadraticCurveTo(22, -10, 18, 4); c.lineTo(-30, 4); c.quadraticCurveTo(-46, 4, -40, -10); c.fill();
+      c.beginPath(); c.moveTo(-44, 12); c.lineTo(18, 12); c.quadraticCurveTo(28, 12, 26, 4); c.stroke();
+      c.beginPath(); c.moveTo(18, -4); c.lineTo(46, -2); c.stroke();
+      c.restore();
+    }
+    function bow(c, x, y, s, col, dark) {
+      c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = col; c.strokeStyle = dark; c.lineWidth = 3;
+      [[-1], [1]].forEach(([d]) => { c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(d * 70, -70, d * 120, -10, d * 70, 20); c.bezierCurveTo(d * 40, 30, d * 15, 12, 0, 0); c.fill(); c.stroke(); });
+      [[-1], [1]].forEach(([d]) => { c.beginPath(); c.moveTo(0, 6); c.lineTo(d * 40, 90); c.lineTo(d * 22, 84); c.lineTo(d * 10, 100); c.lineTo(d * 4, 8); c.closePath(); c.fill(); c.stroke(); });
+      c.beginPath(); c.arc(0, 4, 16, 0, 6.283); c.fill(); c.stroke();
+      c.restore();
+    }
+    function stocking(c, x, y, s, col) {
+      c.save(); c.translate(x, y); c.scale(s, s);
+      c.strokeStyle = 'rgba(255,230,190,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(20, -40); c.lineTo(20, 0); c.stroke();
+      c.fillStyle = col; c.beginPath(); c.moveTo(0, 0); c.lineTo(42, 0); c.lineTo(42, 70); c.quadraticCurveTo(44, 104, 10, 104); c.lineTo(-22, 104); c.quadraticCurveTo(-40, 104, -38, 88); c.quadraticCurveTo(-34, 74, 0, 72); c.closePath(); c.fill();
+      c.fillStyle = '#fff6ec'; rr(c, -6, -6, 54, 22, 10); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.25)'; for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(8 + k * 12, 40 + k * 10, 4, 0, 6.283); c.fill(); }
+      c.restore();
+    }
+    function ginger(c, x, y, s) {
+      c.save(); c.translate(x, y); c.scale(s, s);
+      c.fillStyle = '#b8743c'; c.strokeStyle = '#b8743c'; c.lineCap = 'round';
+      c.beginPath(); c.arc(0, -70, 30, 0, 6.283); c.fill();
+      c.lineWidth = 30; c.beginPath(); c.moveTo(-40, -20); c.lineTo(40, -20); c.stroke();
+      c.beginPath(); c.ellipse(0, 0, 34, 44, 0, 0, 6.283); c.fill();
+      c.beginPath(); c.moveTo(-14, 30); c.lineTo(-28, 72); c.moveTo(14, 30); c.lineTo(28, 72); c.stroke();
+      c.strokeStyle = '#fff'; c.lineWidth = 4; c.fillStyle = '#fff';
+      c.beginPath(); c.arc(-10, -76, 4, 0, 6.283); c.arc(10, -76, 4, 0, 6.283); c.fill();
+      c.beginPath(); c.arc(0, -64, 12, 0.3, Math.PI - 0.3); c.stroke();
+      [[-50, -20], [50, -20], [-30, 74], [30, 74]].forEach(([a, b]) => { c.beginPath(); c.moveTo(a - 8, b - 6); c.lineTo(a, b + 4); c.lineTo(a + 8, b - 6); c.stroke(); });
+      c.fillStyle = '#d22a47'; [-8, 8, 24].forEach((b) => { c.beginPath(); c.arc(0, b - 10, 5, 0, 6.283); c.fill(); });
+      c.restore();
+    }
+    function globe(c, cx, cy, R) {
+      c.save();
+      // base
+      c.fillStyle = '#7a1f2e'; c.beginPath(); c.moveTo(cx - R * 0.75, cy + R * 0.78); c.lineTo(cx + R * 0.75, cy + R * 0.78); c.lineTo(cx + R * 0.92, cy + R * 1.18); c.lineTo(cx - R * 0.92, cy + R * 1.18); c.closePath(); c.fill();
+      c.fillStyle = '#e7bf78'; c.fillRect(cx - R * 0.85, cy + R * 0.92, R * 1.7, R * 0.08);
+      // vidro
+      c.beginPath(); c.arc(cx, cy, R, 0, 6.283); c.save(); c.clip();
+      const g = c.createRadialGradient(cx - R * 0.3, cy - R * 0.4, R * 0.1, cx, cy, R); g.addColorStop(0, '#f4fbff'); g.addColorStop(1, '#a9cbee'); c.fillStyle = g; c.fillRect(cx - R, cy - R, R * 2, R * 2);
+      c.fillStyle = '#fff'; c.beginPath(); c.ellipse(cx, cy + R * 0.75, R * 1.1, R * 0.35, 0, 0, 6.283); c.fill();
+      // pinheirinho
+      c.fillStyle = '#1f6b47'; [[0.55, 0.5], [0.42, 0.18], [0.3, -0.12]].forEach(([w, yy]) => { c.beginPath(); c.moveTo(cx, cy + R * (yy - 0.42)); c.lineTo(cx + R * w, cy + R * (yy + 0.08)); c.lineTo(cx - R * w, cy + R * (yy + 0.08)); c.closePath(); c.fill(); });
+      c.fillStyle = '#5a3418'; c.fillRect(cx - R * 0.07, cy + R * 0.58, R * 0.14, R * 0.14);
+      star4(c, cx, cy - R * 0.58, R * 0.12, '#f2cf88');
+      [[-0.2, 0.3, '#d22a47'], [0.18, 0.05, '#f2cf88'], [-0.1, -0.05, '#7cc4ff'], [0.25, 0.42, '#f2cf88']].forEach(([a, b, col]) => { c.fillStyle = col; c.beginPath(); c.arc(cx + R * a, cy + R * b, R * 0.04, 0, 6.283); c.fill(); });
+      const r2 = rng(42); c.fillStyle = 'rgba(255,255,255,.95)'; for (let k = 0; k < 40; k++) { c.beginPath(); c.arc(cx + (r2() * 2 - 1) * R, cy + (r2() * 2 - 1) * R, 1.5 + r2() * 2.5, 0, 6.283); c.fill(); }
+      c.restore();
+      c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 6; c.beginPath(); c.arc(cx, cy, R * 0.82, Math.PI * 1.1, Math.PI * 1.45); c.stroke();
+      c.strokeStyle = 'rgba(30,60,100,.35)'; c.lineWidth = 3; c.beginPath(); c.arc(cx, cy, R, 0, 6.283); c.stroke();
+      c.restore();
+    }
+    function bricks(c, W, H, y0) {
+      c.save(); c.globalAlpha = 0.18; c.strokeStyle = '#ff9a5a'; c.lineWidth = 2;
+      for (let y = y0, row = 0; y < H; y += 34, row++) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); for (let x = (row % 2) * 40; x < W; x += 80) { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 34); c.stroke(); } }
+      c.restore();
+    }
+    function garlandTop(c, W, R) {
+      c.save(); c.strokeStyle = '#1f5641'; c.lineWidth = 14; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(40, 60); c.quadraticCurveTo(W / 4, 120, W / 2, 62); c.quadraticCurveTo(W * 0.75, 120, W - 40, 60); c.stroke();
+      const cols = ['#ff4d6d', '#ffd36b', '#7cf2cf', '#ff9f43', '#c792ff'];
+      for (let k = 0; k < 18; k++) {
+        const t = (k + 0.5) / 18; const seg = t < 0.5 ? t * 2 : (t - 0.5) * 2; const x0 = t < 0.5 ? 40 : W / 2; const x2 = t < 0.5 ? W / 2 : W - 40;
+        const x = (1 - seg) ** 2 * x0 + 2 * (1 - seg) * seg * ((x0 + x2) / 2) + seg * seg * x2; const y = (1 - seg) ** 2 * 61 + 2 * (1 - seg) * seg * 120 + seg * seg * 61;
+        glow(c, x, y + 10, 22, cols[k % 5] + '88'); c.fillStyle = cols[k % 5]; c.beginPath(); c.ellipse(x, y + 10, 6, 9, 0, 0, 6.283); c.fill();
+      }
+      c.restore();
+    }
+
+    const TPL = [
+      { k: 'royal', n: 'Dourado Royal', d: 'Vinho, ouro e azevinho', ink: '#fff4e2', soft: '#f3dcc8', acc: '#f2cf88',
+        draw(c, W, H, R) { lin(c, W, H, ['#2a0716', '#6d1430', '#8f1d3b']); glow(c, W * 0.78, H * 0.2, W * 0.5, 'rgba(255,220,160,.24)'); dots(c, R, W, H, 70, 'rgba(255,240,220,.5)'); frame(c, W, H, '#e7bf78'); holly(c, 70, 70, 1); holly(c, W - 70, H - 70, 1, true); } },
+      { k: 'aurora', n: 'Aurora Boreal', d: 'Céu polar com luzes dançando', ink: '#effcff', soft: '#c9eef0', acc: '#7cf2cf',
+        draw(c, W, H, R) {
+          lin(c, W, H, ['#03101a', '#0b2d3b', '#174f5a']); dots(c, R, W, H, 120, 'rgba(255,255,255,.7)', 1.6, 0.7);
+          for (let k = 0; k < 3; k++) { const a = c.createLinearGradient(0, 80 + k * 50, W, 220 + k * 40); a.addColorStop(0, 'rgba(124,242,207,0)'); a.addColorStop(0.5, `rgba(${k ? '150,120,255' : '124,242,207'},.2)`); a.addColorStop(1, 'rgba(124,242,207,0)'); c.fillStyle = a; c.beginPath(); c.moveTo(0, 160 + k * 40); c.bezierCurveTo(W * 0.3, 40 + k * 30, W * 0.6, 260, W, 90 + k * 40); c.lineTo(W, 200 + k * 40); c.bezierCurveTo(W * 0.6, 340, W * 0.3, 120 + k * 30, 0, 260 + k * 40); c.fill(); }
+          c.fillStyle = '#04121a'; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 60) c.lineTo(x, H - 40 - ((x * 7) % 50)); c.lineTo(W, H); c.fill();
+          frame(c, W, H, '#9fe8ff', 0.7);
+        } },
+      { k: 'carta', n: 'Pergaminho', d: 'Papel antigo e selo de cera', ink: '#3a1a10', soft: '#5a3424', acc: '#8f1d3b', crestOff: true,
+        draw(c, W, H, R) {
+          lin(c, W, H, ['#fff6e4', '#f6e6c6', '#ead2a6']); const v = c.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.7); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(120,70,20,.35)'); c.fillStyle = v; c.fillRect(0, 0, W, H);
+          dots(c, R, W, H, 60, 'rgba(150,100,40,.12)', 5); frame(c, W, H, '#b5803d');
+          // selo de cera
+          const sx = W - 170, sy = 150; c.save(); c.fillStyle = '#9b1c34'; c.beginPath(); for (let k = 0; k <= 24; k++) { const a = (k / 24) * 6.283; const rr2 = 78 + (k % 2 ? 6 : -2); c.lineTo(sx + Math.cos(a) * rr2, sy + Math.sin(a) * rr2); } c.fill();
+          c.fillStyle = '#7c1428'; c.beginPath(); c.arc(sx, sy, 58, 0, 6.283); c.fill(); c.restore();
+          if (crest.complete && crest.naturalWidth) c.drawImage(crest, sx - 44, sy - 48, 88, 94);
+          c.strokeStyle = '#b5803d'; c.lineWidth = 3; c.beginPath(); c.moveTo(sx - 30, sy + 70); c.lineTo(sx - 60, sy + 150); c.moveTo(sx + 30, sy + 70); c.lineTo(sx + 50, sy + 160); c.stroke();
+        } },
+      { k: 'vila', n: 'Vila Nevada', d: 'Pinheiros e casinhas acesas', ink: '#fff8ea', soft: '#e7efe0', acc: '#f3d48e',
+        draw(c, W, H, R) {
+          lin(c, W, H, ['#06180f', '#123528', '#1f5641']); dots(c, R, W, H, 80, 'rgba(255,255,255,.6)');
+          c.fillStyle = 'rgba(255,255,255,.07)'; for (let x = 0; x < W; x += 150) { c.beginPath(); c.moveTo(x, H); c.lineTo(x + 75, H - 170 - (x % 3) * 30); c.lineTo(x + 150, H); c.fill(); }
+          [[W - 300, 0.9], [W - 190, 1.1], [W - 420, 0.75]].forEach(([x, s]) => { c.fillStyle = '#0c2219'; c.fillRect(x, H - 120 * s, 70 * s, 80 * s); c.beginPath(); c.moveTo(x - 10 * s, H - 118 * s); c.lineTo(x + 35 * s, H - 170 * s); c.lineTo(x + 80 * s, H - 118 * s); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x - 10 * s, H - 118 * s); c.lineTo(x + 35 * s, H - 172 * s); c.lineTo(x + 80 * s, H - 118 * s); c.lineTo(x + 70 * s, H - 122 * s); c.lineTo(x + 35 * s, H - 160 * s); c.lineTo(x, H - 122 * s); c.fill(); c.fillStyle = '#ffd36b'; c.fillRect(x + 12 * s, H - 100 * s, 16 * s, 16 * s); c.fillRect(x + 42 * s, H - 100 * s, 16 * s, 16 * s); glow(c, x + 35 * s, H - 92 * s, 50 * s, 'rgba(255,211,107,.25)'); });
+          c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath(); c.moveTo(0, H - 40); c.bezierCurveTo(W * 0.3, H - 90, W * 0.6, H - 10, W, H - 60); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+          frame(c, W, H, '#f3e6c4', 0.75);
+        } },
+      { k: 'bengala', n: 'Bengala Doce', d: 'Listras de doce de menta', ink: '#5a1020', soft: '#6e2a35', acc: '#c8324f', crestOff: true, maxW: 760,
+        draw(c, W, H) {
+          lin(c, W, H, ['#fffaf3', '#fdeee8', '#fbe1dc']);
+          c.save(); c.beginPath(); c.rect(0, 0, W, H); rr(c, 46, 46, W - 92, H - 92, 26, true); c.clip('evenodd');
+          c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.fillStyle = '#d22a47';
+          for (let x = -H; x < W + H; x += 44) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 22, 0); c.lineTo(x + 22 + H, H); c.lineTo(x + H, H); c.fill(); }
+          c.restore();
+          c.strokeStyle = 'rgba(160,20,40,.35)'; c.lineWidth = 2; rr(c, 46, 46, W - 92, H - 92, 26); c.stroke();
+          candy(c, W - 150, 150, 62); candy(c, W - 250, H - 150, 40); candy(c, W - 110, H - 230, 30);
+          c.save(); c.translate(W - 140, 320); c.rotate(0.35); c.lineCap = 'round'; c.lineWidth = 26; c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(0, 120); c.lineTo(0, 0); c.arc(-34, 0, 34, 0, Math.PI, true); c.stroke(); c.lineWidth = 26; c.setLineDash([16, 16]); c.strokeStyle = '#d22a47'; c.stroke(); c.restore();
+        } },
+      { k: 'noite', n: 'Noite Feliz', d: 'Lua cheia e o trenó no céu', ink: '#eef2ff', soft: '#cdd6f6', acc: '#ffe7a8', crestOff: true, maxW: 760,
+        draw(c, W, H, R) {
+          lin(c, W, H, ['#040817', '#0d1a40', '#1d2c63'], 0, H); dots(c, R, W, H, 160, 'rgba(255,255,255,.8)', 1.4);
+          for (let k = 0; k < 7; k++) star4(c, R() * W, R() * H * 0.6, 6 + R() * 8, 'rgba(255,240,200,.9)');
+          const mx = W - 220, my = H - 250; glow(c, mx, my, 260, 'rgba(255,240,200,.35)'); c.fillStyle = '#fff4d6'; c.beginPath(); c.arc(mx, my, 140, 0, 6.283); c.fill();
+          c.fillStyle = 'rgba(200,180,140,.35)'; [[-40, -30, 22], [30, 20, 30], [-10, 60, 14], [60, -50, 12]].forEach(([a, b, r]) => { c.beginPath(); c.arc(mx + a, my + b, r, 0, 6.283); c.fill(); });
+          sleigh(c, mx - 40, my - 30, 0.95, '#0d1a40');
+          c.fillStyle = '#0a1330'; c.beginPath(); c.moveTo(0, H); c.bezierCurveTo(W * 0.25, H - 90, W * 0.5, H - 40, W * 0.7, H - 80); c.bezierCurveTo(W * 0.85, H - 110, W, H - 60, W, H - 60); c.lineTo(W, H); c.fill();
+          frame(c, W, H, '#ffe7a8', 0.55);
+        } },
+      { k: 'gengibre', n: 'Biscoito de Gengibre', d: 'Massa quentinha com glacê', ink: '#fff4e4', soft: '#f6dcc0', acc: '#ffd9a0', crestOff: true, maxW: 780,
+        draw(c, W, H, R) {
+          lin(c, W, H, ['#4a2610', '#6b3a1c', '#84502a']); dots(c, R, W, H, 50, 'rgba(255,220,180,.1)', 4);
+          c.strokeStyle = '#fff'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath();
+          const inset = 46, amp = 9, step = 36; const path = [];
+          for (let x = inset; x <= W - inset; x += 4) path.push([x, inset + Math.sin(x / step * Math.PI) * amp]);
+          for (let y = inset; y <= H - inset; y += 4) path.push([W - inset + Math.sin(y / step * Math.PI) * amp, y]);
+          for (let x = W - inset; x >= inset; x -= 4) path.push([x, H - inset + Math.sin(x / step * Math.PI) * amp]);
+          for (let y = H - inset; y >= inset; y -= 4) path.push([inset + Math.sin(y / step * Math.PI) * amp, y]);
+          path.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.stroke();
+          c.fillStyle = '#fff'; for (let x = 70; x < W - 60; x += 72) { c.beginPath(); c.arc(x, 74, 3.5, 0, 6.283); c.arc(x, H - 74, 3.5, 0, 6.283); c.fill(); }
+          ginger(c, W - 190, H - 250, 1.6); ginger(c, W - 330, H - 160, 0.9);
+          c.save(); c.translate(W - 170, 140); c.rotate(-0.3); c.fillStyle = '#b8743c'; c.beginPath(); for (let k = 0; k < 10; k++) { const a = (k / 10) * 6.283 - Math.PI / 2; const r = k % 2 ? 26 : 60; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 4; c.stroke(); c.restore();
+        } },
+      { k: 'globo', n: 'Globo de Neve', d: 'Inverno guardado no vidro', ink: '#13294b', soft: '#2a4268', acc: '#c8324f', crestOff: true, maxW: 720,
+        draw(c, W, H, R) {
+          lin(c, W, H, ['#f4f9ff', '#dcebfb', '#c4daf3']);
+          for (let k = 0; k < 22; k++) flake(c, R() * W, R() * H, 8 + R() * 16, 'rgba(120,160,210,.35)', 2);
+          globe(c, W - 200, 300, 140);
+          frame(c, W, H, '#8fb4dd', 0.9);
+        } },
+      { k: 'lareira', n: 'Lareira', d: 'Meias penduradas e brasa acesa', ink: '#fff1e0', soft: '#f3d6bd', acc: '#ffc46b', crestOff: true, maxW: 760,
+        draw(c, W, H, R) {
+          lin(c, W, H, ['#140806', '#2a0f08', '#3a170c'], 0, H); bricks(c, W, H, H - 150); glow(c, W * 0.35, H + 60, 520, 'rgba(255,140,50,.45)'); glow(c, W * 0.7, H + 40, 320, 'rgba(255,90,40,.3)');
+          dots(c, R, W, H, 40, 'rgba(255,180,90,.5)', 2.2);
+          garlandTop(c, W, R);
+          stocking(c, W - 300, 150, 1, '#c8324f'); stocking(c, W - 200, 170, 1.05, '#1f6b47'); stocking(c, W - 100, 150, 0.95, '#c8324f');
+          frame(c, W, H, '#ffc46b', 0.5);
+        } },
+      { k: 'presente', n: 'Laço de Presente', d: 'Papel de presente e etiqueta', ink: '#3a1a10', soft: '#5a3424', acc: '#8f1d3b', crestOff: true, maxW: 700,
+        draw(c, W, H, R) {
+          lin(c, W, H, ['#8c1028', '#b31e3a', '#c8324f']);
+          c.fillStyle = 'rgba(255,255,255,.08)'; for (let y = 20; y < H; y += 60) for (let x = (y / 60 % 2) * 30; x < W; x += 60) { c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.fillRect(-6, -6, 12, 12); c.restore(); }
+          const rx = W - 250; c.fillStyle = '#e7bf78'; c.fillRect(rx - 30, 0, 60, H); c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(rx - 30, 0, 8, H);
+          c.fillStyle = '#e7bf78'; c.fillRect(rx, H - 200, W - rx, 46);
+          // etiqueta
+          c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 30; c.shadowOffsetY = 10; c.fillStyle = '#fff7ea';
+          c.beginPath(); c.moveTo(70, 60); c.lineTo(W - 360, 60); c.lineTo(W - 330, H / 2); c.lineTo(W - 360, H - 60); c.lineTo(70, H - 60); c.closePath(); c.fill(); c.restore();
+          c.strokeStyle = '#d9b27a'; c.lineWidth = 2; c.setLineDash([8, 8]); c.beginPath(); c.moveTo(86, 76); c.lineTo(W - 368, 76); c.lineTo(W - 346, H / 2); c.lineTo(W - 368, H - 76); c.lineTo(86, H - 76); c.closePath(); c.stroke(); c.setLineDash([]);
+          c.fillStyle = '#b31e3a'; c.beginPath(); c.arc(W - 372, H / 2, 12, 0, 6.283); c.fill(); c.strokeStyle = '#e7bf78'; c.lineWidth = 3; c.beginPath(); c.moveTo(W - 372, H / 2); c.quadraticCurveTo(W - 320, H / 2 - 90, rx - 10, 170); c.stroke();
+          bow(c, rx, 150, 1.25, '#f2cf88', '#b98a42');
+        } },
+    ];
+    const BY = Object.fromEntries(TPL.map((t) => [t.k, t]));
+
+    function wrap(c, text, x, y, maxW, lh, maxLines) {
+      const out = [];
+      String(text).split(/\n/).forEach((para) => { let line = ''; para.split(/\s+/).forEach((word) => { const test = line ? line + ' ' + word : word; if (c.measureText(test).width > maxW && line) { out.push(line); line = word; } else line = test; }); out.push(line); });
+      const lines = out.slice(0, maxLines);
+      if (out.length > maxLines) lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, '') + '…';
+      lines.forEach((l, i) => c.fillText(l, x, y + i * lh));
+      return lines.length;
+    }
+    function draw(c, key, data, W = 1200, H = 675) {
+      const t = BY[key] || TPL[0]; const R = rng(7);
+      c.save(); c.clearRect(0, 0, W, H); t.draw(c, W, H, R); c.restore();
+      if (!t.crestOff && crest.complete && crest.naturalWidth) { c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 24; c.drawImage(crest, W - 250, 70, 170, 182); c.restore(); }
+      const pad = t.k === 'presente' ? 120 : 100; const maxW = t.maxW || 880;
+      c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+      c.fillStyle = t.acc; c.font = '600 22px "Royal Label", Georgia, serif'; c.fillText('FAMÍLIA ROYAL  ·  CORREIO NATALINO', pad, 128);
+      c.fillStyle = t.ink; c.font = '400 104px "Royal Script", cursive'; c.fillText('Feliz Natal', pad - 6, 232);
+      c.fillStyle = t.acc; c.font = '600 30px "Royal Display", Georgia, serif'; c.fillText(`Para ${data.to || 'toda a Família Royal'}`, pad, 306);
+      c.fillStyle = t.soft; c.font = '400 29px "Royal Display", Georgia, serif';
+      const used = wrap(c, data.msg || 'Escreva sua mensagem…', pad, 366, maxW, 42, 5);
+      c.fillStyle = t.acc; c.font = '400 54px "Royal Script", cursive';
+      const sy = Math.min(Math.max(366 + used * 42 + 46, H - 104), H - 84);
+      c.fillText(`Com carinho, ${data.sig}`, pad, sy);
+    }
+    return { TPL, draw, crest };
+  })();
+
   const card = (() => {
     const canvas = $('#card-canvas'); const ctx = canvas?.getContext('2d');
-    const form = $('#card-form');
+    const form = $('#card-form'); const desk = $('#desk'); const letter = $('#letter');
     const f = {
       search: $('#member-search'), results: $('#search-results'), clear: $('#to-clear'), picker: $('.picker'),
       sig: $('#card-signature'), msg: $('#card-message'), anon: $('#card-anonymous'), status: $('#card-status'),
       count: $('#msg-count'), toLabel: $('#to-label'), send: $('#send-card'),
     };
-    const s = { template: 'royal', mode: 'canal', toId: '', toName: '', canSend: false, cfg: null };
-    const crest = new Image(); crest.src = IMG + 'crest-natal.webp'; crest.onload = () => render();
+    const s = { template: store.get('tpl', 'royal'), mode: 'canal', toId: '', toName: '', cfg: null };
+    if (!CardArt.TPL.some((t) => t.k === s.template)) s.template = 'royal';
     const IDEAS = [
       ['Carinhosa', 'Obrigado por fazer parte da minha história na Royal. Que seu Natal seja tão bonito quanto a pessoa que você é. Conta comigo sempre!'],
       ['Engraçada', 'Papai Noel conferiu a lista duas vezes e confirmou: você foi mais ou menos bonzinho este ano. Feliz Natal mesmo assim!'],
       ['Para a casa', 'A Royal é a família que a gente escolheu. Feliz Natal a cada um que deixa esse servidor mais quente que uma lareira.'],
       ['Ano Novo', 'Que 2027 venha com mais calls até de madrugada, mais risadas e muita sorte nas Lucky Blocks. Feliz Natal!'],
+      ['Gratidão', 'Obrigado pela paciência, pelas risadas e por todas as noites de call. Você deixou meu ano mais leve. Feliz Natal!'],
     ];
     $('#card-ideas').innerHTML = IDEAS.map(([l], i) => `<button type="button" data-idea="${i}">${esc(l)}</button>`).join('');
     $('#card-ideas').addEventListener('click', (e) => { const b = e.target.closest('[data-idea]'); if (!b) return; f.msg.value = IDEAS[+b.dataset.idea][1]; update(); });
 
-    const T = {
-      royal: { bg: ['#2a0716', '#6d1430', '#8f1d3b'], ink: '#fff4e2', soft: '#f3dcc8', accent: '#f2cf88', frame: '#e7bf78', flake: 'rgba(255,240,220,.55)' },
-      aurora: { bg: ['#05141c', '#0d3441', '#1b5a63'], ink: '#effcff', soft: '#c9eef0', accent: '#7cf2cf', frame: '#9fe8ff', flake: 'rgba(220,250,255,.6)' },
-      carta: { bg: ['#fff6e4', '#f6e6c6', '#ead2a6'], ink: '#3a1a10', soft: '#5a3424', accent: '#8f1d3b', frame: '#b5803d', flake: 'rgba(181,128,61,.25)' },
-      vila: { bg: ['#06180f', '#123528', '#1f5641'], ink: '#fff8ea', soft: '#e7efe0', accent: '#f3d48e', frame: '#f3e6c4', flake: 'rgba(255,255,255,.65)' },
-    };
-    function rng(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
-    function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-    function holly(x, y, sc, flip) {
-      ctx.save(); ctx.translate(x, y); ctx.scale(flip ? -sc : sc, sc);
-      const leaf = (rot) => { ctx.save(); ctx.rotate(rot); ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(20, -18, 52, -14, 74, 0); ctx.bezierCurveTo(52, 14, 20, 18, 0, 0); ctx.fillStyle = '#1f6b47'; ctx.fill(); ctx.strokeStyle = '#0f3d27'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(68, 0); ctx.stroke(); ctx.restore(); };
-      leaf(-0.35); leaf(0.55); leaf(1.4);
-      [[10, -6], [24, 8], [6, 16]].forEach(([bx, by]) => { const g = ctx.createRadialGradient(bx - 3, by - 3, 1, bx, by, 11); g.addColorStop(0, '#ff8a9c'); g.addColorStop(1, '#b3142f'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx, by, 10, 0, 6.283); ctx.fill(); });
-      ctx.restore();
+    // miniaturas dos 10 modelos
+    const strip = $('#card-templates');
+    strip.innerHTML = CardArt.TPL.map((t, i) => `<button type="button" class="thumb" role="radio" aria-checked="false" data-k="${t.k}"><canvas width="320" height="180" aria-hidden="true"></canvas><span><i>${String(i + 1).padStart(2, '0')}</i>${esc(t.n)}</span></button>`).join('');
+    const off = document.createElement('canvas'); off.width = 1200; off.height = 675; const octx = off.getContext('2d');
+    function drawThumbs() {
+      $$('.thumb', strip).forEach((b) => { CardArt.draw(octx, b.dataset.k, { to: 'Família Royal', msg: 'Que o seu Natal seja leve, bonito e cheio de momentos especiais.', sig: 'Família Royal' }); b.querySelector('canvas').getContext('2d').drawImage(off, 0, 0, 320, 180); });
     }
-    function wrap(text, x, y, maxW, lh, maxLines) {
-      const out = [];
-      String(text).split(/\n/).forEach((para) => {
-        let line = '';
-        para.split(/\s+/).forEach((word) => {
-          const test = line ? line + ' ' + word : word;
-          if (ctx.measureText(test).width > maxW && line) { out.push(line); line = word; } else line = test;
-        });
-        out.push(line);
-      });
-      const lines = out.slice(0, maxLines);
-      if (out.length > maxLines) lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, '') + '…';
-      lines.forEach((l, i) => ctx.fillText(l, x, y + i * lh));
-      return lines.length;
+    strip.addEventListener('click', (e) => { const b = e.target.closest('.thumb'); if (b) pick(b.dataset.k, true); });
+    strip.addEventListener('keydown', (e) => { if (!['ArrowRight', 'ArrowLeft'].includes(e.key)) return; e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1); $('.thumb[aria-checked=true]', strip)?.focus(); });
+    function step(d) { const i = CardArt.TPL.findIndex((t) => t.k === s.template); pick(CardArt.TPL[(i + d + CardArt.TPL.length) % CardArt.TPL.length].k, true); }
+    $('#tpl-prev').addEventListener('click', () => step(-1)); $('#tpl-next').addEventListener('click', () => step(1));
+    function pick(k, anim) {
+      s.template = k; store.set('tpl', k);
+      const i = CardArt.TPL.findIndex((t) => t.k === k); const t = CardArt.TPL[i];
+      $$('.thumb', strip).forEach((b) => { const on = b.dataset.k === k; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; if (on && anim) b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); });
+      $('#tpl-index').textContent = `${String(i + 1).padStart(2, '0')} / ${CardArt.TPL.length}`; $('#tpl-name').textContent = t.n; $('#tpl-desc').textContent = t.d;
+      if (anim && !reduced) { letter.classList.remove('flip'); void letter.offsetWidth; letter.classList.add('flip'); }
+      render();
     }
-    function render() {
-      if (!ctx) return;
-      const t = T[s.template] || T.royal; const W = canvas.width, H = canvas.height;
-      const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, t.bg[0]); g.addColorStop(0.55, t.bg[1]); g.addColorStop(1, t.bg[2]);
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      const glow = ctx.createRadialGradient(W * 0.78, H * 0.2, 10, W * 0.78, H * 0.2, W * 0.5); glow.addColorStop(0, s.template === 'carta' ? 'rgba(255,255,255,.6)' : 'rgba(255,220,160,.22)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
-      if (s.template === 'aurora') {
-        for (let k = 0; k < 3; k++) { const a = ctx.createLinearGradient(0, 80 + k * 50, W, 220 + k * 40); a.addColorStop(0, 'rgba(124,242,207,0)'); a.addColorStop(0.5, `rgba(${k ? '150,120,255' : '124,242,207'},.18)`); a.addColorStop(1, 'rgba(124,242,207,0)'); ctx.fillStyle = a; ctx.beginPath(); ctx.moveTo(0, 160 + k * 40); ctx.bezierCurveTo(W * 0.3, 40 + k * 30, W * 0.6, 260, W, 90 + k * 40); ctx.lineTo(W, 200 + k * 40); ctx.bezierCurveTo(W * 0.6, 340, W * 0.3, 120 + k * 30, 0, 260 + k * 40); ctx.fill(); }
-      }
-      if (s.template === 'vila') {
-        ctx.fillStyle = 'rgba(255,255,255,.08)';
-        for (let x = 0; x < W; x += 150) { ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + 75, H - 170 - (x % 3) * 30); ctx.lineTo(x + 150, H); ctx.fill(); }
-        ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.moveTo(0, H - 40); ctx.bezierCurveTo(W * 0.3, H - 90, W * 0.6, H - 10, W, H - 60); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
-      }
-      const r = rng(7);
-      ctx.fillStyle = t.flake;
-      for (let k = 0; k < 70; k++) { const x = r() * W, y = r() * H, rad = 1 + r() * 3.2; ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.283); ctx.fill(); }
-      // moldura dupla
-      ctx.strokeStyle = t.frame; ctx.globalAlpha = 0.9; ctx.lineWidth = 3; rr(34, 34, W - 68, H - 68, 30); ctx.stroke();
-      ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5; rr(48, 48, W - 96, H - 96, 22); ctx.stroke(); ctx.globalAlpha = 1;
-      holly(70, 70, 1, false); holly(W - 70, H - 70, 1, true);
-      // brasão
-      if (crest.complete && crest.naturalWidth) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 24; ctx.drawImage(crest, W - 250, 70, 170, 182); ctx.restore(); }
-      const pad = 100;
-      ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = t.accent; ctx.font = '600 22px "Royal Label", Georgia, serif';
-      ctx.fillText('FAMÍLIA ROYAL  ·  CORREIO NATALINO', pad, 128);
-      ctx.fillStyle = t.ink; ctx.font = '400 104px "Royal Script", cursive';
-      ctx.fillText('Feliz Natal', pad - 6, 232);
-      ctx.fillStyle = t.accent; ctx.font = '600 30px "Royal Display", Georgia, serif';
-      ctx.fillText(`Para ${s.toName || 'toda a Família Royal'}`, pad, 306);
-      ctx.fillStyle = t.soft; ctx.font = '400 29px "Royal Display", Georgia, serif';
-      const used = wrap(f.msg.value.trim() || 'Escreva sua mensagem…', pad, 366, W - pad * 2 - 40, 42, 5);
-      const sig = f.anon.checked ? 'alguém especial' : (f.sig.value.trim() || 'Família Royal');
-      ctx.fillStyle = t.accent; ctx.font = '400 54px "Royal Script", cursive';
-      const sy = Math.max(366 + used * 42 + 46, H - 104);
-      ctx.fillText(`Com carinho, ${sig}`, pad, Math.min(sy, H - 84));
-    }
+
+    function data() { return { to: s.toName, msg: f.msg.value.trim(), sig: f.anon.checked ? 'alguém especial' : (f.sig.value.trim() || 'Família Royal') }; }
+    function render() { if (ctx) CardArt.draw(ctx, s.template, data()); }
     function update() {
-      s.template = form.template.value; s.mode = form.mode.value;
-      f.count.textContent = `${f.msg.value.length}/600`;
-      f.toLabel.innerHTML = s.mode === 'dm' ? 'Quem vai receber <small>(obrigatório na DM)</small>' : 'Marcar alguém <small>(opcional no canal)</small>';
+      s.mode = form.mode.value;
+      const n = f.msg.value.length; f.count.textContent = `${n}/600`; f.count.classList.toggle('warn', n > 540);
+      f.toLabel.innerHTML = s.mode === 'dm' ? 'Para quem é <small>obrigatório na DM</small>' : 'Para quem é <small>o nome aparece na carta</small>';
       render();
     }
     form.addEventListener('input', (e) => { if (e.target !== f.search) update(); });
     form.addEventListener('change', update);
 
+    // leve inclinação 3D da carta seguindo o mouse
+    if (finePointer && !reduced) {
+      desk.addEventListener('pointermove', (e) => { if (desk.classList.contains('sending')) return; const r = desk.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; desk.classList.add('is-tilt'); letter.style.transform = `rotateX(${-y * 7}deg) rotateY(${x * 9}deg)`; });
+      desk.addEventListener('pointerleave', () => { desk.classList.remove('is-tilt'); letter.style.transform = ''; });
+    }
+
     function setTarget(id, name) {
       s.toId = id || ''; s.toName = name || '';
       f.search.value = name || ''; f.results.innerHTML = ''; f.search.setAttribute('aria-expanded', 'false');
-      f.clear.hidden = !id; f.picker.classList.toggle('has-target', !!id); render();
+      f.clear.hidden = !(id || name); f.picker.classList.toggle('has-target', !!id); render();
     }
     f.clear.addEventListener('click', () => { setTarget('', ''); f.search.focus(); });
     let tmr = 0, seq = 0;
     f.search.addEventListener('input', () => {
-      s.toId = ''; f.picker.classList.remove('has-target'); f.clear.hidden = true;
-      s.toName = f.search.value.trim(); render();
+      s.toId = ''; f.picker.classList.remove('has-target');
+      s.toName = f.search.value.trim(); f.clear.hidden = !s.toName; render();
       clearTimeout(tmr);
       const q = f.search.value.trim();
       if (q.length < 2) { f.results.innerHTML = ''; return; }
       tmr = setTimeout(async () => {
         const my = ++seq;
         try {
-          if (!state.viewer) throw Object.assign(new Error('Entre com o Discord para procurar quem vai receber.'), { status: 401 });
-          const data = await api('/api/cartinhas/membros?q=' + encodeURIComponent(q));
+          if (!state.viewer) throw Object.assign(new Error('Entre com o Discord para escolher quem recebe. O nome já aparece na prévia.'), { status: 401 });
+          const d = await api('/api/cartinhas/membros?q=' + encodeURIComponent(q));
           if (my !== seq) return;
-          const list = data.membros || [];
+          const list = d.membros || [];
           f.results.innerHTML = list.length ? list.map((m) => `<button type="button" class="result" role="option" data-id="${esc(m.id)}" data-name="${esc(m.nome)}"><img src="${esc(m.avatar)}" alt="" referrerpolicy="no-referrer"/><div><b>${esc(m.nome)}</b><span>@${esc(m.usuario)}</span></div><small>${m.dm ? 'aceita DM' : 'só no canal'}</small></button>`).join('') : '<div class="result"><div><b>Ninguém encontrado</b><span>Tente outro nome.</span></div></div>';
           f.search.setAttribute('aria-expanded', String(!!list.length));
         } catch (err) {
-          // sem login: sugere entre os membros já carregados, apenas para a prévia
-          const local = [...state.members, ...state.influencers].filter((m) => (m.nome + ' ' + m.usuario).toLowerCase().includes(q.toLowerCase())).slice(0, 5);
+          const pool = [...state.staffFlat, ...state.members, ...state.contribs].filter((m, i, a) => m.id && a.findIndex((x) => x.id === m.id) === i);
+          const local = pool.filter((m) => (m.nome + ' ' + (m.usuario || '')).toLowerCase().includes(q.toLowerCase())).slice(0, 5);
           f.results.innerHTML = `<div class="result"><div><b>${err.status === 401 || err.status === 403 ? 'Entre para enviar' : 'Aviso'}</b><span>${esc(err.message)}</span></div></div>` + local.map((m) => `<button type="button" class="result" data-id="${esc(m.id)}" data-name="${esc(m.nome)}">${m.avatar ? `<img src="${esc(m.avatar)}" alt="" referrerpolicy="no-referrer"/>` : ''}<div><b>${esc(m.nome)}</b><span>@${esc(m.usuario || '')}</span></div></button>`).join('');
         }
       }, 280);
@@ -555,9 +814,16 @@
     function status(text, cls = '') { f.status.className = 'status ' + cls; f.status.innerHTML = text; }
     $('#download-card').addEventListener('click', () => {
       render();
-      canvas.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'cartinha-royal-natal.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
+      canvas.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `cartinha-royal-${s.template}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
       sparkle($('#download-card'));
     });
+    function playSend() {
+      if (reduced) return;
+      desk.classList.add('sending');
+      setTimeout(() => desk.classList.add('sealed'), 650);
+      setTimeout(() => desk.classList.add('flying'), 1250);
+      setTimeout(() => { desk.classList.remove('sending', 'sealed', 'flying'); letter.classList.remove('flip'); void letter.offsetWidth; letter.classList.add('flip'); }, 2500);
+    }
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!state.viewer) { status('Entre com o Discord para enviar. <a href="/auth/discord" style="color:var(--gold-2);text-decoration:underline">Entrar agora</a>', 'err'); return; }
@@ -565,14 +831,11 @@
       if (f.msg.value.trim().length < 2) { status('Escreva a mensagem da cartinha.', 'err'); f.msg.focus(); return; }
       render(); f.send.disabled = true; status('Lacrando o envelope…');
       try {
-        const imagem = canvas.toDataURL('image/png');
-        const payload = { modo: s.mode, imagem, mensagem: f.msg.value.trim(), assinatura: f.sig.value.trim(), anonima: f.anon.checked };
+        const payload = { modo: s.mode, imagem: canvas.toDataURL('image/png'), mensagem: f.msg.value.trim(), assinatura: f.sig.value.trim(), anonima: f.anon.checked };
         if (s.toId) payload.para = s.toId;
-        const data = await api('/api/cartinhas/enviar', { method: 'POST', body: payload, timeout: 30000 });
-        const env = $('.envelope'); env.classList.add('is-sending');
-        setTimeout(() => env.classList.remove('is-sending'), 1300);
-        sparkle(f.send, 22); bell();
-        status(`Cartinha enviada${data.para ? ` para <b>${esc(data.para)}</b>` : ''}! 🎄`, 'ok');
+        const d = await api('/api/cartinhas/enviar', { method: 'POST', body: payload, timeout: 30000 });
+        playSend(); sparkle(f.send, 22); bell();
+        status(s.mode === 'dm' ? `Cartinha entregue na DM${d.para ? ` de <b>${esc(d.para)}</b>` : ''}! 🎄` : `Cartinha publicada no canal${d.link ? ` · <a href="${esc(d.link)}" target="_blank" rel="noopener" style="color:var(--gold-2);text-decoration:underline">ver no Discord</a>` : ''}! 🎄`, 'ok');
         loadMyCards();
       } catch (err) { status(esc(err.message), 'err'); }
       finally { f.send.disabled = false; }
@@ -582,20 +845,20 @@
       try {
         const c = await api('/api/cartinhas/config'); s.cfg = c;
         if (c.bloqueado) { status('Seu envio de cartinhas está pausado pela equipe.', 'err'); f.send.disabled = true; return; }
-        status(c.canal ? `Canal: <b>#${esc(c.canal_nome)}</b> · você ainda pode enviar ${c.restantes_hora} nesta hora.` : 'O canal de cartinhas ainda não foi configurado. A DM continua disponível.');
-      } catch (err) {
-        if (state.viewer) status(esc(err.message), 'err');
-      }
+        status(c.canal ? `Canal <b>#${esc(c.canal_nome)}</b> · você ainda pode enviar <b>${c.restantes_hora}</b> nesta hora.` : 'O canal de cartinhas ainda não foi configurado. A DM continua disponível.');
+      } catch (err) { if (state.viewer) status(esc(err.message), 'err'); }
     }
     async function loadMyCards() {
       try {
         const d = await api('/api/cartinhas/minhas'); const list = d.cartinhas || [];
         $('#my-cards').hidden = !list.length;
-        $('#my-cards-list').innerHTML = list.map((c) => `<li><span>${c.modo === 'dm' ? '✉️ DM' : '📮 Canal'} ${c.para ? `para <b>${esc(c.para)}</b>` : ''}${c.anonima ? ' · anônima' : ''}</span><span>${c.status === 'ok' ? ago(c.quando) : 'falhou'}</span></li>`).join('');
+        $('#my-cards-list').innerHTML = list.map((c) => `<li class="mail${c.status === 'ok' ? '' : ' fail'}"><span class="mail__stamp"><i>${c.modo === 'dm' ? '✉️' : '📮'}</i></span><b>${c.para ? esc(c.para) : 'Toda a Família'}</b><span>${c.modo === 'dm' ? 'Direto na DM' : 'Canal de cartinhas'} · ${c.status === 'ok' ? ago(c.quando) : 'não entregue'}</span>${c.anonima ? '<em class="tag">anônima</em>' : ''}</li>`).join('');
       } catch { /* sem login */ }
     }
-    document.fonts?.ready.then(() => Promise.all(['104px "Royal Script"', '30px "Royal Display"', '22px "Royal Label"'].map((x) => document.fonts.load(x))).then(render));
-    update();
+    const redraw = () => { render(); drawThumbs(); };
+    CardArt.crest.addEventListener('load', redraw);
+    document.fonts?.ready.then(() => Promise.all(['104px "Royal Script"', '30px "Royal Display"', '22px "Royal Label"'].map((x) => document.fonts.load(x))).then(redraw));
+    drawThumbs(); pick(s.template, false); update();
     return { setTarget, loadCardConfig, loadMyCards, setSignature: (v) => { if (!f.sig.value) { f.sig.value = v; render(); } } };
   })();
 
@@ -724,22 +987,21 @@
 
   /* ------------------------------------------------------------ equipe */
   const STAFF_FALLBACK = [
-    { nome: 'Manager', descricao: 'Direção e organização geral', pessoas: [] },
-    { nome: 'Administrador', descricao: 'Gestão e administração', pessoas: [] },
-    { nome: 'Coordenador', descricao: 'Coordenação das equipes', pessoas: [] },
-    { nome: 'Supervisor', descricao: 'Acompanhamento operacional', pessoas: [] },
+    { nome: 'Diretor Geral', descricao: 'Direção e organização geral da Família', pessoas: [] },
+    { nome: 'Administrador Geral', descricao: 'Gestão e administração do servidor', pessoas: [] },
+    { nome: 'Coordenador Executivo', descricao: 'Coordenação das equipes e projetos', pessoas: [] },
+    { nome: 'Supervisor Interno', descricao: 'Acompanhamento interno e operacional', pessoas: [] },
     { nome: 'Moderador', descricao: 'Segurança e convivência', pessoas: [] },
-    { nome: 'Estagiário', descricao: 'Formação e apoio à equipe', pessoas: [] },
+    { nome: 'Auxiliar Administrativo', descricao: 'Apoio às rotinas da equipe', pessoas: [] },
   ];
-  const ROLE_ICON = { Manager: 'manager', Administrador: 'administrador', Coordenador: 'coordenador', Supervisor: 'supervisor', Moderador: 'moderador', 'Estagiário': 'estagiario' };
   function people(list) {
     if (!list || !list.length) return '<span class="person none">Vaga aberta</span>';
     return list.map((p) => `<button type="button" class="person" data-id="${esc(p.id)}">${avatar(p)}${esc(p.nome)}</button>`).join('');
   }
   function renderStaff(staff, apoio) {
     const groups = staff && staff.length ? staff : STAFF_FALLBACK;
-    $('#staff-list').innerHTML = groups.map((g) => `<li class="rung" data-reveal><img src="${IMG}role-${ROLE_ICON[g.nome] || 'manager'}.webp" alt="" loading="lazy"/><div><h3>${esc(g.nome)}</h3><p>${esc(g.descricao)}</p></div><div class="people">${staff ? people(g.pessoas) : '<span class="person none">Sincronizando…</span>'}</div></li>`).join('');
-    $('#support-list').innerHTML = (apoio || []).map((g) => `<div class="card" data-reveal><h3>${esc(g.simbolo || '✦')} ${esc(g.nome)}</h3><p>${esc(g.descricao)}</p><div class="people">${people(g.pessoas)}</div></div>`).join('');
+    $('#staff-list').innerHTML = groups.map((g) => `<li class="rung" data-reveal><img src="${roleImg(g.nome)}" alt="" loading="lazy" style="border-radius:18px"/><div><h3>${esc(g.nome)}</h3><p>${esc(g.descricao)}</p></div><div class="people">${staff ? people(g.pessoas) : '<span class="person none">Sincronizando…</span>'}</div></li>`).join('');
+    $('#support-list').innerHTML = (apoio || []).map((g) => `<div class="card" data-reveal><h3 style="display:flex;align-items:center;gap:.6rem"><img src="${roleImg(g.nome)}" alt="" style="width:34px;height:34px;border-radius:10px"/>${esc(g.nome)}</h3><p>${esc(g.descricao)}</p><div class="people">${people(g.pessoas)}</div></div>`).join('');
     reveal($('#equipe'));
   }
   $('#equipe')?.addEventListener('click', (e) => { const p = e.target.closest('.person[data-id]'); if (p) openProfile(p.dataset.id); });
@@ -903,11 +1165,14 @@
     try {
       const d = await api('/api/royal', { timeout: 12000 });
       state.royal = d;
-      state.members = d.membros || []; state.influencers = d.influencers || [];
-      [...state.members, ...state.influencers, ...(d.staff || []).flatMap((g) => g.pessoas || []), ...(d.apoio || []).flatMap((g) => g.pessoas || [])].forEach((m) => { if (!state.byId.has(m.id)) state.byId.set(m.id, m); else if (m.perfil) state.byId.get(m.id).perfil = m.perfil; });
-      const staffIds = new Set((d.staff || []).flatMap((g) => (g.pessoas || []).map((p) => p.id)));
-      countTo($('#stat-members'), state.members.length); countTo($('#stat-staff'), staffIds.size);
-      $('#n-oficiais').textContent = state.members.length || ''; $('#n-influencers').textContent = state.influencers.length || '';
+      const keyed = (list, tag) => list.map((m) => ({ ...m, key: tag + ':' + m.id }));
+      state.members = keyed(d.membros || [], 'o'); state.influencers = d.influencers || []; state.contribs = keyed(d.contribuidores || [], 'c');
+      // staff: cada pessoa aparece uma vez, no cargo mais alto
+      const seen = new Set(); state.staffFlat = [];
+      (d.staff || []).forEach((g) => (g.pessoas || []).forEach((p) => { if (seen.has(p.id)) return; seen.add(p.id); state.staffFlat.push({ ...p, role: g.nome, key: 's:' + p.id }); }));
+      [...state.members, ...state.contribs, ...(d.influencers || []), ...(d.staff || []).flatMap((g) => g.pessoas || []), ...(d.apoio || []).flatMap((g) => g.pessoas || [])].forEach((m) => { if (!state.byId.has(m.id)) state.byId.set(m.id, m); else if (m.perfil) state.byId.get(m.id).perfil = m.perfil; });
+      countTo($('#stat-members'), state.members.length); countTo($('#stat-staff'), seen.size);
+      $('#n-staff').textContent = seen.size || ''; $('#n-oficiais').textContent = state.members.length || ''; $('#n-contribuidores').textContent = state.contribs.length || '';
       $('#members-note').textContent = d.online ? `Sincronizado com ${d.guild || 'o Discord'}` : (d.error || 'Discord indisponível no momento.');
       renderPerks(d.beneficios); renderStaff(d.online ? d.staff : null, d.apoio);
       if (!d.online) await editorialFallback();
@@ -927,7 +1192,7 @@
   }
   async function editorialFallback() {
     const c = await loadContent();
-    if (!state.members.length) state.members = (c.integrantes || []).map((m) => ({ nome: m.nome, descricao: m.descricao }));
+    if (!state.members.length) { state.members = (c.integrantes || []).map((m, i) => ({ nome: m.nome, descricao: m.descricao, key: 'e:' + i })); if (!state.staffFlat.length) { state.tab = 'oficiais'; $$('.cast-tab').forEach((x) => { const on = x.dataset.tab === 'oficiais'; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', String(on)); }); $('#cast-glider').style.transform = 'translateX(100%)'; } }
     $('#stat-members').textContent = state.members.length ? String(state.members.length) : '—';
     $('#stat-staff').textContent = '—';
   }
@@ -992,8 +1257,52 @@
   }
   document.addEventListener('click', (e) => { const b = e.target.closest('.btn--gold'); if (b && !b.closest('#card-form') && !b.closest('#me-form')) { sparkle(b); bell(); } });
 
-  /* ------------------------------------------------- sininhos (opcional) */
-  let audio = null; let soundOn = store.get('sound', false);
+  /* ------------------------------------------- rádio: lofi de Natal */
+  let audio = null; let soundOn = false;
+  const bgm = $('#bgm'); const radio = $('#radio'); const vol = $('#radio-vol');
+  let wantMusic = store.get('music', false);
+  let volume = clamp(Number(store.get('volume', 35)) || 35, 0, 100); vol.value = String(volume);
+  function fadeTo(target, ms = 900) {
+    const from = bgm.volume; const t0 = performance.now();
+    return new Promise((res) => { const stepV = (t) => { const p = Math.min(1, (t - t0) / ms); bgm.volume = clamp(from + (target - from) * p, 0, 1); if (p < 1) requestAnimationFrame(stepV); else res(); }; requestAnimationFrame(stepV); });
+  }
+  function syncRadio() {
+    const playing = !bgm.paused;
+    soundOn = playing;
+    radio.classList.toggle('is-playing', playing);
+    if (playing) radio.classList.add('was-played');
+    const b = $('#radio-toggle'); b.setAttribute('aria-pressed', String(playing)); b.setAttribute('aria-label', playing ? 'Pausar o lofi de Natal' : 'Tocar o lofi de Natal');
+    $('.radio__icon', radio).innerHTML = `<svg><use href="#i-${playing ? 'mute' : 'play'}"/></svg>`;
+    const t = $('#sound-toggle'); t.classList.toggle('is-on', playing); t.setAttribute('aria-pressed', String(playing)); t.setAttribute('aria-label', playing ? 'Pausar a música' : 'Tocar a música de fundo'); t.title = playing ? 'Pausar a música' : 'Tocar o lofi de Natal';
+    t.innerHTML = `<svg><use href="#i-${playing ? 'sound' : 'mute'}"/></svg>`;
+  }
+  async function play(user) {
+    try {
+      if (bgm.preload !== 'auto') { bgm.preload = 'auto'; }
+      bgm.volume = 0; await bgm.play();
+      fadeTo(volume / 100, 1400);
+      if (user) { wantMusic = true; store.set('music', true); }
+    } catch { /* o navegador pede um toque antes de tocar som */ }
+    syncRadio();
+  }
+  async function pause(user) {
+    await fadeTo(0, 500); bgm.pause();
+    if (user) { wantMusic = false; store.set('music', false); }
+    syncRadio();
+  }
+  const toggle = () => (bgm.paused ? play(true) : pause(true));
+  $('#radio-toggle').addEventListener('click', toggle);
+  $('#sound-toggle').addEventListener('click', toggle);
+  vol.addEventListener('input', () => { volume = Number(vol.value); store.set('volume', volume); if (!bgm.paused) bgm.volume = volume / 100; });
+  bgm.addEventListener('play', syncRadio); bgm.addEventListener('pause', syncRadio);
+  // quem já deixou a música ligada ouve de novo no primeiro toque na página
+  if (wantMusic) {
+    const resume = () => { if (bgm.paused && wantMusic) play(false); };
+    ['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, resume, { once: true, capture: true }));
+  }
+  if (matchMedia('(hover: none)').matches) radio.addEventListener('click', (e) => { if (!e.target.closest('#radio-toggle')) radio.classList.toggle('is-open'); });
+  syncRadio();
+
   function bell(notes = [1568, 2093]) {
     if (!soundOn) return;
     try {
@@ -1003,15 +1312,12 @@
         [1, 2.76, 5.4].forEach((h, k) => {
           const o = audio.createOscillator(); const g = audio.createGain();
           o.type = 'sine'; o.frequency.value = f * h;
-          g.gain.setValueAtTime(0.0001, t + i * 0.09); g.gain.exponentialRampToValueAtTime(0.06 / (k + 1), t + i * 0.09 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.09 + 1.1 / (k + 1));
+          g.gain.setValueAtTime(0.0001, t + i * 0.09); g.gain.exponentialRampToValueAtTime(0.04 / (k + 1), t + i * 0.09 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.09 + 1.1 / (k + 1));
           o.connect(g).connect(audio.destination); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 1.2);
         });
       });
     } catch { /* áudio indisponível */ }
   }
-  function syncSound() { const b = $('#sound-toggle'); b.setAttribute('aria-pressed', String(soundOn)); b.setAttribute('aria-label', soundOn ? 'Desligar sininhos' : 'Ligar sininhos de Natal'); b.innerHTML = `<svg><use href="#i-${soundOn ? 'sound' : 'mute'}"/></svg>`; }
-  $('#sound-toggle')?.addEventListener('click', () => { soundOn = !soundOn; store.set('sound', soundOn); syncSound(); if (soundOn) bell([1319, 1319, 1319]); });
-  syncSound();
 
   /* --------------------------------------------- trenó cruzando o céu */
   (function sleigh() {
