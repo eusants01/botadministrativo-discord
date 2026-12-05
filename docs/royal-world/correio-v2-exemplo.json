@@ -1,0 +1,86 @@
+[
+ {
+  "type": 17,
+  "accent_color": 14697306,
+  "spoiler": false,
+  "components": [
+   {
+    "type": 10,
+    "content": "## 💌・CORREIO NATALINO ROYAL\nUma cartinha especial acaba de chegar. Neste Natal, pequenos gestos se transformam em grandes lembranças. ❤️"
+   },
+   {
+    "type": 14,
+    "divider": true,
+    "spacing": 1
+   },
+   {
+    "type": 10,
+    "content": "**☰・INFORMAÇÕES DA ENTREGA**\n> `🎅` **Remetente:** <@111111111111111111>\n> `🎁` **Destinatário:** <@222222222222222222>\n> `📮` **Entrega:** Canal de cartinhas"
+   },
+   {
+    "type": 14,
+    "divider": true,
+    "spacing": 1
+   },
+   {
+    "type": 10,
+    "content": "**☰・UMA LEMBRANÇA ESPECIAL**"
+   },
+   {
+    "type": 12,
+    "items": [
+     {
+      "media": {
+       "url": "attachment://cartinha-royal.png"
+      },
+      "spoiler": false,
+      "description": "Cartinha de Natal personalizada"
+     },
+     {
+      "media": {
+       "url": "attachment://banner-temporada.webp"
+      },
+      "spoiler": false,
+      "description": "Natal 2026 · Família Royal"
+     }
+    ]
+   },
+   {
+    "type": 14,
+    "divider": true,
+    "spacing": 1
+   },
+   {
+    "type": 10,
+    "content": "-# 🎄 Família ROYAL・Honra, União e Lealdade."
+   },
+   {
+    "type": 1,
+    "components": [
+     {
+      "type": 2,
+      "style": 5,
+      "disabled": false,
+      "label": "Retribuir carinho",
+      "url": "https://botadministrativo-discord-production.up.railway.app/?para=111111111111111111#cartoes",
+      "emoji": {
+       "id": null,
+       "name": "💝"
+      }
+     },
+     {
+      "type": 2,
+      "style": 5,
+      "disabled": false,
+      "label": "Criar minha cartinha",
+      "url": "https://botadministrativo-discord-production.up.railway.app/#cartoes",
+      "emoji": {
+       "id": null,
+       "name": "✉️"
+      }
+     }
+    ]
+   }
+  ]
+ }
+]

@@ -28,6 +28,7 @@
     membros: { label: 'Família', icon: 'familia', desc: 'Quem está na casa', group: 'familia' },
     equipe: { label: 'Equipe', icon: 'equipe', desc: 'O Conselho Royal', group: 'familia' },
     'meu-perfil': { label: 'Meu perfil', icon: 'perfil', desc: 'Sua vitrine na Família', group: 'familia' },
+    notificacoes: { label: 'Notificações', icon: 'notificacoes', desc: 'Avisos que você recebe no Discord', group: 'familia' },
     lucky: { label: 'Lucky Blocks', icon: 'lucky', desc: 'Conquistas da câmara dos tesouros', group: 'temporada' },
     cartoes: { label: 'Correio', icon: 'correio', desc: 'Cartinhas para a Família', group: 'temporada' },
     eventos: { label: 'Eventos', icon: 'eventos', desc: 'O que acontece na praça', group: 'temporada' },
@@ -35,7 +36,7 @@
     galeria: { label: 'Galeria', icon: 'galeria', desc: 'Artes e memórias da temporada', group: 'memorias' },
   };
   // Endereços antigos continuam funcionando.
-  const ALIASES = { personagens: 'membros', talentos: 'membros', 'amigo-secreto': 'cartoes', advento: 'eventos', arvore: 'inicio', jogos: 'inicio', comunidade: 'membros', familia: 'membros', 'vila-de-natal': 'mundo', vila: 'mundo', mapa: 'mundo', correio: 'cartoes', agenda: 'eventos', tv: 'royal-tv' };
+  const ALIASES = { personagens: 'membros', talentos: 'membros', 'amigo-secreto': 'cartoes', advento: 'eventos', arvore: 'inicio', jogos: 'inicio', comunidade: 'membros', familia: 'membros', 'vila-de-natal': 'mundo', vila: 'mundo', mapa: 'mundo', correio: 'cartoes', agenda: 'eventos', tv: 'royal-tv', pings: 'notificacoes', avisos: 'notificacoes' };
 
   /* ---------------------------------------------------------- loader */
   const loader = (() => {
@@ -202,6 +203,49 @@
     if (kind === 'posts') hl.posts = data; else if (kind === 'events') hl.events = data; else return;
     renderHighlights();
   });
+
+  /* ------------------------------------------- central de notificações */
+  (function notifications() {
+    const list = $('#notif-list'); if (!list) return;
+    const guest = $('#notif-guest'), actions = $('#notif-actions'), st = $('#notif-status');
+    let busy = false, loaded = false, data = null;
+    async function call(method, body) {
+      const res = await fetch('/api/notificacoes', { method, credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) { const e = new Error(typeof json.detail === 'string' ? json.detail : 'Não foi possível concluir agora.'); e.status = res.status; throw e; }
+      return json;
+    }
+    function draw() {
+      list.innerHTML = data.categorias.map((c) => `<li><span class="rw-notif__ic" aria-hidden="true">${esc(c.emoji)}</span><div><b id="nt-${esc(c.id)}">${esc(c.nome)}</b><small>${esc(c.descricao)}</small></div>
+        <button type="button" class="rw-switch" role="switch" aria-checked="${c.ativa}" aria-labelledby="nt-${esc(c.id)}" data-notif="${esc(c.id)}" ${c.disponivel ? '' : 'disabled aria-disabled="true"'}><span></span></button></li>`).join('');
+      list.hidden = false; actions.hidden = false; guest.hidden = true;
+      if (!data.gerenciavel) st.textContent = 'O bot não consegue gerenciar os cargos agora. Avise a equipe.';
+    }
+    async function load() {
+      try { data = await call('GET'); loaded = true; draw(); }
+      catch (e) { if (e.status === 401) { guest.hidden = false; list.hidden = true; actions.hidden = true; } else st.textContent = e.message; }
+    }
+    async function change(body) {
+      if (busy) return; busy = true; list.setAttribute('aria-busy', 'true'); $$('button', $('#notif-box')).forEach((b) => { b.dataset.was = b.disabled; b.disabled = true; });
+      st.className = 'status'; st.textContent = 'Atualizando seus cargos no Discord…';
+      try {
+        const r = await call('POST', body);
+        r.categorias.forEach((c) => { const x = data.categorias.find((y) => y.id === c.id); if (x) x.ativa = c.ativa; });
+        const parts = [];
+        if (r.ativadas.length) parts.push('Ativadas: ' + r.ativadas.join(', '));
+        if (r.desativadas.length) parts.push('Desativadas: ' + r.desativadas.join(', '));
+        if (r.falharam.length) parts.push('Falharam: ' + r.falharam.join(', '));
+        if (r.indisponiveis.length) parts.push('Indisponíveis: ' + r.indisponiveis.join(', '));
+        st.className = 'status ' + (r.ok ? 'ok' : 'err');
+        st.textContent = (parts.join(' · ') || 'Suas preferências já estavam assim.') + (r.confirmado ? '' : ' Não consegui confirmar todos os cargos; recarregue para conferir.');
+      } catch (e) { st.className = 'status err'; st.textContent = e.message; await load(); }
+      finally { busy = false; list.removeAttribute('aria-busy'); draw(); }
+    }
+    list.addEventListener('click', (e) => { const b = e.target.closest('[data-notif]'); if (!b || b.disabled) return; change({ modo: 'definir', desejado: { [b.dataset.notif]: b.getAttribute('aria-checked') !== 'true' } }); });
+    actions.addEventListener('click', (e) => { const b = e.target.closest('[data-notif-all]'); if (b) change({ modo: b.dataset.notifAll }); });
+    addEventListener('rw:viewer', (e) => { if (e.detail.viewer) load(); });
+    addEventListener('rw:area', (e) => { if (e.detail.area === 'notificacoes' && !loaded) load(); });
+  })();
 
   window.RoyalWorld = { areas: AREAS, loader, current: () => current, icon };
 })();

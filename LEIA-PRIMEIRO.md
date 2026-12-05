@@ -1,63 +1,55 @@
-# Fase A: instalação, deploy e rollback
+# Fase B: instalação, deploy e rollback
 
-## Requisitos
+A Fase B **depende da Fase A**. Se a Fase A ainda não foi aplicada, aplique os dois pacotes em ordem: primeiro A, depois B.
 
-- **Para produção:** nada novo. As dependências continuam as de `requirements.txt`: Python 3.11+, discord.py, FastAPI e asyncpg.
-- **Para testes (opcional):**
-  - `pip install pytest httpx playwright`
-  - `python -m playwright install chromium`
-- **Banco de dados:** nenhuma migração nova. As colunas `is_public` e `suspended` já são criadas por `royal_features.initialize`.
-- **Variáveis de ambiente no Railway:** nenhuma nova. As que já existem continuam iguais:
+## O que muda no servidor
 
-| Variável | Observação |
+- **Dependências:** nenhuma nova.
+- **Variáveis de ambiente:** nenhuma nova. A variável `CARTINHAS_CHANNEL_ID`, que já existia, continua opcional.
+- **Banco de dados:** a migração roda sozinha na primeira chamada às rotas de cartinhas, pelo `SCHEMA` do cog. Ela é idempotente: pode rodar mais de uma vez sem problema.
+  - Em `royal_cartinhas`: as colunas `request_key`, `channel_id`, `template` e `updated_at`, e o índice único parcial `royal_cartinhas_req_uq`.
+  - A tabela nova `royal_cartinhas_rascunhos`.
+  - Nenhuma tabela ou dado é apagado. As linhas antigas ficam com `request_key` nulo.
+- **Rotas novas:**
+
+| Rota | Função |
 |---|---|
-| `DISCORD_TOKEN` | |
-| `DATABASE_URL` | |
-| `DISCORD_CLIENT_ID` | |
-| `DISCORD_CLIENT_SECRET` | |
-| `DISCORD_REDIRECT_URI` | |
-| `ROYAL_SITE_SECRET` | mínimo de 32 caracteres |
-| `GUILD_ID` | opcional |
+| `GET /api/cartinhas/recebidas` | caixa postal |
+| `GET /api/cartinhas/rascunhos` | lista os rascunhos |
+| `POST /api/cartinhas/rascunhos` | salva um rascunho |
+| `DELETE /api/cartinhas/rascunhos/{id}` | apaga um rascunho |
+| `GET /api/notificacoes` | estado atual das notificações |
+| `POST /api/notificacoes` | altera as notificações |
 
-## Aplicar no seu repositório local
+- **Rota alterada:** `POST /api/cartinhas/enviar` passa a aceitar `modo` igual a `ambos`, além de `chave`, `modelo` e `banner`. Ela continua compatível com o site antigo.
 
-1. Faça backup do repositório: `git stash` ou uma cópia da pasta.
-2. Crie uma branch para a fase: `git checkout -b fase-a-royal-christmas-world`.
-3. Copie os arquivos do ZIP por cima do repositório, mantendo os caminhos. A lista completa está em `MANIFEST.txt`.
-4. Confira o que mudou: `git status` e `git diff --stat`.
-5. Faça o commit com a mensagem de `COMMIT_MSG.txt`: `git add -A && git commit -F COMMIT_MSG.txt`.
+## Antes do deploy
 
-## Testar antes de publicar
+1. **Backup do banco.** No Railway: Postgres → Backups → criar backup. Ou, pelo terminal: `pg_dump "$DATABASE_URL" -Fc -f royal-antes-fase-b.dump`.
+2. **Testes locais** (sempre num banco isolado):
 
 ```bash
-python -m py_compile painel.py royal_features.py main.py
-node --check assets/royal-world/js/royal-world.js assets/royal26/royal26.js
-
-# backend (banco ISOLADO, nunca o de produção)
-ROYAL_TEST_DATABASE_URL=postgresql://usuario@localhost:5432/royal_teste python -m pytest tests/test_fase_a_backend.py -q
-
-# navegador: em um terminal suba o portal sem bot…
-python -c "import uvicorn, painel; uvicorn.run(painel.app, port=8765)"
-# …e em outro rode os testes
+ROYAL_TEST_DATABASE_URL=postgresql://usuario@localhost:5432/royal_teste python -m pytest tests -q
+python -c "import uvicorn, painel; uvicorn.run(painel.app, port=8765)"   # em outro terminal
 python tests/e2e_fase_a.py http://127.0.0.1:8765
+python tests/e2e_fase_b.py http://127.0.0.1:8765
 ```
 
-## Deploy no Railway
+3. **Envio de teste recomendado.**
+   1. Faça o deploy num ambiente de testes do Railway, ou aponte `!cartinhascanal` para um canal privado da equipe.
+   2. Envie uma cartinha nos três modos: canal, DM e ambos.
+   3. Envie uma anônima e confira que o remetente não aparece.
+   4. Feche a DM de uma conta de teste e envie no modo “ambos”: o canal deve receber e a DM deve aparecer como falha.
+   5. No site, alterne um cargo de notificação e confirme a mudança no Discord.
 
-Só faça o deploy quando decidir.
+## Deploy e rollback
 
-1. Envie a branch: `git push -u origin fase-a-royal-christmas-world`.
-2. Abra um PR para a `main` e revise o diff.
-3. Faça o merge. O Railway publica a `main` automaticamente.
-4. Depois do deploy, confira:
-   - A home abre e a tela de abertura sai sozinha.
-   - O login pelo Discord funciona.
-   - `/membro/<slug>` continua com as prévias (OG).
-   - `#cartoes`, `#lucky` e `#eventos` abrem as áreas certas.
-   - Abra o site numa aba anônima e com o cache limpo. Os assets usam `?v=2026.12.05`.
+- **Deploy:** igual ao da Fase A (branch → PR → merge → Railway).
+- **Rollback do código:** use “Redeploy” no deploy anterior, ou `git revert`.
+- **Rollback do banco:** não é necessário. As colunas novas são ignoradas pelo código antigo.
+  - Se ainda assim quiser remover as estruturas novas, rode o SQL abaixo depois de conferir o backup:
 
-## Rollback
-
-- **Pelo Railway:** use “Redeploy” no deploy anterior. É imediato e não mexe no banco.
-- **Pelo Git:** `git revert <hash do merge>` seguido de `git push`.
-- **Banco de dados:** não precisa de rollback. A Fase A não altera o esquema nem os dados.
+```sql
+DROP INDEX IF EXISTS royal_cartinhas_req_uq;
+DROP TABLE IF EXISTS royal_cartinhas_rascunhos;
+```

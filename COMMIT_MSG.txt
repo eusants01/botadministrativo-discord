@@ -1,17 +1,26 @@
-feat(portal): Fase A do Royal Christmas World
+feat(correio,notificacoes): Fase B do Royal Christmas World
 
-- Loader "Portal de Inverno": progresso real, botão Pular, 1x por sessão,
-  saída garantida sem JS/rede (head 5 s, CSS 8 s) e versão leve no celular
-- Navegação por áreas com deep links, aliases antigos e voltar/avançar;
-  menus agrupados acessíveis no desktop e barra compacta no celular
-- Área Mundo Royal: mapa 2D da vila (SVG próprio) + lista de destinos
-- Home: novo título/CTAs, contagem regressiva removida, novidades reais
-  do mural/eventos e estatística real de contribuidores
-- Design system: tokens da nova paleta e 17 ícones (SVG, sprite, PNG)
-- Eventos: remove evento fictício do estado vazio; "Ao vivo" → "Recentes"
-- Backend: remove rotas CGEx quebradas (login de não membro dava 500)
-  e impede que /api/royal/membro exponha perfis privados ou suspensos
-- Testes: backend (Postgres isolado + mocks) e e2e Playwright; docs
+Correio Natalino
+- 12 modelos oficiais (7 novos com arte própria) + 6 clássicos mantidos,
+  5 composições de texto, formatos paisagem 1200×675 e retrato 1080×1350
+  e ajuste automático do texto sem cortes
+- Entrega em canal, DM ou ambos com chave idempotente por destino: um
+  destino entregue nunca é reenviado; DM fechada nunca vira post no canal
+- Mensagem do Discord em Components V2 (TextDisplay, Separator,
+  MediaGallery e botões Retribuir carinho / Criar minha cartinha),
+  menções restritas ao destinatário, banner opcional do projeto
+- Anonimato também na caixa postal e no botão Retribuir; assinatura não
+  pode imitar outro integrante; dimensões validadas no servidor
+- Revisão antes do envio, resultado por destino com "tentar de novo",
+  caixa postal (enviadas/recebidas) e rascunhos no PostgreSQL
+- Migração incremental e idempotente (colunas, índice único, rascunhos)
+
+Notificações
+- Central no portal usando o mesmo núcleo, lock e cooldown do painel do
+  Discord; só as cinco chaves conhecidas, nunca role_id do cliente
+
+Testes: backend 12/12 (Postgres isolado + mocks), UI 20/20 (API simulada),
+regressão da Fase A 44/44
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_019okv7h7EoeuQbb8faPfvSN

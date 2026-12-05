@@ -537,17 +537,17 @@
       c.restore();
     }
 
-    const TPL = [
-      { k: 'royal', n: 'Dourado Royal', d: 'Vinho, ouro e azevinho', ink: '#fff4e2', soft: '#f3dcc8', acc: '#f2cf88',
+    const BASE_TPL = [
+      { k: 'royal', n: 'Dourado Royal', d: 'Vinho, ouro e azevinho', extra: true, base: '#4a0f22', ink: '#fff4e2', soft: '#f3dcc8', acc: '#f2cf88',
         draw(c, W, H, R) { lin(c, W, H, ['#2a0716', '#6d1430', '#8f1d3b']); glow(c, W * 0.78, H * 0.2, W * 0.5, 'rgba(255,220,160,.24)'); dots(c, R, W, H, 70, 'rgba(255,240,220,.5)'); frame(c, W, H, '#e7bf78'); holly(c, 70, 70, 1); holly(c, W - 70, H - 70, 1, true); } },
-      { k: 'aurora', n: 'Aurora Boreal', d: 'Céu polar com luzes dançando', ink: '#effcff', soft: '#c9eef0', acc: '#7cf2cf',
+      { k: 'aurora', n: 'Aurora de Natal', d: 'Céu polar com luzes dançando', layout: 'left', base: '#071a24', ink: '#effcff', soft: '#c9eef0', acc: '#7cf2cf',
         draw(c, W, H, R) {
           lin(c, W, H, ['#03101a', '#0b2d3b', '#174f5a']); dots(c, R, W, H, 120, 'rgba(255,255,255,.7)', 1.6, 0.7);
           for (let k = 0; k < 3; k++) { const a = c.createLinearGradient(0, 80 + k * 50, W, 220 + k * 40); a.addColorStop(0, 'rgba(124,242,207,0)'); a.addColorStop(0.5, `rgba(${k ? '150,120,255' : '124,242,207'},.2)`); a.addColorStop(1, 'rgba(124,242,207,0)'); c.fillStyle = a; c.beginPath(); c.moveTo(0, 160 + k * 40); c.bezierCurveTo(W * 0.3, 40 + k * 30, W * 0.6, 260, W, 90 + k * 40); c.lineTo(W, 200 + k * 40); c.bezierCurveTo(W * 0.6, 340, W * 0.3, 120 + k * 30, 0, 260 + k * 40); c.fill(); }
           c.fillStyle = '#04121a'; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 60) c.lineTo(x, H - 40 - ((x * 7) % 50)); c.lineTo(W, H); c.fill();
           frame(c, W, H, '#9fe8ff', 0.7);
         } },
-      { k: 'carta', n: 'Pergaminho', d: 'Papel antigo e selo de cera', ink: '#3a1a10', soft: '#5a3424', acc: '#8f1d3b', crestOff: true,
+      { k: 'carta', n: 'Pergaminho', d: 'Papel antigo e selo de cera', extra: true, base: '#f6e6c6', ink: '#3a1a10', soft: '#5a3424', acc: '#8f1d3b', crestOff: true,
         draw(c, W, H, R) {
           lin(c, W, H, ['#fff6e4', '#f6e6c6', '#ead2a6']); const v = c.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.7); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(120,70,20,.35)'); c.fillStyle = v; c.fillRect(0, 0, W, H);
           dots(c, R, W, H, 60, 'rgba(150,100,40,.12)', 5); frame(c, W, H, '#b5803d');
@@ -557,7 +557,7 @@
           if (crest.complete && crest.naturalWidth) c.drawImage(crest, sx - 44, sy - 48, 88, 94);
           c.strokeStyle = '#b5803d'; c.lineWidth = 3; c.beginPath(); c.moveTo(sx - 30, sy + 70); c.lineTo(sx - 60, sy + 150); c.moveTo(sx + 30, sy + 70); c.lineTo(sx + 50, sy + 160); c.stroke();
         } },
-      { k: 'vila', n: 'Vila Nevada', d: 'Pinheiros e casinhas acesas', ink: '#fff8ea', soft: '#e7efe0', acc: '#f3d48e',
+      { k: 'vila', n: 'Vila Nevada', d: 'Pinheiros e casinhas acesas', base: '#0d2a1d', ink: '#fff8ea', soft: '#e7efe0', acc: '#f3d48e',
         draw(c, W, H, R) {
           lin(c, W, H, ['#06180f', '#123528', '#1f5641']); dots(c, R, W, H, 80, 'rgba(255,255,255,.6)');
           c.fillStyle = 'rgba(255,255,255,.07)'; for (let x = 0; x < W; x += 150) { c.beginPath(); c.moveTo(x, H); c.lineTo(x + 75, H - 170 - (x % 3) * 30); c.lineTo(x + 150, H); c.fill(); }
@@ -565,7 +565,7 @@
           c.fillStyle = 'rgba(255,255,255,.92)'; c.beginPath(); c.moveTo(0, H - 40); c.bezierCurveTo(W * 0.3, H - 90, W * 0.6, H - 10, W, H - 60); c.lineTo(W, H); c.lineTo(0, H); c.fill();
           frame(c, W, H, '#f3e6c4', 0.75);
         } },
-      { k: 'bengala', n: 'Bengala Doce', d: 'Listras de doce de menta', ink: '#5a1020', soft: '#6e2a35', acc: '#c8324f', crestOff: true, maxW: 760,
+      { k: 'bengala', n: 'Bengala Doce', d: 'Listras de doce de menta', extra: true, base: '#fdeee8', ink: '#5a1020', soft: '#6e2a35', acc: '#c8324f', crestOff: true, maxW: 760,
         draw(c, W, H) {
           lin(c, W, H, ['#fffaf3', '#fdeee8', '#fbe1dc']);
           c.save(); c.beginPath(); c.rect(0, 0, W, H); rr(c, 46, 46, W - 92, H - 92, 26, true); c.clip('evenodd');
@@ -576,7 +576,7 @@
           candy(c, W - 150, 150, 62); candy(c, W - 250, H - 150, 40); candy(c, W - 110, H - 230, 30);
           c.save(); c.translate(W - 140, 320); c.rotate(0.35); c.lineCap = 'round'; c.lineWidth = 26; c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(0, 120); c.lineTo(0, 0); c.arc(-34, 0, 34, 0, Math.PI, true); c.stroke(); c.lineWidth = 26; c.setLineDash([16, 16]); c.strokeStyle = '#d22a47'; c.stroke(); c.restore();
         } },
-      { k: 'noite', n: 'Noite Feliz', d: 'Lua cheia e o trenó no céu', ink: '#eef2ff', soft: '#cdd6f6', acc: '#ffe7a8', crestOff: true, maxW: 760,
+      { k: 'noite', n: 'Noite Feliz', d: 'Lua cheia e o trenó no céu', extra: true, base: '#0d1a40', ink: '#eef2ff', soft: '#cdd6f6', acc: '#ffe7a8', crestOff: true, maxW: 600,
         draw(c, W, H, R) {
           lin(c, W, H, ['#040817', '#0d1a40', '#1d2c63'], 0, H); dots(c, R, W, H, 160, 'rgba(255,255,255,.8)', 1.4);
           for (let k = 0; k < 7; k++) star4(c, R() * W, R() * H * 0.6, 6 + R() * 8, 'rgba(255,240,200,.9)');
@@ -586,7 +586,7 @@
           c.fillStyle = '#0a1330'; c.beginPath(); c.moveTo(0, H); c.bezierCurveTo(W * 0.25, H - 90, W * 0.5, H - 40, W * 0.7, H - 80); c.bezierCurveTo(W * 0.85, H - 110, W, H - 60, W, H - 60); c.lineTo(W, H); c.fill();
           frame(c, W, H, '#ffe7a8', 0.55);
         } },
-      { k: 'gengibre', n: 'Biscoito de Gengibre', d: 'Massa quentinha com glacê', ink: '#fff4e4', soft: '#f6dcc0', acc: '#ffd9a0', crestOff: true, maxW: 780,
+      { k: 'gengibre', n: 'Biscoito de Gengibre', d: 'Massa quentinha com glacê', extra: true, base: '#6b3a1c', ink: '#fff4e4', soft: '#f6dcc0', acc: '#ffd9a0', crestOff: true, maxW: 780,
         draw(c, W, H, R) {
           lin(c, W, H, ['#4a2610', '#6b3a1c', '#84502a']); dots(c, R, W, H, 50, 'rgba(255,220,180,.1)', 4);
           c.strokeStyle = '#fff'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath();
@@ -600,14 +600,14 @@
           ginger(c, W - 190, H - 250, 1.6); ginger(c, W - 330, H - 160, 0.9);
           c.save(); c.translate(W - 170, 140); c.rotate(-0.3); c.fillStyle = '#b8743c'; c.beginPath(); for (let k = 0; k < 10; k++) { const a = (k / 10) * 6.283 - Math.PI / 2; const r = k % 2 ? 26 : 60; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 4; c.stroke(); c.restore();
         } },
-      { k: 'globo', n: 'Globo de Neve', d: 'Inverno guardado no vidro', ink: '#13294b', soft: '#2a4268', acc: '#c8324f', crestOff: true, maxW: 720,
+      { k: 'globo', n: 'Globo de Neve', d: 'Inverno guardado no vidro', extra: true, base: '#dcebfb', ink: '#13294b', soft: '#2a4268', acc: '#c8324f', crestOff: true, maxW: 720,
         draw(c, W, H, R) {
           lin(c, W, H, ['#f4f9ff', '#dcebfb', '#c4daf3']);
           for (let k = 0; k < 22; k++) flake(c, R() * W, R() * H, 8 + R() * 16, 'rgba(120,160,210,.35)', 2);
           globe(c, W - 200, 300, 140);
           frame(c, W, H, '#8fb4dd', 0.9);
         } },
-      { k: 'lareira', n: 'Lareira', d: 'Meias penduradas e brasa acesa', ink: '#fff1e0', soft: '#f3d6bd', acc: '#ffc46b', crestOff: true, maxW: 760,
+      { k: 'lareira', n: 'Lareira Royal', d: 'Meias penduradas e brasa acesa', base: '#1d0b07', ink: '#fff1e0', soft: '#f3d6bd', acc: '#ffc46b', crestOff: true, maxW: 760,
         draw(c, W, H, R) {
           lin(c, W, H, ['#140806', '#2a0f08', '#3a170c'], 0, H); bricks(c, W, H, H - 150); glow(c, W * 0.35, H + 60, 520, 'rgba(255,140,50,.45)'); glow(c, W * 0.7, H + 40, 320, 'rgba(255,90,40,.3)');
           dots(c, R, W, H, 40, 'rgba(255,180,90,.5)', 2.2);
@@ -615,7 +615,7 @@
           stocking(c, W - 300, 150, 1, '#c8324f'); stocking(c, W - 200, 170, 1.05, '#1f6b47'); stocking(c, W - 100, 150, 0.95, '#c8324f');
           frame(c, W, H, '#ffc46b', 0.5);
         } },
-      { k: 'presente', n: 'Laço de Presente', d: 'Papel de presente e etiqueta', ink: '#3a1a10', soft: '#5a3424', acc: '#8f1d3b', crestOff: true, maxW: 700,
+      { k: 'presente', n: 'Presente Especial', d: 'Papel de presente e etiqueta', base: '#fff7ea', layout: 'tag', ink: '#3a1a10', soft: '#5a3424', acc: '#8f1d3b', crestOff: true, maxW: 700,
         draw(c, W, H, R) {
           lin(c, W, H, ['#8c1028', '#b31e3a', '#c8324f']);
           c.fillStyle = 'rgba(255,255,255,.08)'; for (let y = 20; y < H; y += 60) for (let x = (y / 60 % 2) * 30; x < W; x += 60) { c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.fillRect(-6, -6, 12, 12); c.restore(); }
@@ -629,6 +629,137 @@
           bow(c, rx, 150, 1.25, '#f2cf88', '#b98a42');
         } },
     ];
+    /* ---- Fase B: enfeites dos modelos novos (desenho próprio em canvas) ---- */
+    const bruna = new Image(); bruna.src = IMG + 'bruna-card.webp';
+    function heart(c, x, y, s, col) { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = col; c.beginPath(); c.moveTo(0, 12); c.bezierCurveTo(-26, -6, -14, -30, 0, -16); c.bezierCurveTo(14, -30, 26, -6, 0, 12); c.fill(); c.restore(); }
+    function butterfly(c, x, y, s, a, b, rot = 0) {
+      c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
+      [-1, 1].forEach((d) => {
+        const g = c.createLinearGradient(0, -40, d * 50, 30); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g;
+        c.beginPath(); c.moveTo(0, -2); c.bezierCurveTo(d * 18, -46, d * 62, -40, d * 50, -8); c.bezierCurveTo(d * 44, 6, d * 18, 4, 0, 0); c.fill();
+        c.beginPath(); c.moveTo(0, 2); c.bezierCurveTo(d * 30, 6, d * 44, 34, d * 22, 40); c.bezierCurveTo(d * 10, 42, d * 4, 22, 0, 4); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(d * 34, -22, 5, 0, 6.283); c.arc(d * 20, 26, 3.5, 0, 6.283); c.fill();
+      });
+      c.fillStyle = '#2a1830'; c.beginPath(); c.ellipse(0, 4, 3.5, 20, 0, 0, 6.283); c.fill();
+      c.strokeStyle = '#2a1830'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, -14); c.quadraticCurveTo(-6, -30, -12, -32); c.moveTo(0, -14); c.quadraticCurveTo(6, -30, 12, -32); c.stroke();
+      c.restore();
+    }
+    function polaroid(c, x, y, w, rot, scene) {
+      c.save(); c.translate(x, y); c.rotate(rot);
+      c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 22; c.shadowOffsetY = 10; c.fillStyle = '#fbf7ef'; c.fillRect(-w / 2, -w / 2, w, w * 1.18); c.shadowColor = 'transparent';
+      const iw = w - 24; c.save(); c.beginPath(); c.rect(-iw / 2, -w / 2 + 12, iw, iw); c.clip(); scene(c, -iw / 2, -w / 2 + 12, iw); c.restore();
+      c.fillStyle = 'rgba(221,182,108,.85)'; c.save(); c.translate(0, -w / 2 - 6); c.rotate(-0.08); c.fillRect(-34, -10, 68, 20); c.restore();
+      c.restore();
+    }
+    function stamp(c, x, y, w, h, col) {
+      c.save(); c.translate(x, y); c.fillStyle = '#fff9ef';
+      c.beginPath(); const r = 5; for (let k = 0; k <= w; k += 2 * r) { c.arc(k, 0, r, 0, Math.PI, true); } for (let k = 0; k <= h; k += 2 * r) { c.arc(w, k, r, -Math.PI / 2, Math.PI / 2, true); } for (let k = w; k >= 0; k -= 2 * r) { c.arc(k, h, r, 0, Math.PI, false); } for (let k = h; k >= 0; k -= 2 * r) { c.arc(0, k, r, Math.PI / 2, -Math.PI / 2, true); }
+      c.fillRect(0, 0, w, h); c.fillStyle = col; c.fillRect(10, 10, w - 20, h - 20);
+      if (crest.complete && crest.naturalWidth) c.drawImage(crest, w / 2 - (h - 34) / 2.1, 16, (h - 34) / 1.05, h - 34);
+      c.restore();
+    }
+    function postmark(c, x, y, r, col) {
+      c.save(); c.strokeStyle = col; c.lineWidth = 3; c.globalAlpha = 0.7; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.stroke(); c.beginPath(); c.arc(x, y, r - 10, 0, 6.283); c.stroke();
+      c.font = '600 15px "Royal Label", Georgia, serif'; c.fillStyle = col; c.textAlign = 'center'; c.fillText('ROYAL', x, y - 4); c.fillText('25·XII', x, y + 16);
+      for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(x + r + 8, y - 18 + k * 12); c.bezierCurveTo(x + r + 50, y - 30 + k * 12, x + r + 90, y - 6 + k * 12, x + r + 140, y - 18 + k * 12); c.stroke(); }
+      c.restore();
+    }
+    function rays(c, x, y, r, n, col) { c.save(); c.translate(x, y); c.fillStyle = col; for (let k = 0; k < n; k++) { c.rotate((Math.PI * 2) / n); c.beginPath(); c.moveTo(-6, 0); c.lineTo(0, -r); c.lineTo(6, 0); c.fill(); } c.restore(); }
+    function star5(c, x, y, R1, R2, col) { c.save(); c.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5; const r = k % 2 ? R2 : R1; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } c.closePath(); c.fillStyle = col; c.fill(); c.restore(); }
+    function corner(c, x, y, sx, sy, col) {
+      c.save(); c.translate(x, y); c.scale(sx, sy); c.strokeStyle = col; c.lineWidth = 2.5; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(0, 90); c.lineTo(0, 12); c.quadraticCurveTo(0, 0, 12, 0); c.lineTo(90, 0); c.stroke();
+      c.beginPath(); c.moveTo(14, 60); c.bezierCurveTo(14, 30, 30, 14, 60, 14); c.stroke();
+      c.beginPath(); c.arc(26, 26, 7, 0, 6.283); c.stroke(); c.fillStyle = col; c.beginPath(); c.arc(26, 26, 2.5, 0, 6.283); c.fill();
+      c.restore();
+    }
+    function crown(c, x, y, s, col) { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = col; c.beginPath(); c.moveTo(-40, 20); c.lineTo(-46, -18); c.lineTo(-20, 2); c.lineTo(0, -28); c.lineTo(20, 2); c.lineTo(46, -18); c.lineTo(40, 20); c.closePath(); c.fill(); c.fillRect(-40, 24, 80, 9); [[-46, -18], [0, -28], [46, -18]].forEach(([a, b]) => { c.beginPath(); c.arc(a, b - 6, 6, 0, 6.283); c.fill(); }); c.restore(); }
+    function mug(c, x, y, s, col) {
+      c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = col; c.beginPath(); c.moveTo(-34, -40); c.lineTo(34, -40); c.lineTo(28, 30); c.quadraticCurveTo(26, 40, 14, 40); c.lineTo(-14, 40); c.quadraticCurveTo(-26, 40, -28, 30); c.closePath(); c.fill();
+      c.strokeStyle = col; c.lineWidth = 10; c.beginPath(); c.arc(38, -6, 16, -1.2, 1.2); c.stroke();
+      c.fillStyle = '#fff'; c.fillRect(-34, -40, 68, 10); heart(c, 0, 2, 0.7, '#fff');
+      c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 3; [-12, 4].forEach((d) => { c.beginPath(); c.moveTo(d, -50); c.bezierCurveTo(d - 10, -64, d + 10, -74, d, -90); c.stroke(); });
+      c.restore();
+    }
+    const NOVOS = [
+      { k: 'bruna', n: 'Carta da Bruna', d: 'A rainha da casa entrega sua carta', ink: '#3b1220', soft: '#5a2a33', acc: '#831F35', crestOff: true, layout: 'left', maxW: 640, base: '#f7ead6',
+        draw(c, W, H, R) {
+          lin(c, W, H, ['#fff6e8', '#f6e6cc', '#efd9b6']); dots(c, R, W, H, 50, 'rgba(131,31,53,.08)', 5);
+          const px = W - 420, py = 50, pw = 370, ph = H - 100;
+          c.save(); c.shadowColor = 'rgba(80,20,30,.35)'; c.shadowBlur = 30; c.shadowOffsetY = 12; c.fillStyle = '#831F35'; rr(c, px - 10, py - 10, pw + 20, ph + 20, 28); c.fill(); c.restore();
+          c.save(); rr(c, px, py, pw, ph, 22); c.clip();
+          if (bruna.complete && bruna.naturalWidth) { const s = Math.max(pw / bruna.naturalWidth, ph / bruna.naturalHeight); const iw = bruna.naturalWidth * s, ih = bruna.naturalHeight * s; c.drawImage(bruna, px + (pw - iw) / 2 - 40, py, iw, ih); }
+          else { lin(c, W, H, ['#831F35', '#4a0f1e']); }
+          c.restore();
+          c.strokeStyle = '#DDB66C'; c.lineWidth = 3; rr(c, px, py, pw, ph, 22); c.stroke();
+          holly(c, px + 10, py + ph - 10, 0.9); c.strokeStyle = '#831F35'; c.globalAlpha = .5; c.lineWidth = 2; rr(c, 34, 34, W - 68, H - 68, 26); c.stroke(); c.globalAlpha = 1;
+        } },
+      { k: 'vila' },
+      { k: 'imperial', n: 'Noite Imperial', d: 'Azul profundo, coroa e moldura de ouro', ink: '#fff3df', soft: '#e6dcc8', acc: '#DDB66C', crestOff: true, layout: 'center', maxW: 860, base: '#0c111c',
+        draw(c, W, H, R) {
+          lin(c, W, H, ['#070b14', '#0c111c', '#18233a']); glow(c, W / 2, 0, W * 0.6, 'rgba(221,182,108,.16)'); dots(c, R, W, H, 90, 'rgba(255,243,223,.55)', 1.6);
+          c.strokeStyle = '#DDB66C'; c.lineWidth = 2; rr(c, 30, 30, W - 60, H - 60, 6); c.stroke(); c.globalAlpha = .45; rr(c, 44, 44, W - 88, H - 88, 4); c.stroke(); c.globalAlpha = 1;
+          corner(c, 56, 56, 1, 1, '#DDB66C'); corner(c, W - 56, 56, -1, 1, '#DDB66C'); corner(c, 56, H - 56, 1, -1, '#DDB66C'); corner(c, W - 56, H - 56, -1, -1, '#DDB66C');
+          crown(c, W / 2, 82, 0.62, '#DDB66C');
+        } },
+      { k: 'aurora' },
+      { k: 'amizade', n: 'Cartinha da Amizade', d: 'Corações, chocolate quente e carinho', ink: '#4a1a26', soft: '#6b3440', acc: '#b3364f', crestOff: true, layout: 'right', maxW: 600, base: '#fde9e4',
+        draw(c, W, H, R) {
+          lin(c, W, H, ['#fff3ee', '#fde4dd', '#f9d3cc']);
+          for (let k = 0; k < 34; k++) heart(c, R() * W, R() * H, 0.4 + R() * 0.6, `rgba(179,54,79,${(0.06 + R() * 0.1).toFixed(2)})`);
+          c.fillStyle = 'rgba(255,255,255,.7)'; rr(c, 40, 40, 440, H - 80, 200); c.fill();
+          mug(c, 170, 400, 1.5, '#b3364f'); mug(c, 330, 430, 1.25, '#214D3B');
+          heart(c, 250, 200, 2.2, '#e05570'); heart(c, 205, 170, 1, '#f39aac'); heart(c, 300, 160, 0.8, '#f39aac');
+          c.strokeStyle = 'rgba(179,54,79,.35)'; c.lineWidth = 2; c.setLineDash([10, 10]); rr(c, 30, 30, W - 60, H - 60, 30); c.stroke(); c.setLineDash([]);
+        } },
+      { k: 'memorias', n: 'Memórias da Família', d: 'Polaroides presas no mural de cortiça', ink: '#fff3df', soft: '#efdcc2', acc: '#f0d79f', crestOff: true, layout: 'left', maxW: 600, base: '#3a2416',
+        draw(c, W, H, R) {
+          lin(c, W, H, ['#4b2f1c', '#5e3b22', '#4a2d1a']); for (let k = 0; k < 900; k++) { c.fillStyle = `rgba(${R() > .5 ? '255,220,170' : '30,15,5'},${(R() * .12).toFixed(2)})`; c.fillRect(R() * W, R() * H, 2, 2); }
+          c.strokeStyle = '#2a170c'; c.lineWidth = 18; c.strokeRect(9, 9, W - 18, H - 18);
+          const sceneTree = (cc, x, y, w) => { lin(cc, w, w, ['#0e1a2e', '#1d3352']); cc.save(); cc.translate(x, y); cc.fillStyle = '#214D3B'; cc.beginPath(); cc.moveTo(w / 2, w * .18); cc.lineTo(w * .78, w * .82); cc.lineTo(w * .22, w * .82); cc.fill(); star5(cc, w / 2, w * .18, 14, 6, '#DDB66C'); cc.fillStyle = '#fff'; cc.fillRect(0, w * .84, w, w * .16); cc.restore(); };
+          const sceneCrest = (cc, x, y, w) => { cc.save(); cc.translate(x, y); lin(cc, w, w, ['#831F35', '#4a0f1e']); if (crest.complete && crest.naturalWidth) cc.drawImage(crest, w * .2, w * .12, w * .6, w * .64); cc.restore(); };
+          const sceneSnow = (cc, x, y, w) => { cc.save(); cc.translate(x, y); lin(cc, w, w, ['#8CA8C4', '#dbe7f2']); cc.fillStyle = '#fff'; cc.beginPath(); cc.arc(w / 2, w * .68, w * .2, 0, 6.283); cc.arc(w / 2, w * .4, w * .14, 0, 6.283); cc.fill(); cc.fillStyle = '#831F35'; cc.fillRect(w * .36, w * .5, w * .28, w * .05); cc.fillStyle = '#ff8a3d'; cc.beginPath(); cc.moveTo(w / 2, w * .4); cc.lineTo(w * .62, w * .42); cc.lineTo(w / 2, w * .44); cc.fill(); cc.restore(); };
+          polaroid(c, W - 330, 200, 220, -0.08, sceneCrest); polaroid(c, W - 170, 330, 200, 0.1, sceneTree); polaroid(c, W - 360, 470, 180, 0.06, sceneSnow);
+        } },
+      { k: 'sonhos', n: 'Correio dos Sonhos', d: 'Envelope de correio aéreo com selo Royal', ink: '#1d2740', soft: '#33405e', acc: '#831F35', crestOff: true, layout: 'card', box: [70, 70, 1060, 535], maxW: 720, base: '#fff9ef',
+        draw(c, W, H) {
+          c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+          c.save(); c.beginPath(); c.rect(0, 0, W, H); c.rect(34, 34, W - 68, H - 68); c.clip('evenodd');
+          for (let x = -H, i = 0; x < W + H; x += 46, i++) { c.fillStyle = i % 2 ? '#831F35' : '#2c4a6e'; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 30, 0); c.lineTo(x + 30 - H, H); c.lineTo(x - H, H); c.fill(); }
+          c.restore();
+          c.fillStyle = '#fff9ef'; c.fillRect(34, 34, W - 68, H - 68);
+          stamp(c, W - 250, 70, 150, 180, '#214D3B'); postmark(c, W - 330, 200, 58, '#2c4a6e');
+          c.strokeStyle = 'rgba(44,74,110,.25)'; c.lineWidth = 1.5; for (let y = 400; y < H - 90; y += 46) { c.beginPath(); c.moveTo(W - 360, y); c.lineTo(W - 90, y); c.stroke(); }
+          c.font = '600 18px "Royal Label", Georgia, serif'; c.fillStyle = '#2c4a6e'; c.fillText('PAR AVION · CORREIO ROYAL', W - 360, H - 100);
+        } },
+      { k: 'lareira' },
+      { k: 'borboletas', n: 'Natal das Borboletas', d: 'Borboletas e luzinhas num céu lilás', ink: '#fff6ff', soft: '#eadcf5', acc: '#f0d79f', crestOff: true, layout: 'center', maxW: 820, base: '#2a1840',
+        draw(c, W, H, R) {
+          lin(c, W, H, ['#1d1033', '#3a2257', '#5b3a73'], 0, H); dots(c, R, W, H, 120, 'rgba(255,240,255,.6)', 1.8);
+          for (let k = 0; k < 26; k++) { const x = R() * W, y = R() * 120 + 20; glow(c, x, y, 26, 'rgba(255,214,120,.35)'); c.fillStyle = '#ffd88a'; c.beginPath(); c.arc(x, y, 3, 0, 6.283); c.fill(); }
+          butterfly(c, 140, 160, 1.2, '#c9a0ff', '#7a4fd1', -0.3); butterfly(c, W - 150, 140, 1.4, '#ffb3d9', '#c2408a', 0.25);
+          butterfly(c, 110, H - 140, 0.9, '#9fe3ff', '#3a8fd1', 0.4); butterfly(c, W - 120, H - 150, 1, '#ffe6a3', '#d19a2c', -0.25);
+          butterfly(c, W - 260, H - 70, 0.6, '#c9a0ff', '#7a4fd1', 0.1); butterfly(c, 260, 90, 0.55, '#ffe6a3', '#d19a2c', 0.3);
+          frame(c, W, H, '#e8d3ff', 0.55);
+        } },
+      { k: 'estrela', n: 'Estrela Dourada', d: 'Uma estrela de ouro ilumina a noite', ink: '#fff3df', soft: '#e9dcc4', acc: '#f0d79f', crestOff: true, layout: 'right', maxW: 620, base: '#0b0f1a',
+        draw(c, W, H, R) {
+          lin(c, W, H, ['#05070d', '#0c111c', '#141c2e']); dots(c, R, W, H, 120, 'rgba(255,243,223,.5)', 1.4);
+          glow(c, 270, 330, 420, 'rgba(240,200,110,.35)'); rays(c, 270, 330, 300, 24, 'rgba(240,215,159,.18)'); rays(c, 270, 330, 220, 12, 'rgba(240,215,159,.25)');
+          star5(c, 270, 330, 150, 64, '#DDB66C'); star5(c, 262, 318, 120, 50, '#f6e2b4');
+          c.strokeStyle = 'rgba(221,182,108,.6)'; c.lineWidth = 1.5; rr(c, 30, 30, W - 60, H - 60, 24); c.stroke();
+        } },
+      { k: 'presente' },
+      { k: 'classico', n: 'Cartão Clássico', d: 'Papel creme, bordas vermelhas e azevinho', ink: '#3a1418', soft: '#5a2a2e', acc: '#831F35', crestOff: true, layout: 'center', maxW: 820, base: '#fbf3e4',
+        draw(c, W, H, R) {
+          lin(c, W, H, ['#fffaf0', '#fbf1df', '#f6e8cf']); dots(c, R, W, H, 40, 'rgba(131,31,53,.06)', 6);
+          c.strokeStyle = '#831F35'; c.lineWidth = 10; rr(c, 30, 30, W - 60, H - 60, 18); c.stroke(); c.lineWidth = 2; rr(c, 52, 52, W - 104, H - 104, 12); c.stroke();
+          holly(c, 70, 70, 0.9); holly(c, W - 70, 70, 0.9, true); holly(c, 70, H - 70, 0.9); holly(c, W - 70, H - 70, 0.9, true);
+          c.fillStyle = '#DDB66C'; c.fillRect(W / 2 - 60, 96, 120, 2);
+        } },
+    ];
+    const OLD = Object.fromEntries(BASE_TPL.map((t) => [t.k, t]));
+    const TPL = [...NOVOS.map((t) => (t.draw ? t : OLD[t.k])), ...BASE_TPL.filter((t) => t.extra)];
     const BY = Object.fromEntries(TPL.map((t) => [t.k, t]));
 
     function wrap(c, text, x, y, maxW, lh, maxLines) {
@@ -639,22 +770,71 @@
       lines.forEach((l, i) => c.fillText(l, x, y + i * lh));
       return lines.length;
     }
-    function draw(c, key, data, W = 1200, H = 675) {
+    // Ajusta o tamanho da mensagem até caber na área: corta só se nem 19 px couber.
+    function fitText(c, text, maxW, maxH, family, from = 30, to = 19) {
+      for (let size = from; size >= to; size -= 1) {
+        c.font = `400 ${size}px ${family}`; const lh = Math.round(size * 1.42);
+        const lines = measureLines(c, text, maxW);
+        if (lines.length * lh <= maxH) return { size, lh, lines };
+      }
+      c.font = `400 ${to}px ${family}`; const lh = Math.round(to * 1.42); const max = Math.max(1, Math.floor(maxH / lh));
+      const lines = measureLines(c, text, maxW); const out = lines.slice(0, max);
+      if (lines.length > max) out[max - 1] = out[max - 1].replace(/\s*\S*$/, '') + '…';
+      return { size: to, lh, lines: out };
+    }
+    function measureLines(c, text, maxW) {
+      const out = [];
+      String(text).split(/\n/).forEach((para) => { let line = ''; para.split(/\s+/).forEach((word) => {
+        let w = word; while (c.measureText(w).width > maxW && w.length > 1) { let k = w.length - 1; while (k > 1 && c.measureText(w.slice(0, k)).width > maxW) k--; if (line) { out.push(line); line = ''; } out.push(w.slice(0, k)); w = w.slice(k); }
+        const test = line ? line + ' ' + w : w; if (c.measureText(test).width > maxW && line) { out.push(line); line = w; } else line = test; }); out.push(line); });
+      return out;
+    }
+    const DISPLAY = '"Royal Display", Georgia, serif';
+    function compose(c, t, data, box) {
+      // box: { x, w, top, bottom, align }
+      const { x, w, top, bottom, align } = box; const tx = align === 'center' ? x + w / 2 : x;
+      c.textBaseline = 'alphabetic'; c.textAlign = align === 'center' ? 'center' : 'left';
+      c.fillStyle = t.acc; c.font = '600 22px "Royal Label", Georgia, serif'; c.fillText('FAMÍLIA ROYAL  ·  CORREIO NATALINO', tx, top);
+      c.fillStyle = t.ink; c.font = '400 100px "Royal Script", cursive'; c.fillText('Feliz Natal', tx - (align === 'center' ? 0 : 6), top + 100);
+      c.fillStyle = t.acc; c.font = `600 30px ${DISPLAY}`;
+      const para = `Para ${data.to || 'toda a Família Royal'}`; const pl = measureLines(c, para, w);
+      c.fillText(pl[0] + (pl.length > 1 ? '…' : ''), tx, top + 168);
+      const msgTop = top + 222; const sigH = 74;
+      c.fillStyle = t.soft;
+      const fit = fitText(c, data.msg || 'Escreva sua mensagem…', w, bottom - msgTop - sigH, DISPLAY);
+      fit.lines.forEach((l, i) => c.fillText(l, tx, msgTop + i * fit.lh));
+      c.fillStyle = t.acc; c.font = '400 52px "Royal Script", cursive';
+      const sig = `Com carinho, ${data.sig}`; const sl = measureLines(c, sig, w);
+      c.fillText(sl[0], tx, Math.min(msgTop + fit.lines.length * fit.lh + 50, bottom));
+    }
+    function layoutBox(t, W, H) {
+      const L = t.layout || 'left';
+      if (L === 'center') { const w = Math.min(t.maxW || 860, W - 200); return { x: (W - w) / 2, w, top: 140, bottom: H - 70, align: 'center' }; }
+      if (L === 'right') { const w = t.maxW || 600; return { x: W - 90 - w, w, top: 128, bottom: H - 70, align: 'left' }; }
+      if (L === 'card') { const [bx, by, bw, bh] = t.box; return { x: bx + 40, w: t.maxW || bw - 80, top: by + 58, bottom: by + bh - 20, align: 'left' }; }
+      if (L === 'tag') return { x: 120, w: t.maxW || 700, top: 128, bottom: H - 84, align: 'left' };
+      return { x: 100, w: t.maxW || 880, top: 128, bottom: H - 70, align: 'left' };
+    }
+    // formato: 'paisagem' 1200×675 (padrão) ou 'retrato' 1080×1350 (arte no topo, carta embaixo)
+    function draw(c, key, data, formato = 'paisagem') {
       const t = BY[key] || TPL[0]; const R = rng(7);
+      if (formato === 'retrato') {
+        const W = 1080, H = 1350, s = W / 1200, artH = Math.round(675 * s);
+        c.save(); c.clearRect(0, 0, W, H); c.fillStyle = t.base || '#0c111c'; c.fillRect(0, 0, W, H);
+        c.save(); c.scale(s, s); t.draw(c, 1200, 675, R); c.restore();
+        if (!t.crestOff && crest.complete && crest.naturalWidth) { c.save(); c.scale(s, s); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 24; c.drawImage(crest, 1200 - 250, 70, 170, 182); c.restore(); }
+        const base = t.base || '#0c111c'; const n = parseInt(base.slice(1), 16); const g = c.createLinearGradient(0, artH - 120, 0, artH + 10); g.addColorStop(0, `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},0)`); g.addColorStop(1, base); c.fillStyle = g; c.fillRect(0, artH - 120, W, 130);
+        c.strokeStyle = t.acc; c.globalAlpha = .55; c.lineWidth = 2; c.beginPath(); c.roundRect ? c.roundRect(40, artH + 10, W - 80, H - artH - 50, 24) : c.rect(40, artH + 10, W - 80, H - artH - 50); c.stroke(); c.globalAlpha = 1;
+        compose(c, t, data, { x: 100, w: W - 200, top: artH + 80, bottom: H - 80, align: 'center' });
+        c.restore(); return;
+      }
+      const W = 1200, H = 675;
       c.save(); c.clearRect(0, 0, W, H); t.draw(c, W, H, R); c.restore();
       if (!t.crestOff && crest.complete && crest.naturalWidth) { c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 24; c.drawImage(crest, W - 250, 70, 170, 182); c.restore(); }
-      const pad = t.k === 'presente' ? 120 : 100; const maxW = t.maxW || 880;
-      c.textBaseline = 'alphabetic'; c.textAlign = 'left';
-      c.fillStyle = t.acc; c.font = '600 22px "Royal Label", Georgia, serif'; c.fillText('FAMÍLIA ROYAL  ·  CORREIO NATALINO', pad, 128);
-      c.fillStyle = t.ink; c.font = '400 104px "Royal Script", cursive'; c.fillText('Feliz Natal', pad - 6, 232);
-      c.fillStyle = t.acc; c.font = '600 30px "Royal Display", Georgia, serif'; c.fillText(`Para ${data.to || 'toda a Família Royal'}`, pad, 306);
-      c.fillStyle = t.soft; c.font = '400 29px "Royal Display", Georgia, serif';
-      const used = wrap(c, data.msg || 'Escreva sua mensagem…', pad, 366, maxW, 42, 5);
-      c.fillStyle = t.acc; c.font = '400 54px "Royal Script", cursive';
-      const sy = Math.min(Math.max(366 + used * 42 + 46, H - 104), H - 84);
-      c.fillText(`Com carinho, ${data.sig}`, pad, sy);
+      c.save(); compose(c, t, data, layoutBox(t, W, H)); c.restore();
     }
-    return { TPL, draw, crest };
+    const SIZES = { paisagem: [1200, 675], retrato: [1080, 1350] };
+        return { TPL, draw, crest, bruna, SIZES };
   })();
 
   const card = (() => {
@@ -665,21 +845,28 @@
       sig: $('#card-signature'), msg: $('#card-message'), anon: $('#card-anonymous'), status: $('#card-status'),
       count: $('#msg-count'), toLabel: $('#to-label'), send: $('#send-card'),
     };
-    const s = { template: store.get('tpl', 'royal'), mode: 'canal', toId: '', toName: '', cfg: null };
-    if (!CardArt.TPL.some((t) => t.k === s.template)) s.template = 'royal';
+    const newKey = () => (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''));
+    const s = { template: store.get('tpl', 'bruna'), formato: store.get('formato', 'paisagem'), mode: 'canal', toId: '', toName: '', cfg: null, chave: newKey(), draftId: null, pending: null };
+    if (!CardArt.TPL.some((t) => t.k === s.template)) s.template = 'bruna';
+    if (!CardArt.SIZES[s.formato]) s.formato = 'paisagem';
+    // Cada conteúdo novo ganha uma chave nova; um reenvio do mesmo conteúdo usa a mesma chave
+    // e o servidor nunca repete um destino que já foi entregue.
+    const touch = () => { s.chave = newKey(); s.pending = null; };
     const IDEAS = [
       ['Carinhosa', 'Obrigado por fazer parte da minha história na Royal. Que seu Natal seja tão bonito quanto a pessoa que você é. Conta comigo sempre!'],
       ['Engraçada', 'Papai Noel conferiu a lista duas vezes e confirmou: você foi mais ou menos bonzinho este ano. Feliz Natal mesmo assim!'],
       ['Para a casa', 'A Royal é a família que a gente escolheu. Feliz Natal a cada um que deixa esse servidor mais quente que uma lareira.'],
       ['Ano Novo', 'Que 2027 venha com mais calls até de madrugada, mais risadas e muita sorte nas Lucky Blocks. Feliz Natal!'],
       ['Gratidão', 'Obrigado pela paciência, pelas risadas e por todas as noites de call. Você deixou meu ano mais leve. Feliz Natal!'],
+      ['Para a equipe', 'Obrigado a toda a equipe por cuidar da nossa casa o ano inteiro. Sem vocês a Royal não seria a mesma. Feliz Natal!'],
     ];
     $('#card-ideas').innerHTML = IDEAS.map(([l], i) => `<button type="button" data-idea="${i}">${esc(l)}</button>`).join('');
     $('#card-ideas').addEventListener('click', (e) => { const b = e.target.closest('[data-idea]'); if (!b) return; f.msg.value = IDEAS[+b.dataset.idea][1]; update(); });
+    const OFFICIAL = CardArt.TPL.filter((t) => !t.extra).length;
 
-    // miniaturas dos 10 modelos
+    // miniaturas: os 12 modelos oficiais primeiro, depois os clássicos da casa
     const strip = $('#card-templates');
-    strip.innerHTML = CardArt.TPL.map((t, i) => `<button type="button" class="thumb" role="radio" aria-checked="false" data-k="${t.k}"><canvas width="320" height="180" aria-hidden="true"></canvas><span><i>${String(i + 1).padStart(2, '0')}</i>${esc(t.n)}</span></button>`).join('');
+    strip.innerHTML = CardArt.TPL.map((t, i) => `${i === OFFICIAL ? '<span class="rw-strip-sep" aria-hidden="true">Mais modelos</span>' : ''}<button type="button" class="thumb" role="radio" aria-checked="false" aria-label="${esc(t.n)}: ${esc(t.d)}" data-k="${t.k}"><canvas width="320" height="180" aria-hidden="true"></canvas><span><i>${String(i + 1).padStart(2, '0')}</i>${esc(t.n)}</span></button>`).join('');
     const off = document.createElement('canvas'); off.width = 1200; off.height = 675; const octx = off.getContext('2d');
     function drawThumbs() {
       $$('.thumb', strip).forEach((b) => { CardArt.draw(octx, b.dataset.k, { to: 'Família Royal', msg: 'Que o seu Natal seja leve, bonito e cheio de momentos especiais.', sig: 'Família Royal' }); b.querySelector('canvas').getContext('2d').drawImage(off, 0, 0, 320, 180); });
@@ -689,7 +876,7 @@
     function step(d) { const i = CardArt.TPL.findIndex((t) => t.k === s.template); pick(CardArt.TPL[(i + d + CardArt.TPL.length) % CardArt.TPL.length].k, true); }
     $('#tpl-prev').addEventListener('click', () => step(-1)); $('#tpl-next').addEventListener('click', () => step(1));
     function pick(k, anim) {
-      s.template = k; store.set('tpl', k);
+      if (s.template !== k) touch(); s.template = k; store.set('tpl', k);
       const i = CardArt.TPL.findIndex((t) => t.k === k); const t = CardArt.TPL[i];
       $$('.thumb', strip).forEach((b) => { const on = b.dataset.k === k; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; if (on && anim) b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduced ? 'auto' : 'smooth' }); });
       $('#tpl-index').textContent = `${String(i + 1).padStart(2, '0')} / ${CardArt.TPL.length}`; $('#tpl-name').textContent = t.n; $('#tpl-desc').textContent = t.d;
@@ -698,11 +885,21 @@
     }
 
     function data() { return { to: s.toName, msg: f.msg.value.trim(), sig: f.anon.checked ? 'alguém especial' : (f.sig.value.trim() || 'Família Royal') }; }
-    function render() { if (ctx) CardArt.draw(ctx, s.template, data()); }
+    function render() {
+      if (!ctx) return;
+      const [w, h] = CardArt.SIZES[s.formato];
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; letter.classList.toggle('is-portrait', s.formato === 'retrato'); }
+      CardArt.draw(ctx, s.template, data(), s.formato);
+    }
+    $$('input[name="formato"]', form).forEach((r) => { r.checked = r.value === s.formato; });
+    // os botões de formato ficam fora do <form> (associados por form=), então ouvem direto
+    $$('input[name="formato"]').forEach((r) => r.addEventListener('change', update));
     function update() {
+      touch();
       s.mode = form.mode.value;
+      if (form.formato && form.formato.value !== s.formato) { s.formato = form.formato.value; store.set('formato', s.formato); }
       const n = f.msg.value.length; f.count.textContent = `${n}/600`; f.count.classList.toggle('warn', n > 540);
-      f.toLabel.innerHTML = s.mode === 'dm' ? 'Para quem é <small>obrigatório na DM</small>' : 'Para quem é <small>o nome aparece na carta</small>';
+      f.toLabel.innerHTML = s.mode !== 'canal' ? 'Para quem é <small>obrigatório na DM</small>' : 'Para quem é <small>o nome aparece na carta</small>';
       render();
     }
     form.addEventListener('input', (e) => { if (e.target !== f.search) update(); });
@@ -715,7 +912,7 @@
     }
 
     function setTarget(id, name) {
-      s.toId = id || ''; s.toName = name || '';
+      touch(); s.toId = id || ''; s.toName = name || '';
       f.search.value = name || ''; f.results.innerHTML = ''; f.search.setAttribute('aria-expanded', 'false');
       f.clear.hidden = !(id || name); f.picker.classList.toggle('has-target', !!id); render();
     }
@@ -764,42 +961,124 @@
       setTimeout(() => desk.classList.add('flying'), 1250);
       setTimeout(() => { desk.classList.remove('sending', 'sealed', 'flying'); letter.classList.remove('flip'); void letter.offsetWidth; letter.classList.add('flip'); }, 2500);
     }
-    form.addEventListener('submit', async (e) => {
+    const review = $('#card-review');
+    const MODE_TXT = { canal: 'Canal de cartinhas', dm: 'Mensagem direta', ambos: 'Canal de cartinhas e mensagem direta' };
+    const DEST_TXT = { canal: 'Canal', dm: 'DM' };
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!state.viewer) { status('Entre com o Discord para enviar. <a href="/auth/discord" style="color:var(--gold-2);text-decoration:underline">Entrar agora</a>', 'err'); return; }
-      if (s.mode === 'dm' && !s.toId) { status('Escolha na lista quem vai receber a cartinha na DM.', 'err'); f.search.focus(); return; }
+      if (s.mode !== 'canal' && !s.toId) { status('Escolha na lista quem vai receber a cartinha na DM.', 'err'); f.search.focus(); return; }
       if (f.msg.value.trim().length < 2) { status('Escreva a mensagem da cartinha.', 'err'); f.msg.focus(); return; }
-      render(); f.send.disabled = true; status('Lacrando o envelope…');
-      try {
-        const payload = { modo: s.mode, imagem: canvas.toDataURL('image/png'), mensagem: f.msg.value.trim(), assinatura: f.sig.value.trim(), anonima: f.anon.checked };
-        if (s.toId) payload.para = s.toId;
-        const d = await api('/api/cartinhas/enviar', { method: 'POST', body: payload, timeout: 30000 });
-        playSend(); sparkle(f.send, 22); bell();
-        status(s.mode === 'dm' ? `Cartinha entregue na DM${d.para ? ` de <b>${esc(d.para)}</b>` : ''}! 🎄` : `Cartinha publicada no canal${d.link ? ` · <a href="${esc(d.link)}" target="_blank" rel="noopener" style="color:var(--gold-2);text-decoration:underline">ver no Discord</a>` : ''}! 🎄`, 'ok');
-        loadMyCards();
-      } catch (err) { status(esc(err.message), 'err'); }
-      finally { f.send.disabled = false; }
+      render();
+      const t = CardArt.TPL.find((x) => x.k === s.template); const bsel = $('#card-banner');
+      $('#rv-img').src = canvas.toDataURL('image/png');
+      $('#rv-list').innerHTML = [
+        ['Modelo', `${t.n} · ${s.formato === 'retrato' ? 'retrato' : 'paisagem'}`],
+        ['Para', s.toName || 'Toda a Família ROYAL'],
+        ['Remetente', f.anon.checked ? 'Alguém especial (anônima)' : (state.viewer?.nome || 'Você')],
+        ['Entrega', MODE_TXT[s.mode]],
+        ['Banner', bsel && bsel.value ? bsel.selectedOptions[0].textContent : 'Sem banner'],
+      ].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+      $('#rv-note').textContent = s.mode === 'dm' ? 'Se a DM da pessoa estiver fechada, a cartinha não é publicada no canal.' : (s.mode === 'ambos' ? 'Cada destino é entregue separadamente; se um falhar, o outro continua valendo.' : '');
+      review.showModal(); $('#rv-confirm').focus();
     });
+    review?.addEventListener('click', (e) => { if (e.target === review || e.target.closest('[data-rv-close]')) review.close(); });
+    $('#rv-confirm')?.addEventListener('click', async () => { review.close(); await send(); });
+
+    async function send() {
+      f.send.disabled = true; status('Lacrando o envelope…');
+      const bsel = $('#card-banner');
+      const payload = { modo: s.mode, chave: s.chave, modelo: s.template, imagem: canvas.toDataURL('image/png'), mensagem: f.msg.value.trim(), assinatura: f.sig.value.trim(), anonima: f.anon.checked };
+      if (s.toId) payload.para = s.toId;
+      if (bsel && bsel.value) payload.banner = bsel.value;
+      try {
+        const d = await api('/api/cartinhas/enviar', { method: 'POST', body: payload, timeout: 45000 });
+        const res = d.destinos || {};
+        const lines = Object.entries(res).map(([k, r]) => r.status === 'ok'
+          ? `✅ ${DEST_TXT[k]}: ${r.ja_entregue ? 'já tinha sido entregue' : 'entregue'}${r.link ? ` · <a href="${esc(r.link)}" target="_blank" rel="noopener" style="color:var(--gold-2);text-decoration:underline">ver no Discord</a>` : ''}`
+          : `⚠️ ${DEST_TXT[k]}: ${esc(r.erro || 'não entregue')}`);
+        if (d.ok) {
+          playSend(); sparkle(f.send, 22); bell();
+          status(lines.join('<br>') + '<br>Cartinha enviada! 🎄', 'ok'); s.chave = newKey(); s.pending = null;
+          if (s.draftId) { api(`/api/cartinhas/rascunhos/${s.draftId}`, { method: 'DELETE' }).catch(() => {}); s.draftId = null; loadDrafts(); }
+        } else {
+          s.pending = true; // mesma chave: reenviar só tenta o que falhou
+          status(lines.join('<br>') + '<br><button type="button" class="btn btn--ghost btn--sm" id="card-retry">Tentar de novo o que falhou</button>', 'err');
+        }
+        loadMyCards();
+      } catch (err) { status(esc(err.message) + (err.status === 0 ? '<br><button type="button" class="btn btn--ghost btn--sm" id="card-retry">Tentar de novo</button>' : ''), 'err'); }
+      finally { f.send.disabled = false; }
+    }
+    f.status.addEventListener('click', (e) => { if (e.target.closest('#card-retry')) send(); });
+
+    /* rascunhos (no servidor, até 5) */
+    function draftPayload() { return { modelo: s.template, formato: s.formato, mensagem: f.msg.value, assinatura: f.sig.value, anonima: f.anon.checked, para_id: s.toId, para_nome: s.toName, ...(s.draftId ? { id: s.draftId } : {}) }; }
+    $('#card-draft')?.addEventListener('click', async () => {
+      if (!state.viewer) { status('Entre com o Discord para guardar rascunhos.', 'err'); return; }
+      try { const d = await api('/api/cartinhas/rascunhos', { method: 'POST', body: draftPayload() }); s.draftId = d.id; toast('Rascunho guardado.'); loadDrafts(); }
+      catch (err) { toast(err.message, 'err'); }
+    });
+    async function loadDrafts() {
+      const ul = $('#my-drafts'); if (!ul || !state.viewer) return;
+      try {
+        const d = await api('/api/cartinhas/rascunhos'); const list = d.rascunhos || [];
+        ul.innerHTML = list.length ? list.map((r) => `<li class="mail"><span class="mail__stamp"><i>📝</i></span><b>${esc(r.para_nome || 'Toda a Família')}</b><span>${esc((r.mensagem || '').slice(0, 60))}${(r.mensagem || '').length > 60 ? '…' : ''} · ${ago(r.quando)}</span><span class="rw-mail-actions"><button type="button" class="btn btn--ghost btn--sm" data-draft-open="${r.id}">Abrir</button><button type="button" class="icon-btn" data-draft-del="${r.id}" aria-label="Apagar rascunho"><svg><use href="#i-close"/></svg></button></span></li>`).join('') : '<li class="muted">Nenhum rascunho guardado.</li>';
+        ul._data = list;
+      } catch { ul.innerHTML = '<li class="muted">Rascunhos indisponíveis agora.</li>'; }
+    }
+    $('#my-drafts')?.addEventListener('click', async (e) => {
+      const ul = $('#my-drafts'); const open = e.target.closest('[data-draft-open]'); const del = e.target.closest('[data-draft-del]');
+      if (open) {
+        const r = (ul._data || []).find((x) => String(x.id) === open.dataset.draftOpen); if (!r) return;
+        f.msg.value = r.mensagem || ''; f.sig.value = r.assinatura || ''; f.anon.checked = !!r.anonima;
+        s.formato = r.formato === 'retrato' ? 'retrato' : 'paisagem'; $$('input[name="formato"]', form).forEach((x) => { x.checked = x.value === s.formato; });
+        setTarget(r.para_id || '', r.para_nome || ''); pick(r.modelo || s.template, true); s.draftId = r.id; update();
+        toast('Rascunho aberto no estúdio.'); form.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      }
+      if (del) { try { await api(`/api/cartinhas/rascunhos/${del.dataset.draftDel}`, { method: 'DELETE' }); if (String(s.draftId) === del.dataset.draftDel) s.draftId = null; loadDrafts(); } catch (err) { toast(err.message, 'err'); } }
+    });
+    async function loadInbox() {
+      const ul = $('#my-inbox'); if (!ul || !state.viewer) return;
+      try {
+        const d = await api('/api/cartinhas/recebidas'); const list = d.cartinhas || [];
+        ul.innerHTML = list.length ? list.map((c) => `<li class="mail"><span class="mail__stamp"><i>${c.modo === 'dm' ? '✉️' : '📮'}</i></span><b>${esc(c.de)}</b><span>${c.modo === 'dm' ? 'Chegou na sua DM' : 'No canal de cartinhas'} · ${ago(c.quando)}${c.link ? ` · <a href="${esc(c.link)}" target="_blank" rel="noopener">abrir</a>` : ''}</span>${c.anonima ? '<em class="tag">anônima</em>' : ''}</li>`).join('') : '<li class="muted">Sua caixa postal ainda está vazia.</li>';
+      } catch { ul.innerHTML = '<li class="muted">Caixa postal indisponível agora.</li>'; }
+    }
+    $$('[data-mailbox]').forEach((tab) => tab.addEventListener('click', () => {
+      $$('[data-mailbox]').forEach((t) => { const on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+      $$('[data-mailbox-panel]').forEach((pn) => { pn.hidden = pn.dataset.mailboxPanel !== tab.dataset.mailbox; });
+    }));
+    // “Retribuir carinho” do Discord chega como /?para=<id>#cartoes
+    async function retribuir() {
+      const u = new URL(location.href); const id = u.searchParams.get('para');
+      if (!id) return; u.searchParams.delete('para'); history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+      if (!/^\d{15,22}$/.test(id)) return;
+      let nome = state.byId.get(id)?.nome;
+      if (!nome) { try { nome = (await api('/api/royal/membro/' + id)).nome; } catch { return; } }
+      setTarget(id, nome); toast(`Retribuindo o carinho para ${nome} 💝`);
+    }
 
     async function loadCardConfig() {
       try {
         const c = await api('/api/cartinhas/config'); s.cfg = c;
         if (c.bloqueado) { status('Seu envio de cartinhas está pausado pela equipe.', 'err'); f.send.disabled = true; return; }
         status(c.canal ? `Canal <b>#${esc(c.canal_nome)}</b> · você ainda pode enviar <b>${c.restantes_hora}</b> nesta hora.` : 'O canal de cartinhas ainda não foi configurado. A DM continua disponível.');
+        const bsel = $('#card-banner');
+        if (bsel) { bsel.innerHTML = '<option value="">Sem banner</option>' + (c.banners || []).map((b) => `<option value="${esc(b.id)}">${esc(b.nome)}</option>`).join(''); bsel.disabled = !(c.banners || []).length; }
       } catch (err) { if (state.viewer) status(esc(err.message), 'err'); }
     }
     async function loadMyCards() {
       try {
         const d = await api('/api/cartinhas/minhas'); const list = d.cartinhas || [];
-        $('#my-cards').hidden = !list.length;
-        $('#my-cards-list').innerHTML = list.map((c) => `<li class="mail${c.status === 'ok' ? '' : ' fail'}"><span class="mail__stamp"><i>${c.modo === 'dm' ? '✉️' : '📮'}</i></span><b>${c.para ? esc(c.para) : 'Toda a Família'}</b><span>${c.modo === 'dm' ? 'Direto na DM' : 'Canal de cartinhas'} · ${c.status === 'ok' ? ago(c.quando) : 'não entregue'}</span>${c.anonima ? '<em class="tag">anônima</em>' : ''}</li>`).join('');
+        $('#my-cards').hidden = false;
+        $('#my-cards-list').innerHTML = list.length ? list.map((c) => `<li class="mail${c.status === 'ok' ? '' : ' fail'}"><span class="mail__stamp"><i>${c.modo === 'dm' ? '✉️' : '📮'}</i></span><b>${c.para ? esc(c.para) : 'Toda a Família'}</b><span>${c.modo === 'dm' ? 'Direto na DM' : 'Canal de cartinhas'} · ${c.status === 'ok' ? ago(c.quando) : (c.status === 'enviando' ? 'enviando' : 'não entregue')}${c.link ? ` · <a href="${esc(c.link)}" target="_blank" rel="noopener">abrir</a>` : ''}</span>${c.anonima ? '<em class="tag">anônima</em>' : ''}</li>`).join('') : '<li class="muted">Você ainda não enviou cartinhas.</li>';
       } catch { /* sem login */ }
     }
     const redraw = () => { render(); drawThumbs(); };
     CardArt.crest.addEventListener('load', redraw);
     document.fonts?.ready.then(() => Promise.all(['104px "Royal Script"', '30px "Royal Display"', '22px "Royal Label"'].map((x) => document.fonts.load(x))).then(redraw));
     drawThumbs(); pick(s.template, false); update();
-    return { setTarget, loadCardConfig, loadMyCards, setSignature: (v) => { if (!f.sig.value) { f.sig.value = v; render(); } } };
+    return { setTarget, loadCardConfig, loadMyCards, loadDrafts, loadInbox, retribuir, setSignature: (v) => { if (!f.sig.value) { f.sig.value = v; render(); } } };
   })();
 
   /* ------------------------------------------------------------ agenda */
@@ -1145,7 +1424,9 @@
     loadContent().then((c) => renderTV(c.videos));
     api('/api/royal/oauth-status').then((s) => { state.oauthReady = !!s.ready; if (!s.ready) $('#oauth-note').textContent = 'O login pelo Discord está em manutenção. Volte daqui a pouco.'; }).catch(() => {});
     await Promise.allSettled([loadMe().then(renderMe), loadRoyal()]);
-    if (state.viewer) { card.loadCardConfig(); card.loadMyCards(); loadRecados(); }
+    if (state.viewer) { card.loadCardConfig(); card.loadMyCards(); card.loadDrafts(); card.loadInbox(); loadRecados(); }
+    card.retribuir();
+    dispatchEvent(new CustomEvent('rw:viewer', { detail: { viewer: state.viewer } }));
     loadLucky(); loadEvents(); loadPosts(); loadBirthdays();
     const slug = (location.pathname.match(/^\/membro\/([\w-]{1,64})\/?$/) || [])[1];
     if (slug) openProfile(slug);

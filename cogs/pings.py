@@ -8,6 +8,7 @@ from pathlib import Path
 
 import discord
 from discord.ext import commands
+from fastapi import HTTPException, Request  # rotas do portal (anotações resolvidas no módulo)
 
 LOG = logging.getLogger('royal.notificacoes')
 # Identidade Natal ROYAL — vermelho, verde e dourado.
@@ -107,6 +108,40 @@ class PreferenceEngine:
     def __init__(self, cog: 'NotificacoesRoyal'):
         self.cog = cog
 
+    async def aplicar(self, guild: discord.Guild, member_id: int, target_of) -> dict:
+        """Núcleo único (Discord e site): consulta o estado real, aplica só a diferença
+        nos cinco cargos autorizados e confirma o resultado. Deve rodar sob lock_for."""
+        manage, _ = cargos_gerenciaveis(guild)
+        if not manage:
+            return {'erro': 'Não consigo gerenciar os cargos agora. Avise a equipe.'}
+        member = await guild.fetch_member(member_id)
+        active = ids_ativos(member)
+        target = target_of(active) & NOTIFICACOES.keys()
+        unavailable = {k for k in (active ^ target) if k not in manage}
+        added, removed, failed = set(), set(), set()
+        for k, role in manage.items():
+            if (k in active) == (k in target):
+                continue
+            try:
+                if k in target:
+                    await member.add_roles(role, reason='Royal — ativar notificação', atomic=True)
+                    added.add(k)
+                else:
+                    await member.remove_roles(role, reason='Royal — desativar notificação', atomic=True)
+                    removed.add(k)
+            except discord.HTTPException:
+                failed.add(k)
+                LOG.exception('Falha ao alterar %s para %s', k, member.id)
+        after = (active | added) - removed
+        confirmed = True
+        if failed:
+            try:
+                after = ids_ativos(await guild.fetch_member(member.id))
+            except discord.HTTPException:
+                confirmed = False
+        return {'added': added, 'removed': removed, 'failed': failed, 'unavailable': unavailable,
+                'after': after, 'confirmed': confirmed}
+
     async def change(self, interaction: discord.Interaction, selected: set[str], mode: str = 'toggle'):
         guild, member = interaction.guild, interaction.user
         if guild is None or not isinstance(member, discord.Member):
@@ -122,42 +157,19 @@ class PreferenceEngine:
             if now - self.cog.last_used.get(key, -100) < COOLDOWN:
                 return await interaction.followup.send('⏳ Aguarde alguns segundos para alterar novamente.', ephemeral=True)
             self.cog.remember_use(key, now)
-            manage, _ = cargos_gerenciaveis(guild)
-            if not manage:
-                return await interaction.followup.send('❌ Não consigo gerenciar os cargos. Avise a equipe.', ephemeral=True)
+            def target_of(active):
+                if mode == 'toggle':
+                    return active ^ selected
+                return active | set(NOTIFICACOES) if mode == 'all' else set()
             try:
-                member = await guild.fetch_member(member.id)
+                res = await self.aplicar(guild, member.id, target_of)
             except discord.HTTPException:
                 LOG.exception('Falha ao consultar membro %s', member.id)
                 return await interaction.followup.send('❌ Não consegui consultar seus cargos. Tente novamente.', ephemeral=True)
-            active = ids_ativos(member)
-            target = (active ^ selected if mode == 'toggle' else
-                      active | set(NOTIFICACOES) if mode == 'all' else set())
-            requested = selected if mode == 'toggle' else set(NOTIFICACOES)
-            unavailable = requested - manage.keys()
-            added, removed, failed = set(), set(), set()
-            # Operações individuais (atomic=True): nunca substitui a lista completa de cargos.
-            for k, role in manage.items():
-                if (k in active) == (k in target):
-                    continue
-                try:
-                    if k in target:
-                        await member.add_roles(role, reason='Royal — ativar notificação', atomic=True)
-                        added.add(k)
-                    else:
-                        await member.remove_roles(role, reason='Royal — desativar notificação', atomic=True)
-                        removed.add(k)
-                except discord.HTTPException:
-                    failed.add(k)
-                    LOG.exception('Falha ao alterar %s para %s', k, member.id)
-            # Não anuncia como bem-sucedida uma operação que o Discord recusou.
-            after = (active | added) - removed
-            confirmed = True
-            if failed:
-                try:
-                    after = ids_ativos(await guild.fetch_member(member.id))
-                except discord.HTTPException:
-                    confirmed = False
+            if 'erro' in res:
+                return await interaction.followup.send('❌ ' + res['erro'], ephemeral=True)
+            added, removed, failed, unavailable = res['added'], res['removed'], res['failed'], res['unavailable']
+            after, confirmed = res['after'], res['confirmed']
             def nomes(keys):
                 return ', '.join(i['nome'] for k, i in NOTIFICACOES.items() if k in keys)
             details = []
@@ -295,6 +307,7 @@ class NotificacoesRoyal(commands.Cog, name='Pings'):
         return getattr(self.bot, 'pool', None)
 
     async def cog_load(self):
+        self._registrar_site()
         self._views = [RoyalPingPanel(self), LegacyPingPanel(self)]
         for view in self._views:
             self.bot.add_view(view)
@@ -304,6 +317,88 @@ class NotificacoesRoyal(commands.Cog, name='Pings'):
             except Exception:
                 LOG.exception('Não consegui preparar o registro de painéis; seleção de cargos continua disponível.')
         LOG.info('Central de Notificações Royal inicializada.')
+
+    def _registrar_site(self):
+        """Central de notificações do portal: mesmas regras, cargos e lock do painel do Discord."""
+        try:
+            import painel
+        except Exception:
+            LOG.warning('Portal indisponível; central web de notificações não registrada.')
+            return
+        app = painel.app
+        first = getattr(app.state, 'pings_cog', None) is None
+        app.state.pings_cog = self
+        if not first:
+            return
+        get = lambda: app.state.pings_cog
+
+        async def sessao(req):
+            uid = await painel.authenticated(req)
+            g = painel.guild()
+            if g is None:
+                raise HTTPException(503, 'Discord indisponível agora. Tente em instantes.')
+            return g, uid
+
+        def estado(g, member):
+            manage, _ = cargos_gerenciaveis(g)
+            active = ids_ativos(member)
+            return {'categorias': [{'id': k, 'nome': i['nome'], 'emoji': i['emoji'], 'descricao': i['desc'],
+                                    'ativa': k in active, 'disponivel': k in manage}
+                                   for k, i in NOTIFICACOES.items()],
+                    'gerenciavel': bool(manage)}
+
+        @app.get('/api/notificacoes')
+        async def ver(req: Request):
+            g, uid = await sessao(req)
+            try:
+                member = await g.fetch_member(uid)
+            except discord.HTTPException:
+                raise HTTPException(403, 'É necessário estar no servidor da Família Royal.')
+            return estado(g, member)
+
+        @app.post('/api/notificacoes')
+        async def alterar(req: Request):
+            g, uid = await sessao(req)
+            origin = req.headers.get('origin', '').rstrip('/')
+            from urllib.parse import urlsplit
+            red = urlsplit(painel.oauth_status()['redirect_uri'])
+            if red.scheme != 'https' or origin != f'{red.scheme}://{red.netloc}':
+                raise HTTPException(403, 'Origem não autorizada.')
+            try:
+                body = await req.json()
+            except Exception:
+                raise HTTPException(400, 'JSON inválido.')
+            # Só chaves conhecidas: o cliente nunca envia IDs de cargo.
+            mode = body.get('modo') if isinstance(body, dict) else None
+            desejado = body.get('desejado') if isinstance(body, dict) else None
+            if mode == 'definir':
+                if not (isinstance(desejado, dict) and desejado and set(desejado) <= NOTIFICACOES.keys()
+                        and all(isinstance(v, bool) for v in desejado.values())):
+                    raise HTTPException(422, 'Preferências inválidas.')
+                def target_of(active):
+                    return (active - {k for k, v in desejado.items() if not v}) | {k for k, v in desejado.items() if v}
+            elif mode in ('todas', 'nenhuma'):
+                def target_of(active):
+                    return set(NOTIFICACOES) if mode == 'todas' else set()
+            else:
+                raise HTTPException(422, 'Modo inválido.')
+            cog = get(); key = (g.id, uid)
+            async with cog.lock_for(key):
+                now = time.monotonic()
+                if now - cog.last_used.get(key, -100) < COOLDOWN:
+                    raise HTTPException(429, 'Aguarde alguns segundos para alterar novamente.')
+                cog.remember_use(key, now)
+                try:
+                    res = await PreferenceEngine(cog).aplicar(g, uid, target_of)
+                except discord.HTTPException:
+                    raise HTTPException(502, 'Não consegui consultar seus cargos no Discord. Tente novamente.')
+            if 'erro' in res:
+                raise HTTPException(503, res['erro'])
+            nomes = lambda ks: [NOTIFICACOES[k]['nome'] for k in NOTIFICACOES if k in ks]
+            return {'ok': not (res['failed'] or res['unavailable']), 'confirmado': res['confirmed'],
+                    'ativadas': nomes(res['added']), 'desativadas': nomes(res['removed']),
+                    'falharam': nomes(res['failed']), 'indisponiveis': nomes(res['unavailable']),
+                    'categorias': [{'id': k, 'ativa': k in res['after']} for k in NOTIFICACOES]}
 
     async def cog_unload(self):
         for view in self._views:
