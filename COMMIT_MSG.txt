@@ -1,16 +1,23 @@
-feat(mundo): Fase C — vila 3D feita no Blender e modo 3D com Three.js
+feat: vila v2 em blocos animada e Fase D (árvore, jogos, coleção, TV, museu)
 
-- blender/scripts/vila_royal.py gera a vila (8 construções selecionáveis com
-  extras rw_area, árvore, pinheiros instanciados, postes, caminhos), aplica o
-  brasão oficial como textura e o retrato oficial da Bruna na mansão, salva o
-  .blend, renderiza prévias e exporta glTF 2.0
-- GLB otimizado (quantização, WebP, instâncias, sem fundir objetos):
-  1,29 MB → 280 KB, validado sem erros
-- Mundo Royal: botão Vila 3D com Three.js r171 (MIT) carregado sob demanda,
-  controles limitados por mouse/toque e botões, seleção ligada ao mesmo
-  painel do mapa 2D, DPR limitado, render sob demanda, descarte de GPU ao
-  sair, fallback 2D em perda de contexto, falha do modelo ou sem WebGL
-- Testes: 3D 12/12; regressão A 44/44, B 20/20, backend 12/12
+Vila v2 (Blender)
+- blender/scripts/vila_royal_blocos.py: mesma planta/proporção da v1 em peças
+  de bloco chanfradas, plástico liso e sombreamento plano; 27 animações em
+  loop (estrela, Lucky Block, fumaça, trenó, antena, luzes, bandeira, boneco)
+- GLB 2,6 MB → 466 KB (meshopt + WebP); AnimationMixer no Three.js, parado com
+  movimento reduzido, 30 qps no modo leve; árvore central vira destino
+
+Fase D
+- cogs/royal_comunidade.py: árvore comunitária (48 galhos, 3 por pessoa,
+  consentimento do autor, galho único, moderação), memória natalina validada
+  no servidor com placar, coleção calculada no servidor (lê também a coleção
+  natalina do Discord), conteúdo da Royal TV/Museu publicado pela equipe com
+  links validados
+- Novas áreas Árvore, Royal Games e Coleção; TV com categorias, busca e
+  iframe sob demanda; Museu com filtros, busca e zoom; formulários da equipe
+- Remove itens fictícios "em breve" da Royal TV
+
+Testes: backend 16/16, UI D 24/24, 3D 14/14, regressão A 44/44, B 20/20
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_019okv7h7EoeuQbb8faPfvSN

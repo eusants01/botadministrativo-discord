@@ -105,7 +105,10 @@ def place(kind, x, y, s, area, name, desc) -> str:
 
 
 def tree(x, y):
-    return (f'<g transform="translate({x} {y})" aria-hidden="true">'
+    desc = 'Pendure seu enfeite na árvore comunitária da Família.'
+    return (f'<g class="rw-b" role="button" tabindex="0" aria-pressed="false" aria-label="Árvore central: {desc}" '
+            f'data-go="arvore" data-place="Árvore central" data-desc="{desc}" transform="translate({x} {y})">'
+            '<ellipse class="rw-b__glow" cx="0" cy="-60" rx="90" ry="90" fill="url(#rw-glow)"/>'
             '<path d="M0 -120 34 -70h-16l28 40h-18l30 40h-116l30-40h-18l28-40h-16z" fill="#214D3B"/>'
             '<path d="M-26 -70h52M-40 -30h80" stroke="#FFF3DF" stroke-width="3" opacity=".6"/>'
             '<rect x="-7" y="10" width="14" height="16" fill="#5a3622"/>'

@@ -1137,75 +1137,7 @@
     } catch { ul.innerHTML = '<li class="muted">Adicione seu aniversário em “Meu perfil”.</li>'; }
   }
 
-  /* --------------------------------------------------------- royal tv */
-  function embedUrl(url) {
-    try {
-      const u = new URL(url); if (u.protocol !== 'https:') return null;
-      const host = u.hostname.replace(/^www\.|^m\./, '');
-      if (host === 'youtu.be') return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(u.pathname.slice(1))}?autoplay=1&rel=0`;
-      if (host === 'youtube.com') {
-        const id = u.searchParams.get('v') || (u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)/) || [])[1];
-        return id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0` : null;
-      }
-      if (host === 'twitch.tv') {
-        const parent = location.hostname;
-        const vid = (u.pathname.match(/^\/videos\/(\d+)/) || [])[1];
-        if (vid) return `https://player.twitch.tv/?video=${vid}&parent=${parent}`;
-        const ch = u.pathname.split('/').filter(Boolean)[0];
-        return ch ? `https://player.twitch.tv/?channel=${encodeURIComponent(ch)}&parent=${parent}` : null;
-      }
-    } catch { /* link inválido */ }
-    return null;
-  }
-  function renderTV(videos) {
-    const list = $('#tv-list'); const player = $('#tv-player');
-    const vids = (videos || []).filter((v) => v && v.url && embedUrl(v.url));
-    if (!vids.length) {
-      list.innerHTML = ['Recap: a montagem da árvore', 'Bastidores das gravações', 'Melhores momentos das Lucky'].map((t) => `<li class="soon">🎬 ${esc(t)} <small>· em breve</small></li>`).join('');
-      return;
-    }
-    $('#tv-empty-text').textContent = 'Escolha um vídeo da lista para assistir.';
-    list.innerHTML = vids.map((v, i) => `<li><button type="button" data-v="${i}"><b>${esc(v.titulo || 'Vídeo da Família')}</b><svg><use href="#i-play"/></svg></button></li>`).join('');
-    list.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-v]'); if (!b) return;
-      $$('button', list).forEach((x) => x.classList.toggle('is-on', x === b));
-      player.querySelector('iframe')?.remove();
-      const fr = document.createElement('iframe');
-      fr.src = embedUrl(vids[+b.dataset.v].url); fr.title = vids[+b.dataset.v].titulo || 'Royal TV';
-      fr.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; fr.allowFullscreen = true; fr.referrerPolicy = 'strict-origin-when-cross-origin';
-      player.append(fr); $('.tv__empty', player).hidden = true;
-    });
-  }
-
-  /* ----------------------------------------------------------- galeria */
-  const GALLERY = [
-    ['retrato-oficial', 'Retrato oficial', 'A Família reunida na lareira'],
-    ['banner-2026', 'Família Royal · Natal 2026', 'Banner da temporada'],
-    ['lucky-painel', 'Lucky Block', 'Painel de abertura'],
-    ['g-meta', 'Meta comunitária', 'Todo mundo junto'],
-    ['lucky-premio', 'Recompensa encontrada', 'Lucky Blocks'],
-    ['g-convites', 'Convites', 'Honra · União · Lealdade'],
-    ['g-avaliacoes', 'Avaliações', 'Sua opinião faz a Família'],
-    ['g-atendimento', 'Central de atendimento', 'A equipe está aqui'],
-    ['g-protocolos', 'Protocolos', 'As regras da casa'],
-    ['g-arvore', 'Árvore de Natal', 'Noite na Família Royal'],
-    ['g-membros', 'Membros oficiais', 'Salão principal'],
-    ['g-natal', 'Especial de Natal', 'O castelo iluminado'],
-    ['g-bastidores', 'Bastidores', 'Preparando a temporada'],
-    ['g-notificacoes', 'Notificações', 'Fique por dentro'],
-  ];
-  (function gallery() {
-    const box = $('#gallery'); const lb = $('#lightbox'); const img = $('#lb-img'); const cap = $('#lb-cap');
-    box.innerHTML = GALLERY.map(([f, t, s], i) => `<button type="button" class="gitem" data-reveal data-i="${i}"><img src="${IMG + f}.webp" alt="${esc(t)}" loading="lazy" decoding="async"/><figcaption><b>${esc(t)}</b><span>${esc(s)}</span></figcaption></button>`).join('');
-    reveal(box);
-    let cur = 0;
-    const show = (i) => { cur = (i + GALLERY.length) % GALLERY.length; const [f, t, s] = GALLERY[cur]; img.src = IMG + f + '.webp'; img.alt = t; cap.textContent = `${t} · ${s}`; img.style.animation = 'none'; void img.offsetWidth; img.style.animation = ''; };
-    box.addEventListener('click', (e) => { const b = e.target.closest('.gitem'); if (!b) return; show(+b.dataset.i); lb.showModal(); });
-    lb.addEventListener('click', (e) => { if (e.target === lb || e.target.closest('[data-close]')) lb.close(); const st = e.target.closest('[data-step]'); if (st) show(cur + Number(st.dataset.step)); });
-    lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
-    let sx = 0; lb.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
-    lb.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); });
-  })();
+  /* Royal TV e Museu: assets/royal-world/js/royal-comunidade.js (filtros, busca e conteúdo da equipe). */
 
   /* ------------------------------------------------------------ equipe */
   const STAFF_FALLBACK = [
@@ -1421,7 +1353,6 @@
 
   // Endereços antigos e deep links: roteador em royal-world.js.
   (async function boot() {
-    loadContent().then((c) => renderTV(c.videos));
     api('/api/royal/oauth-status').then((s) => { state.oauthReady = !!s.ready; if (!s.ready) $('#oauth-note').textContent = 'O login pelo Discord está em manutenção. Volte daqui a pouco.'; }).catch(() => {});
     await Promise.allSettled([loadMe().then(renderMe), loadRoyal()]);
     if (state.viewer) { card.loadCardConfig(); card.loadMyCards(); card.loadDrafts(); card.loadInbox(); loadRecados(); }

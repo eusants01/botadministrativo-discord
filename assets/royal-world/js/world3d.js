@@ -1,15 +1,16 @@
 /* ==========================================================================
    ROYAL CHRISTMAS WORLD 2026 · Vila 3D (Fase C)
    Módulo ES carregado sob demanda quando a pessoa ativa “Vila 3D”.
-   Modelo: assets/royal-world/models/vila_royal.glb (feito no Blender,
-   blender/scripts/vila_royal.py). WebGL é aprimoramento progressivo: qualquer
+   Modelo: assets/royal-world/models/vila_royal_blocos.glb (vila v2 em blocos,
+   animada, feita no Blender por blender/scripts/vila_royal_blocos.py). WebGL é aprimoramento progressivo: qualquer
    falha volta para o mapa 2D, que continua sendo a navegação acessível.
    ========================================================================== */
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from '../vendor/three/addons/controls/OrbitControls.js';
+import { MeshoptDecoder } from '../vendor/three/addons/libs/meshopt_decoder.module.js';
 
-const MODEL = '/assets/royal-world/models/vila_royal.glb?v=2026.12.07';
+const MODEL = '/assets/royal-world/models/vila_royal_blocos.glb?v=2026.12.08';
 const HOME = { pos: new THREE.Vector3(0, 17.5, 25), target: new THREE.Vector3(0, 1.0, 0.8) };
 
 export function webglAvailable() {
@@ -35,16 +36,16 @@ export async function mountWorld(host, opts = {}) {
   host.append(canvas);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#0C111C');
-  scene.fog = new THREE.Fog('#0C111C', 30, 62);
+  scene.background = new THREE.Color('#1B2A4A');
+  scene.fog = new THREE.Fog('#1B2A4A', 32, 66);
   const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 120);
   camera.position.copy(HOME.pos);
 
-  scene.add(new THREE.HemisphereLight('#c9d7ff', '#3a2a24', 1.15));
-  const moon = new THREE.DirectionalLight('#dbe6ff', 1.6); moon.position.set(-10, 18, 8); scene.add(moon);
+  scene.add(new THREE.HemisphereLight('#dfe8ff', '#4a5a74', 1.6));
+  const moon = new THREE.DirectionalLight('#ffffff', 2.0); moon.position.set(-10, 18, 8); scene.add(moon);
   const warm = new THREE.PointLight('#ffc870', 30, 14, 2); warm.position.set(0, 3, 1.5); scene.add(warm);
   // Neve estendida até a neblina, para a vila não terminar numa borda seca
-  const far = new THREE.Mesh(new THREE.CircleGeometry(90, 48), new THREE.MeshLambertMaterial({ color: '#dfe7ef' }));
+  const far = new THREE.Mesh(new THREE.CircleGeometry(90, 48), new THREE.MeshLambertMaterial({ color: '#e6edf4' }));
   far.rotation.x = -Math.PI / 2; far.position.y = -0.02; scene.add(far);
 
   const controls = new OrbitControls(camera, canvas);
@@ -76,15 +77,21 @@ export async function mountWorld(host, opts = {}) {
   // ---------------------------------------------------------------- modelo
   const gltf = await new Promise((resolve, reject) => {
     const t = setTimeout(() => reject(new Error('timeout')), 20000);
-    new GLTFLoader().load(MODEL, (g) => { clearTimeout(t); resolve(g); },
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(MODEL, (g) => { clearTimeout(t); resolve(g); },
       (e) => opts.onProgress?.(e.lengthComputable && e.total ? e.loaded / e.total : null),
       (err) => { clearTimeout(t); reject(err); });
   }).catch((err) => { cleanup(); throw err; });
   if (disposed) return null;
   const root = gltf.scene; scene.add(root);
+  // Animações feitas no Blender (estrela, trenó, fumaça, Lucky Block, luzes…). Com
+  // movimento reduzido a vila fica parada na pose inicial.
+  const mixer = gltf.animations.length && !reduced ? new THREE.AnimationMixer(root) : null;
+  if (mixer) gltf.animations.forEach((clip) => mixer.clipAction(clip).setLoop(THREE.LoopRepeat, Infinity).play());
+  const minFrame = light ? 1000 / 30 : 0; // no modo leve, até 30 quadros por segundo
   root.traverse((o) => {
     // sem mapa de ambiente, metal puro fica escuro: o ouro vira um dourado acetinado
     if (o.isMesh && o.material?.metalness > 0.5) { o.material.metalness = 0.35; o.material.roughness = 0.4; }
+    if (o.name === 'rw_arvore_central') o.userData.rw_area = 'arvore'; // a árvore leva à árvore comunitária
     if (o.userData?.rw_area) { byArea.set(o.userData.rw_area, o); o.traverse((c) => { if (c.isMesh) { c.userData.rwOwner = o; pickables.push(c); } }); }
   });
 
@@ -99,8 +106,10 @@ export async function mountWorld(host, opts = {}) {
   function frame(t) {
     raf = requestAnimationFrame(frame);
     if (document.hidden) return;
+    if (minFrame && t - last < minFrame) return;
     const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
     let moving = controls.update();
+    if (mixer) { mixer.update(dt); moving = true; }
     if (snow) {
       const p = snow.geometry.attributes.position;
       for (let i = 0; i < p.count; i++) { let y = p.getY(i) - dt * 1.2; if (y < 0) y = 18; p.setY(i, y); }
@@ -154,6 +163,7 @@ export async function mountWorld(host, opts = {}) {
 
   function cleanup() {
     disposed = true; cancelAnimationFrame(raf);
+    try { mixer?.stopAllAction(); } catch { /* ainda não carregado */ }
     try { ro?.disconnect(); } catch { /* */ }
     controls.dispose();
     scene.traverse((o) => {
@@ -174,6 +184,6 @@ export async function mountWorld(host, opts = {}) {
       const r = canvas.getBoundingClientRect();
       return { x: r.left + (c.x + 1) / 2 * r.width, y: r.top + (1 - c.y) / 2 * r.height };
     },
-    info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, areas: [...byArea.keys()] }),
+    info: () => ({ animacoes: mixer ? mixer._actions.length : 0, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, areas: [...byArea.keys()] }),
   };
 }

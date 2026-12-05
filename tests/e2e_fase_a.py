@@ -80,7 +80,7 @@ async def main():
         check('Enter na construção foca o botão real', await page.evaluate('document.activeElement.getAttribute("href")') == '#galeria')
         await page.keyboard.press('Enter'); await page.wait_for_timeout(300)
         check('botão leva à área Galeria', 'galeria' in await visible_areas(page))
-        check('lista acessível de destinos (8)', await page.locator('.rw-dests a').count() == 8)
+        check('lista acessível de destinos (9, com a árvore)', await page.locator('.rw-dests a').count() == 9)
         await page.goto(BASE + '/#mundo'); await page.wait_for_timeout(300)
         await page.click('.rw-b[data-go="lucky"]'); await page.wait_for_timeout(200)
         await page.screenshot(path=f'{OUT}/desktop-1440-mundo-selecionado.png')

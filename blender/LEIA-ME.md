@@ -1,4 +1,35 @@
-# Blender: Vila Royal (Fase C)
+# Blender: Vila Royal
+
+## Vila v2 em blocos, animada (a versão usada no site)
+
+| Arquivo | O que é |
+|---|---|
+| `scripts/vila_royal_blocos.py` | Gera a vila v2 com a mesma planta e proporção da v1, em peças de bloco com chanfro, cores de plástico liso e sombreamento plano. O visual lembra jogos de construção por blocos, sem logotipos, personagens ou texturas de terceiros. |
+| `scenes/vila_royal_blocos.blend` | A cena editável. |
+| `renders/blocos_geral.webp`, `renders/blocos_mansao.webp` | Prévias renderizadas. |
+
+**Animações:** 27 clipes de 10 s, a 24 qps, tocados em loop pelo Three.js:
+- estrela da árvore girando;
+- Lucky Block dourado flutuando;
+- fumaça das 3 chaminés;
+- trenó com rena dando a volta na praça;
+- antena do estúdio;
+- 12 luzes da praça piscando;
+- bandeira do conselho;
+- boneco de neve acenando.
+
+**Números:** cerca de 28 mil triângulos. O GLB tem 2,6 MB no original e **466 KB** no site, com `EXT_meshopt_compression`, WebP e instâncias. O decodificador meshopt do Three.js (25 KB) também é carregado só quando o 3D é ativado.
+
+Para otimizar o GLB:
+
+```bash
+npx @gltf-transform/cli@4 optimize vila_royal_blocos.glb vila_royal_blocos_opt.glb \
+  --compress meshopt --texture-compress webp --texture-size 768 \
+  --simplify false --instance true --join false --flatten false
+```
+
+## Vila v1 (histórico da Fase C)
+
 
 | Arquivo | O que é |
 |---|---|

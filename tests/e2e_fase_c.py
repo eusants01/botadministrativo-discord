@@ -32,8 +32,9 @@ async def main():
         dt = time.time() - t0
         info = await pg.evaluate('RoyalWorldDebug.info()')
         check('vila 3D carrega sob demanda', info is not None, f'{dt:.2f}s; {info}')
-        check('8 construções selecionáveis no GLB', info and len(info['areas']) == 8)
-        check('orçamento de render (≤ 50 mil triângulos, ≤ 150 draw calls)', info and info['triangles'] <= 50000 and info['calls'] <= 150, f"{info and info['triangles']} tri, {info and info['calls']} calls")
+        check('9 destinos selecionáveis no 3D (8 construções + árvore central)', info and len(info['areas']) == 9, str(info and info['areas']))
+        check('vila v2 animada (clipes do Blender tocando)', info and info.get('animacoes', 0) >= 20, f"{info and info.get('animacoes')} animações")
+        check('orçamento de render (≤ 50 mil triângulos, ≤ 250 draw calls)', info and info['triangles'] <= 50000 and info['calls'] <= 250, f"{info and info['triangles']} tri, {info and info['calls']} calls")
         await pg.wait_for_timeout(800); await pg.screenshot(path=f'{OUT}/vila3d-desktop.png')
         pt = await pg.evaluate("RoyalWorldDebug.screenOf('galeria')")
         await pg.mouse.click(pt['x'], pt['y']); await pg.wait_for_timeout(300)
@@ -67,11 +68,18 @@ async def main():
         await pg.wait_for_timeout(500); await pg.screenshot(path=f'{OUT}/vila3d-390.png')
         await ctx.close(); await b.close()
 
+        # movimento reduzido: vila parada
+        b = await p.chromium.launch(executable_path=exe, args=GL)
+        ctx, pg, _, _ = await open_mundo(b, viewport={'width': 1280, 'height': 900}, reduced_motion='reduce')
+        await pg.click('[data-view="3d"]'); await ready(pg)
+        check('movimento reduzido: vila 3D sem animações', (await pg.evaluate('RoyalWorldDebug.info()'))['animacoes'] == 0)
+        await ctx.close(); await b.close()
+
         # navegador sem WebGL
         b2 = await p.chromium.launch(executable_path=exe, args=['--disable-webgl', '--disable-3d-apis'])
         ctx, pg, reqs, _ = await open_mundo(b2, viewport={'width': 1280, 'height': 900})
         dis = await pg.get_attribute('[data-view="3d"]', 'aria-disabled')
-        check('sem WebGL: botão 3D desabilitado e mapa 2D completo', dis == 'true' and await pg.locator('.rw-b').count() == 8, await pg.inner_text('#rw-3d-note'))
+        check('sem WebGL: botão 3D desabilitado e mapa 2D completo', dis == 'true' and await pg.locator('.rw-b').count() == 9, await pg.inner_text('#rw-3d-note'))
         await b2.close()
     json.dump(results, open(f'{OUT}/resultados-fase-c.json', 'w'), ensure_ascii=False, indent=1)
     print(f"\n{sum(r['ok'] for r in results)}/{len(results)} aprovados")
