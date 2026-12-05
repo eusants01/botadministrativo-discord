@@ -163,21 +163,75 @@
   (function world() {
     const map = $('#rw-map'); const panel = $('#rw-place'); if (!map || !panel) return;
     const bs = $$('.rw-b', map);
+    const local = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* */ } } };
     // No celular a vila é mais larga que a tela: começa centralizada na Mansão.
     const center = () => { if (map.scrollWidth > map.clientWidth) map.scrollLeft = (map.scrollWidth - map.clientWidth) / 2; };
-    addEventListener('rw:area', (e) => { if (e.detail.area === 'mundo') requestAnimationFrame(center); });
-    function select(b, focusPanel) {
+    function selectArea(area, focusPanel) {
+      const b = bs.find((x) => x.dataset.go === area); if (!b) return;
       bs.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      const area = b.dataset.go; const info = AREAS[area] || {};
+      const info = AREAS[area] || {};
       panel.innerHTML = `<div class="rw-place__ic">${icon(info.icon || 'mundo')}</div>
         <p class="eyebrow">${esc(b.dataset.place)}</p><h3>${esc(info.label || '')}</h3><p>${esc(b.dataset.desc)}</p>
         <a class="btn btn--gold" href="#${esc(area)}"><span>Entrar em ${esc(info.label || '')}</span><svg><use href="#i-arrow"/></svg></a>`;
       if (focusPanel) $('a', panel).focus();
+      view3d?.select(area);
     }
     bs.forEach((b) => {
-      b.addEventListener('click', () => select(b, false));
-      b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(b, e.key === 'Enter'); } });
+      b.addEventListener('click', () => selectArea(b.dataset.go, false));
+      b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectArea(b.dataset.go, e.key === 'Enter'); } });
     });
+
+    /* ---- Vila 3D: aprimoramento progressivo (Three.js sob demanda) ---- */
+    const box3d = $('#rw-3d'), host = $('#rw-3d-host'), st = $('#rw-3d-status'), note = $('#rw-3d-note');
+    const toggles = $$('[data-view]');
+    let view3d = null, mounting = null, mode = local.get('rw:mundo') === '3d' ? '3d' : '2d';
+    const canGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
+    if (!canGL) { const b3 = toggles.find((b) => b.dataset.view === '3d'); b3.disabled = true; b3.setAttribute('aria-disabled', 'true'); note.textContent = 'Seu navegador não ativou 3D; o mapa 2D tem tudo.'; mode = '2d'; }
+    function setButtons() { toggles.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === mode))); }
+    function show2d(msg) {
+      mode = '2d'; box3d.hidden = true; map.hidden = false; setButtons(); unmount();
+      if (msg) note.textContent = msg;
+    }
+    function unmount() { if (view3d) { view3d.dispose(); view3d = null; } box3d.classList.remove('is-ready'); }
+    async function show3d() {
+      if (!canGL) return show2d();
+      mode = '3d'; setButtons(); box3d.hidden = false; map.hidden = true; note.textContent = '';
+      if (view3d || mounting) return;
+      st.textContent = 'Carregando a vila 3D…'; box3d.classList.add('is-loading');
+      mounting = (async () => {
+        try {
+          const mod = await import('/assets/royal-world/js/world3d.js?v=2026.12.07');
+          const v = await mod.mountWorld(host, {
+            reduced, quality: navigator.connection?.saveData ? 'economico' : 'auto',
+            onSelect: (area) => selectArea(area, false),
+            onProgress: (f) => { st.textContent = f == null ? 'Carregando a vila 3D…' : `Carregando a vila 3D… ${Math.round(f * 100)}%`; },
+            onLost: () => { view3d = null; show2d('O 3D foi interrompido pelo navegador. Voltamos ao mapa 2D.'); },
+          });
+          if (mode !== '3d' || root.dataset.area !== 'mundo') { v?.dispose(); return; }
+          view3d = v; st.textContent = 'Vila 3D pronta.'; box3d.classList.add('is-ready');
+          const sel = bs.find((x) => x.getAttribute('aria-pressed') === 'true'); if (sel) v.select(sel.dataset.go);
+        } catch (err) {
+          console.warn('Vila 3D indisponível', err);
+          show2d('Não foi possível abrir a vila 3D agora. O mapa 2D continua com todos os destinos.');
+        } finally { mounting = null; box3d.classList.remove('is-loading'); }
+      })();
+    }
+    toggles.forEach((b) => b.addEventListener('click', () => {
+      if (b.disabled) return;
+      local.set('rw:mundo', b.dataset.view);
+      if (b.dataset.view === '3d') show3d(); else show2d();
+    }));
+    $$('[data-cam]', box3d).forEach((b) => b.addEventListener('click', () => {
+      if (!view3d) return;
+      const a = b.dataset.cam;
+      if (a === 'reset') view3d.reset(); else if (a === 'in') view3d.zoom(0.85); else if (a === 'out') view3d.zoom(1.18); else view3d.rotate(a === 'left' ? 0.25 : -0.25);
+    }));
+    addEventListener('rw:area', (e) => {
+      if (e.detail.area === 'mundo') { requestAnimationFrame(center); if (mode === '3d') show3d(); }
+      else unmount(); // libera a GPU ao sair do Mundo
+    });
+    setButtons();
+    window.RoyalWorldDebug = { info: () => view3d?.info() || null, screenOf: (a) => view3d?.screenOf(a) || null };
   })();
 
   /* ----------------------------------------- destaques reais da home */

@@ -1,0 +1,1 @@
+three@0.171.0 (MIT) — build/ e addons usados pelo modo 3D. Fonte: npm package 'three'.

@@ -1,26 +1,16 @@
-feat(correio,notificacoes): Fase B do Royal Christmas World
+feat(mundo): Fase C — vila 3D feita no Blender e modo 3D com Three.js
 
-Correio Natalino
-- 12 modelos oficiais (7 novos com arte própria) + 6 clássicos mantidos,
-  5 composições de texto, formatos paisagem 1200×675 e retrato 1080×1350
-  e ajuste automático do texto sem cortes
-- Entrega em canal, DM ou ambos com chave idempotente por destino: um
-  destino entregue nunca é reenviado; DM fechada nunca vira post no canal
-- Mensagem do Discord em Components V2 (TextDisplay, Separator,
-  MediaGallery e botões Retribuir carinho / Criar minha cartinha),
-  menções restritas ao destinatário, banner opcional do projeto
-- Anonimato também na caixa postal e no botão Retribuir; assinatura não
-  pode imitar outro integrante; dimensões validadas no servidor
-- Revisão antes do envio, resultado por destino com "tentar de novo",
-  caixa postal (enviadas/recebidas) e rascunhos no PostgreSQL
-- Migração incremental e idempotente (colunas, índice único, rascunhos)
-
-Notificações
-- Central no portal usando o mesmo núcleo, lock e cooldown do painel do
-  Discord; só as cinco chaves conhecidas, nunca role_id do cliente
-
-Testes: backend 12/12 (Postgres isolado + mocks), UI 20/20 (API simulada),
-regressão da Fase A 44/44
+- blender/scripts/vila_royal.py gera a vila (8 construções selecionáveis com
+  extras rw_area, árvore, pinheiros instanciados, postes, caminhos), aplica o
+  brasão oficial como textura e o retrato oficial da Bruna na mansão, salva o
+  .blend, renderiza prévias e exporta glTF 2.0
+- GLB otimizado (quantização, WebP, instâncias, sem fundir objetos):
+  1,29 MB → 280 KB, validado sem erros
+- Mundo Royal: botão Vila 3D com Three.js r171 (MIT) carregado sob demanda,
+  controles limitados por mouse/toque e botões, seleção ligada ao mesmo
+  painel do mapa 2D, DPR limitado, render sob demanda, descarte de GPU ao
+  sair, fallback 2D em perda de contexto, falha do modelo ou sem WebGL
+- Testes: 3D 12/12; regressão A 44/44, B 20/20, backend 12/12
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_019okv7h7EoeuQbb8faPfvSN
