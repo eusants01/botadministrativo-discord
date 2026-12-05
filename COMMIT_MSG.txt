@@ -1,0 +1,17 @@
+feat(portal): Fase A do Royal Christmas World
+
+- Loader "Portal de Inverno": progresso real, botão Pular, 1x por sessão,
+  saída garantida sem JS/rede (head 5 s, CSS 8 s) e versão leve no celular
+- Navegação por áreas com deep links, aliases antigos e voltar/avançar;
+  menus agrupados acessíveis no desktop e barra compacta no celular
+- Área Mundo Royal: mapa 2D da vila (SVG próprio) + lista de destinos
+- Home: novo título/CTAs, contagem regressiva removida, novidades reais
+  do mural/eventos e estatística real de contribuidores
+- Design system: tokens da nova paleta e 17 ícones (SVG, sprite, PNG)
+- Eventos: remove evento fictício do estado vazio; "Ao vivo" → "Recentes"
+- Backend: remove rotas CGEx quebradas (login de não membro dava 500)
+  e impede que /api/royal/membro exponha perfis privados ou suspensos
+- Testes: backend (Postgres isolado + mocks) e e2e Playwright; docs
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019okv7h7EoeuQbb8faPfvSN

@@ -70,36 +70,7 @@
     byId: new Map(), wins: [], seenWins: new Set(),
   };
 
-  /* -------------------------------------------------------------- loader */
-  const loader = (() => {
-    const el = $('#loader'); const arc = $('.loader__arc'); const msg = $('#loader-msg');
-    const lines = ['Acendendo as luzes da casa…', 'Pendurando as meias na lareira…', 'Embrulhando as Lucky Blocks…', 'Separando as cartinhas…', 'Chamando a Família para a ceia…'];
-    let p = 0, i = 0, done = false;
-    const total = 578;
-    const set = (v) => { p = Math.max(p, v); if (arc) arc.style.strokeDashoffset = String(total - total * p); };
-    const rot = setInterval(() => { if (!msg) return; msg.style.opacity = 0; setTimeout(() => { i = (i + 1) % lines.length; msg.textContent = lines[i]; msg.style.opacity = 1; }, 300); }, 1400);
-    const creep = setInterval(() => set(Math.min(.9, p + .04)), 160);
-    function finish() {
-      if (done) return; done = true;
-      clearInterval(creep); set(1);
-      setTimeout(() => {
-        clearInterval(rot);
-        el?.classList.add('is-done');
-        document.body.classList.remove('is-loading');
-        document.body.classList.add('is-ready');
-        setTimeout(() => el?.remove(), 1200);
-      }, 380);
-    }
-    return { set, finish };
-  })();
-
-  const heroImg = $('.hero__slide img');
-  const ready = Promise.all([
-    document.fonts?.ready || Promise.resolve(),
-    heroImg && !heroImg.complete ? new Promise((r) => { heroImg.addEventListener('load', r, { once: true }); heroImg.addEventListener('error', r, { once: true }); }) : null,
-    new Promise((r) => setTimeout(r, reduced ? 0 : 1300)),
-  ]);
-  Promise.race([ready, new Promise((r) => setTimeout(r, 4500))]).then(loader.finish);
+  /* O loader “Portal de Inverno” vive em assets/royal-world/js/royal-world.js. */
 
   /* --------------------------------------------------------------- neve */
   (function snow() {
@@ -199,8 +170,7 @@
 
   /* ----------------------------------------------------------- topbar */
   (function topbar() {
-    const bar = $('#topbar'); const nav = $('#nav'); const pill = $('#nav-pill');
-    const links = $$('[data-nav]', nav);
+    const bar = $('#topbar');
     let lastY = 0;
     const onScroll = () => {
       const y = scrollY;
@@ -211,29 +181,27 @@
     };
     addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-    function movePill(a) {
-      if (!a || !pill) { links.forEach((l) => l.classList.remove('is-active')); if (pill) pill.style.opacity = 0; return; }
-      links.forEach((l) => l.classList.toggle('is-active', l === a));
-      pill.style.opacity = 1; pill.style.width = a.offsetWidth + 'px'; pill.style.transform = `translateX(${a.offsetLeft}px)`;
-    }
-    const map = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
-    const owner = { reino: 'inicio', 'royal-tv': 'galeria', 'meu-perfil': null };
-    const spy = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        const id = e.target.id; const key = id in owner ? owner[id] : id;
-        movePill(key ? map.get(key) : null);
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    $$('main > section[id]').forEach((s) => spy.observe(s));
-    addEventListener('resize', () => movePill($('.is-active', nav)), { passive: true });
+    // O estado ativo da navegação é aplicado pelo roteador (royal-world.js).
 
     // menu do celular
     const sheet = $('#mobile-menu'); const burger = $('#nav-burger');
-    const open = (v) => { sheet.hidden = !v; burger.setAttribute('aria-expanded', String(v)); document.body.classList.toggle('menu-open', v); if (v) $('a', sheet)?.focus(); };
+    let opener = null;
+    const open = (v) => {
+      if (v) opener = document.activeElement;
+      sheet.hidden = !v; burger.setAttribute('aria-expanded', String(v)); document.body.classList.toggle('menu-open', v);
+      if (v) ($('[aria-current="page"]', sheet) || $('a', sheet))?.focus(); else if (opener && opener !== document.body) opener.focus();
+    };
     burger?.addEventListener('click', () => open(sheet.hidden));
     sheet?.addEventListener('click', (e) => { if (e.target === sheet || e.target.closest('[data-close-sheet]') || e.target.closest('a')) open(false); });
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) open(false); });
+    addEventListener('keydown', (e) => {
+      if (sheet.hidden) return;
+      if (e.key === 'Escape') { open(false); return; }
+      if (e.key === 'Tab') { // mantém o foco dentro do menu aberto
+        const f = $$('a,button', sheet); const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
   })();
 
   /* ------------------------------------------------------ hero slides */
@@ -253,7 +221,8 @@
       cap.classList.remove('swap'); void cap.offsetWidth; cap.classList.add('swap');
       schedule(user);
     }
-    function schedule() { clearTimeout(timer); if (!paused && !reduced) timer = setTimeout(() => go(cur + 1), DUR); }
+    function schedule() { clearTimeout(timer); const home = !document.documentElement.dataset.area || document.documentElement.dataset.area === 'inicio'; if (!paused && !reduced && home) timer = setTimeout(() => go(cur + 1), DUR); }
+    addEventListener('rw:area', () => schedule());
     btns.forEach((b, i) => b.addEventListener('click', () => go(i, true)));
     document.addEventListener('visibilitychange', () => { paused = document.hidden; schedule(); });
     // pré-carrega as próximas cenas depois que a página abre
@@ -269,35 +238,6 @@
         imgs.style.transform = `translate3d(0,${y * 0.3}px,0)`;
       }, { passive: true });
     }
-  })();
-
-  /* -------------------------------------------------- contagem natal */
-  (function countdown() {
-    const el = { d: $('#cd-d'), h: $('#cd-h'), m: $('#cd-m'), s: $('#cd-s') };
-    const title = $('#cd-title'); const foot = $('#cd-foot'); const days = $('#stat-days');
-    const brt = (y, mo, d) => new Date(Date.UTC(y, mo - 1, d, 3, 0, 0)); // 00h em Brasília (UTC-3)
-    function target(now) {
-      const y = Number(new Intl.DateTimeFormat('en', { ...tz, year: 'numeric' }).format(now));
-      const xmas = brt(y, 12, 25), xmasEnd = brt(y, 12, 26), ny = brt(y + 1, 1, 1);
-      if (now < xmas) return { at: xmas, title: 'Meia-noite de Natal', foot: '25 de dezembro · 00h (Brasília)' };
-      if (now < xmasEnd) return { at: null, title: 'Feliz Natal, Família!', foot: 'Hoje é dia de comemorar 🎄' };
-      if (now < ny) return { at: ny, title: 'Virada para ' + (y + 1), foot: '1º de janeiro · 00h (Brasília)' };
-      return { at: brt(y, 12, 25), title: 'Meia-noite de Natal', foot: '25 de dezembro · 00h (Brasília)' };
-    }
-    const prev = {};
-    function set(k, v) { const t = String(v).padStart(2, '0'); if (prev[k] !== t) { prev[k] = t; el[k].textContent = t; el[k].classList.remove('tick'); void el[k].offsetWidth; el[k].classList.add('tick'); } }
-    function tick() {
-      const now = new Date(); const t = target(now);
-      title.textContent = t.title; foot.textContent = t.foot;
-      const ms = t.at ? Math.max(0, t.at - now) : 0;
-      const s = Math.floor(ms / 1000);
-      set('d', Math.floor(s / 86400)); set('h', Math.floor(s / 3600) % 24); set('m', Math.floor(s / 60) % 60); set('s', s % 60);
-      const y = Number(new Intl.DateTimeFormat('en', { ...tz, year: 'numeric' }).format(now));
-      let x = brt(y, 12, 25); if (now >= brt(y, 12, 26)) x = brt(y + 1, 12, 25);
-      const dleft = now >= x ? 0 : Math.ceil((x - now) / 86400000);
-      days.textContent = dleft === 0 ? 'É hoje!' : String(dleft);
-    }
-    tick(); setInterval(tick, 1000);
   })();
 
   /* ------------------------------------------------- contador animado */
@@ -872,7 +812,8 @@
         const pa = new Date(a.starts_at) < now, pb = new Date(b.starts_at) < now;
         return pa !== pb ? (pa ? 1 : -1) : (pa ? new Date(b.starts_at) - new Date(a.starts_at) : new Date(a.starts_at) - new Date(b.starts_at));
       }).slice(0, 6);
-      if (!evs.length) throw new Error('vazio');
+      dispatchEvent(new CustomEvent('rw:data', { detail: { kind: 'events', data: d.events || [] } }));
+      if (!evs.length) { box.innerHTML = `<article class="event event--empty" data-reveal><div><h3>Nenhum evento publicado</h3><p>Quando a equipe publicar um evento, ele aparece aqui com data, horário e confirmação de presença.</p><div class="event__foot"><a class="btn btn--ghost btn--sm" href="${INVITE}" target="_blank" rel="noopener"><svg><use href="#i-discord"/></svg><span>Avisos no Discord</span></a></div></div></article>`; reveal(box); return; }
       box.innerHTML = evs.map((ev) => {
         const dt = new Date(ev.starts_at); const past = dt < now;
         const day = dt.toLocaleDateString('pt-BR', { ...tz, day: '2-digit' }); const mon = MONTHS[Number(dt.toLocaleDateString('en', { ...tz, month: 'numeric' })) - 1];
@@ -887,7 +828,8 @@
           </div></article>`;
       }).join('');
     } catch {
-      box.innerHTML = `<article class="event" data-reveal><div class="event__date"><b>25</b><span>dez</span><small>00:00</small></div><div><h3>Ceia de Natal da Família</h3><p>A agenda oficial aparece aqui assim que a equipe publicar os próximos eventos. Enquanto isso, fique de olho no Discord.</p><div class="event__foot"><span class="chip">Em breve</span><a class="btn btn--ghost btn--sm" href="${INVITE}" target="_blank" rel="noopener"><svg><use href="#i-discord"/></svg><span>Avisos no Discord</span></a></div></div></article>`;
+      dispatchEvent(new CustomEvent('rw:data', { detail: { kind: 'events', data: false } }));
+      box.innerHTML = `<article class="event event--empty" data-reveal><div><h3>Eventos indisponíveis agora</h3><p>Não foi possível consultar os eventos publicados. Tente novamente em instantes ou veja os avisos no Discord.</p><div class="event__foot"><a class="btn btn--ghost btn--sm" href="${INVITE}" target="_blank" rel="noopener"><svg><use href="#i-discord"/></svg><span>Avisos no Discord</span></a></div></div></article>`;
     }
     reveal(box);
   }
@@ -903,8 +845,9 @@
     const ul = $('#posts-list');
     try {
       const d = await api('/api/kingdom/posts'); const posts = (d.posts || []).slice(0, 5);
+      dispatchEvent(new CustomEvent('rw:data', { detail: { kind: 'posts', data: posts } }));
       ul.innerHTML = posts.length ? posts.map((p) => `<li><b>${esc(p.title)}</b><p>${esc(p.body)}</p><time datetime="${esc(p.created_at)}">${ago(p.created_at)}</time></li>`).join('') : '<li class="muted">Nenhum aviso no mural agora.</li>';
-    } catch { ul.innerHTML = '<li class="muted">O mural aparece quando o portal estiver conectado.</li>'; }
+    } catch { dispatchEvent(new CustomEvent('rw:data', { detail: { kind: 'posts', data: false } })); ul.innerHTML = '<li class="muted">O mural aparece quando o portal estiver conectado.</li>'; }
   }
   async function loadBirthdays() {
     const ul = $('#bdays-list');
@@ -1171,7 +1114,7 @@
       const seen = new Set(); state.staffFlat = [];
       (d.staff || []).forEach((g) => (g.pessoas || []).forEach((p) => { if (seen.has(p.id)) return; seen.add(p.id); state.staffFlat.push({ ...p, role: g.nome, key: 's:' + p.id }); }));
       [...state.members, ...state.contribs, ...(d.influencers || []), ...(d.staff || []).flatMap((g) => g.pessoas || []), ...(d.apoio || []).flatMap((g) => g.pessoas || [])].forEach((m) => { if (!state.byId.has(m.id)) state.byId.set(m.id, m); else if (m.perfil) state.byId.get(m.id).perfil = m.perfil; });
-      countTo($('#stat-members'), state.members.length); countTo($('#stat-staff'), seen.size);
+      countTo($('#stat-members'), state.members.length); countTo($('#stat-staff'), seen.size); if (d.online) countTo($('#stat-contrib'), state.contribs.length);
       $('#n-staff').textContent = seen.size || ''; $('#n-oficiais').textContent = state.members.length || ''; $('#n-contribuidores').textContent = state.contribs.length || '';
       $('#members-note').textContent = d.online ? `Sincronizado com ${d.guild || 'o Discord'}` : (d.error || 'Discord indisponível no momento.');
       renderPerks(d.beneficios); renderStaff(d.online ? d.staff : null, d.apoio);
@@ -1194,17 +1137,10 @@
     const c = await loadContent();
     if (!state.members.length) { state.members = (c.integrantes || []).map((m, i) => ({ nome: m.nome, descricao: m.descricao, key: 'e:' + i })); if (!state.staffFlat.length) { state.tab = 'oficiais'; $$('.cast-tab').forEach((x) => { const on = x.dataset.tab === 'oficiais'; x.classList.toggle('is-active', on); x.setAttribute('aria-selected', String(on)); }); $('#cast-glider').style.transform = 'translateX(100%)'; } }
     $('#stat-members').textContent = state.members.length ? String(state.members.length) : '—';
-    $('#stat-staff').textContent = '—';
+    $('#stat-staff').textContent = '—'; const sc = $('#stat-contrib'); if (sc) sc.textContent = '—';
   }
 
-  // permalinks de perfil (/membro/slug) e endereços antigos
-  const ALIASES = { personagens: 'membros', talentos: 'membros', 'amigo-secreto': 'cartoes', advento: 'eventos', arvore: 'inicio', jogos: 'inicio', comunidade: 'membros', familia: 'membros', 'vila-de-natal': 'eventos' };
-  function handleHash() {
-    const h = location.hash.slice(1);
-    if (ALIASES[h]) { const t = document.getElementById(ALIASES[h]); if (t) { history.replaceState(null, '', '#' + ALIASES[h]); t.scrollIntoView(); } }
-  }
-  addEventListener('hashchange', handleHash);
-
+  // Endereços antigos e deep links: roteador em royal-world.js.
   (async function boot() {
     loadContent().then((c) => renderTV(c.videos));
     api('/api/royal/oauth-status').then((s) => { state.oauthReady = !!s.ready; if (!s.ready) $('#oauth-note').textContent = 'O login pelo Discord está em manutenção. Volte daqui a pouco.'; }).catch(() => {});
@@ -1213,7 +1149,6 @@
     loadLucky(); loadEvents(); loadPosts(); loadBirthdays();
     const slug = (location.pathname.match(/^\/membro\/([\w-]{1,64})\/?$/) || [])[1];
     if (slug) openProfile(slug);
-    handleHash();
   })();
 
   /* ------------------------------------------------------ micro-efeitos */

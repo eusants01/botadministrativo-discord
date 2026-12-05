@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0812" />
+  <meta name="theme-color" content="#0C111C" />
   <title>Família ROYAL · Natal 2026</title>
   <meta name="description" content="Uma família, muitas histórias. Viva o Natal da Família ROYAL: lucky blocks, cartinhas, eventos e a casa inteira iluminada." />
   <meta property="og:title" content="Família ROYAL · Natal 2026" />
@@ -11,14 +11,27 @@
   <meta property="og:image" content="/assets/royal-christmas/familia.webp" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
+  <script>
+    /* Antes da pintura: marca JS ativo e pula a introdução já vista nesta sessão.
+       Fica antes dos estilos para o relógio começar já na leitura do HTML:
+       se o script principal falhar ou a rede travar, a tela de abertura sai em 5 s. */
+    (function () {
+      var d = document.documentElement; d.classList.add('rw-js');
+      try { if (sessionStorage.getItem('rw:intro') === '1') d.classList.add('rw-intro-seen'); } catch (e) {}
+      setTimeout(function () { d.classList.add('rw-loader-timeout'); if (document.body) document.body.classList.remove('rw-locked'); }, 5000);
+    })();
+  </script>
   <link rel="icon" href="/assets/royal26/img/favicon.png" type="image/png" />
   <link rel="preload" href="/assets/royal26/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/royal26/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/royal26/img/hero-familia.webp" as="image" />
-  <link rel="stylesheet" href="/assets/royal26/royal26.css?v=2026.12.04" />
-  <script defer src="/assets/royal26/royal26.js?v=2026.12.04"></script>
+  <link rel="stylesheet" href="/assets/royal26/royal26.css?v=2026.12.05" />
+  <link rel="stylesheet" href="/assets/royal-world/css/royal-world.css?v=2026.12.05" />
+  <script defer src="/assets/royal-world/js/royal-world.js?v=2026.12.05"></script>
+  <script defer src="/assets/royal26/royal26.js?v=2026.12.05"></script>
 </head>
-<body class="is-loading">
+<body>
+  <a class="rw-skip" href="#conteudo">Pular para o conteúdo</a>
   <!-- Ícones de interface (traço fino, desenhados para o portal) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
@@ -48,19 +61,27 @@
     <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m16 10 4 4m0-4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <!-- ROYAL CHRISTMAS WORLD: gerados por ferramentas/royal_icons.py -->
+    <symbol id="rw-inicio" viewBox="0 0 24 24"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M3.5 11.2 12 4.2l8.5 7"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/><path d="M15.6 6.6V4.3h2.2v4.1"/></g><g fill="var(--ic-accent,currentColor)"><circle cx="12" cy="10.6" r="1.4"/></g></symbol><symbol id="rw-mundo" viewBox="0 0 24 24"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M3.5 6.6 8.7 4.6l6.6 2.4 5.2-2v13.4l-5.2 2-6.6-2.4-5.2 2z"/><path d="M8.7 4.6v13.4M15.3 7v13.4"/></g><g fill="var(--ic-accent,currentColor)"><path d="m12 8.2.9 1.9 2 .3-1.5 1.4.4 2L12 12.8l-1.8 1 .4-2-1.5-1.4 2-.3z"/></g></symbol><symbol id="rw-familia" viewBox="0 0 24 24"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><circle cx="8.3" cy="10.3" r="2.6"/><circle cx="15.7" cy="10.3" r="2.6"/><path d="M3.6 19.6c.6-2.9 2.4-4.4 4.7-4.4 1.5 0 2.8.6 3.7 1.8.9-1.2 2.2-1.8 3.7-1.8 2.3 0 4.1 1.5 4.7 4.4"/></g><g fill="var(--ic-accent,currentColor)"><path d="m9.6 6.2 1-2.3 1.4 1.4 1.4-1.4 1 2.3z"/></g></symbol><symbol id="rw-lucky" viewBox="0 0 24 24"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M12 3.4 19.8 7.6v8.8L12 20.6l-7.8-4.2V7.6z"/><path d="M4.2 7.6 12 11.8l7.8-4.2M12 11.8v8.8"/><path d="M8.1 5.5 15.9 9.7"/></g><g fill="var(--ic-accent,currentColor)"><path d="M15.3 13.2c0-.9.7-1.6 1.5-1.6s1.4.6 1.4 1.4c0 1-1.4 1.2-1.4 2.2" stroke-width="1.3" fill="none" stroke="var(--ic-accent,currentColor)"/><circle cx="16.8" cy="16.6" r=".75"/></g></symbol><symbol id="rw-correio" viewBox="0 0 24 24"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><rect x="3.4" y="5.8" width="17.2" height="12.4" rx="2.2"/><path d="m3.9 7 8.1 6.2L20.1 7"/></g><g fill="var(--ic-accent,currentColor)"><circle cx="12" cy="13.6" r="2.3"/></g></symbol><symbol id="rw-eventos" viewBox="0 0 24 24"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M4 7h16v3.1a1.9 1.9 0 0 0 0 3.8V17H4v-3.1a1.9 1.9 0 0 0 0-3.8z"/><path d="M15 7.4v1.4M15 11.3v1.4M15 15.2v1.4"/></g><g fill="var(--ic-accent,currentColor)"><path d="m9.4 9 .9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></g></symbol><symbol id="rw-arvore" viewBox="0 0 24 24"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M12 4.6 16.6 10h-2.4l3.9 5H15l2.9 3.8H6.1L9 15H5.9l3.9-5H7.4z"/><path d="M12 18.8v2.4"/></g><g fill="var(--ic-accent,currentColor)"><path d="m12 1.6.7 1.4 1.5.2-1.1 1 .3 1.5L12 5l-1.4.7.3-1.5-1.1-1 1.5-.2z"/></g></symbol><symbol id="rw-jogos" viewBox="0 0 24 24"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M7.2 7.8h9.6a4.2 4.2 0 0 1 4.1 4.6l-.4 3.6a2.5 2.5 0 0 1-4.5 1.3l-1.4-2.1H9.4L8 17.3a2.5 2.5 0 0 1-4.5-1.3l-.4-3.6a4.2 4.2 0 0 1 4.1-4.6z"/><path d="M7.6 10.6v3.4M5.9 12.3h3.4"/></g><g fill="var(--ic-accent,currentColor)"><circle cx="15.6" cy="11.4" r="1.05"/><circle cx="17.6" cy="13.4" r="1.05"/></g></symbol><symbol id="rw-royal-tv" viewBox="0 0 24 24"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><rect x="3.4" y="7.4" width="17.2" height="12" rx="2.6"/><path d="m8.6 3.4 3.4 4 3.4-4"/></g><g fill="var(--ic-accent,currentColor)"><path d="M10.4 10.9v5l4.2-2.5z"/></g></symbol><symbol id="rw-galeria" viewBox="0 0 24 24"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2"/><path d="m6.6 16.4 3.9-4.4 2.9 2.9 1.9-1.9 2.4 3.4"/></g><g fill="var(--ic-accent,currentColor)"><circle cx="15.6" cy="8.9" r="1.7"/></g></symbol><symbol id="rw-colecao" viewBox="0 0 24 24"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><circle cx="12" cy="14.2" r="6.4"/><path d="M10.6 5.4h2.8v2.4h-2.8zM12 5.4V3.6"/><path d="M5.8 12.9c2.1 1.3 4.1 1.3 6.2 0s4.1-1.3 6.2 0"/></g><g fill="var(--ic-accent,currentColor)"><path d="m12 14.6.7 1.3 1.4.2-1 1 .2 1.4-1.3-.7-1.3.7.2-1.4-1-1 1.4-.2z"/></g></symbol><symbol id="rw-equipe" viewBox="0 0 24 24"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="m12 3.4 7.2 2.6v5.6c0 4.5-3 7.7-7.2 9.1-4.2-1.4-7.2-4.6-7.2-9.1V6z"/></g><g fill="var(--ic-accent,currentColor)"><path d="m8.4 14.2 1-3.9 2.6 2.1 2.6-2.1 1 3.9z"/></g></symbol><symbol id="rw-perfil" viewBox="0 0 24 24"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><circle cx="12" cy="9.3" r="3.3"/><path d="M5.8 19.6c.9-3.1 3.3-4.8 6.2-4.8s5.3 1.7 6.2 4.8"/></g><g fill="var(--ic-accent,currentColor)"><path d="m18.6 3.2.6 1.3 1.4.2-1 1 .2 1.4-1.2-.7-1.3.7.3-1.4-1-1 1.4-.2z"/></g></symbol><symbol id="rw-notificacoes" viewBox="0 0 24 24"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><path d="M6.2 16.4v-5.1a5.8 5.8 0 0 1 11.6 0v5.1l1.6 2H4.6z"/><path d="M10 20.6a2.2 2.2 0 0 0 4 0"/></g><g fill="var(--ic-accent,currentColor)"><circle cx="17.6" cy="5.6" r="2.2"/></g></symbol><symbol id="rw-radio" viewBox="0 0 24 24"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><rect x="3.4" y="8.4" width="17.2" height="11.2" rx="2.4"/><path d="m6.6 8.4 9.6-4.6"/><circle cx="9.2" cy="14" r="2.8"/></g><g fill="var(--ic-accent,currentColor)"><path d="M14.6 12.4h3.4v1.2h-3.4zM14.6 15h3.4v1.2h-3.4z"/></g></symbol><symbol id="rw-configuracoes" viewBox="0 0 24 24"><g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"><circle cx="12" cy="12" r="5.6"/><path d="M12 2.8v3.6M12 17.6v3.6M2.8 12h3.6M17.6 12h3.6M5.5 5.5l2.5 2.5M16 16l2.5 2.5M5.5 18.5 8 16M16 8l2.5-2.5"/></g><g fill="var(--ic-accent,currentColor)"><circle cx="12" cy="12" r="2.3"/></g></symbol><symbol id="rw-discord" viewBox="0 0 24 24"><g fill="currentColor"><path d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.4 15.4 0 0 0-5.4 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C2.1 9.2 1.4 13 1.7 16.8a16.7 16.7 0 0 0 5 2.5l1.1-1.7c-.6-.2-1.2-.5-1.7-.8l.4-.3a11.9 11.9 0 0 0 11 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.4-4.4-.7-8.2-3-11.5ZM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></g></symbol>
+    <symbol id="i-caret" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
   </svg>
 
-  <!-- Tela de carregamento -->
-  <div class="loader" id="loader" role="status" aria-live="polite">
-    <div class="loader__glow" aria-hidden="true"></div>
-    <div class="loader__crest">
-      <svg class="loader__ring" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92"/><circle class="loader__arc" cx="100" cy="100" r="92"/></svg>
-      <img src="/assets/royal26/img/crest-natal.webp" alt="" width="150" height="160" />
+  <!-- Tela de carregamento: Portal de Inverno (sai sozinha mesmo sem JS) -->
+  <div class="rw-loader" id="loader">
+    <div class="rw-loader__sky" aria-hidden="true"></div>
+    <div class="rw-loader__sparks" aria-hidden="true"></div>
+    <div class="rw-loader__stage">
+      <div class="rw-loader__crest">
+        <svg class="rw-loader__ring" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92"/><circle class="rw-arc" cx="100" cy="100" r="92"/></svg>
+        <img src="/assets/royal26/img/crest-natal.webp" alt="" width="140" height="150" />
+      </div>
+      <p class="rw-loader__script" aria-hidden="true">Família</p>
+      <p class="rw-loader__title" aria-hidden="true">ROYAL</p>
+      <p class="rw-loader__msg" id="loader-msg" role="status">Acendendo as luzes da Royal…</p>
     </div>
-    <p class="loader__script">Família</p>
-    <p class="loader__title">ROYAL</p>
-    <p class="loader__msg" id="loader-msg">Acendendo as luzes da casa…</p>
+    <div class="rw-loader__doors" aria-hidden="true"><span></span><span></span></div>
+    <button class="rw-loader__skip" type="button">Pular introdução</button>
   </div>
 
   <canvas class="snow" id="snow" aria-hidden="true"></canvas>
@@ -73,15 +94,21 @@
       <span class="brand__text"><b>Família <i>ROYAL</i></b><small>Natal 2026</small></span>
     </a>
 
-    <nav class="nav" id="nav" aria-label="Seções do portal">
-      <span class="nav__pill" id="nav-pill" aria-hidden="true"></span>
-      <a href="#inicio" data-nav>Início</a>
-      <a href="#membros" data-nav>Família</a>
-      <a href="#lucky" data-nav>Lucky</a>
-      <a href="#cartoes" data-nav>Correio</a>
-      <a href="#eventos" data-nav>Agenda</a>
-      <a href="#galeria" data-nav>Galeria</a>
-      <a href="#equipe" data-nav>Equipe</a>
+    <nav class="rw-nav" id="nav" aria-label="Áreas do portal">
+      <div class="rw-nav__item"><a class="rw-nav__link" href="#inicio" data-rw-link="inicio"><svg class="rw-ic" aria-hidden="true"><use href="#rw-inicio"/></svg>Início</a></div>
+      <div class="rw-nav__item"><a class="rw-nav__link" href="#mundo" data-rw-link="mundo"><svg class="rw-ic" aria-hidden="true"><use href="#rw-mundo"/></svg>Mundo</a></div>
+      <div class="rw-nav__item">
+        <button class="rw-nav__link" type="button" data-rw-group="familia" aria-expanded="false" aria-controls="rw-drop-familia"><svg class="rw-ic" aria-hidden="true"><use href="#rw-familia"/></svg>Família<svg class="rw-nav__caret" aria-hidden="true"><use href="#i-caret"/></svg></button>
+        <div class="rw-drop" id="rw-drop-familia" hidden><a href="#membros" data-rw-link="membros"><svg class="rw-ic" aria-hidden="true"><use href="#rw-familia"/></svg><b>Família</b><small>Quem está na casa</small></a><a href="#equipe" data-rw-link="equipe"><svg class="rw-ic" aria-hidden="true"><use href="#rw-equipe"/></svg><b>Equipe</b><small>O Conselho Royal</small></a><a href="#meu-perfil" data-rw-link="meu-perfil"><svg class="rw-ic" aria-hidden="true"><use href="#rw-perfil"/></svg><b>Meu perfil</b><small>Sua vitrine na Família</small></a></div>
+      </div>
+      <div class="rw-nav__item">
+        <button class="rw-nav__link" type="button" data-rw-group="temporada" aria-expanded="false" aria-controls="rw-drop-temporada"><svg class="rw-ic" aria-hidden="true"><use href="#rw-correio"/></svg>Temporada<svg class="rw-nav__caret" aria-hidden="true"><use href="#i-caret"/></svg></button>
+        <div class="rw-drop" id="rw-drop-temporada" hidden><a href="#cartoes" data-rw-link="cartoes"><svg class="rw-ic" aria-hidden="true"><use href="#rw-correio"/></svg><b>Correio</b><small>Cartinhas para a Família</small></a><a href="#lucky" data-rw-link="lucky"><svg class="rw-ic" aria-hidden="true"><use href="#rw-lucky"/></svg><b>Lucky Blocks</b><small>Conquistas da câmara dos tesouros</small></a><a href="#eventos" data-rw-link="eventos"><svg class="rw-ic" aria-hidden="true"><use href="#rw-eventos"/></svg><b>Eventos</b><small>O que acontece na praça</small></a></div>
+      </div>
+      <div class="rw-nav__item">
+        <button class="rw-nav__link" type="button" data-rw-group="memorias" aria-expanded="false" aria-controls="rw-drop-memorias"><svg class="rw-ic" aria-hidden="true"><use href="#rw-galeria"/></svg>Memórias<svg class="rw-nav__caret" aria-hidden="true"><use href="#i-caret"/></svg></button>
+        <div class="rw-drop" id="rw-drop-memorias" hidden><a href="#galeria" data-rw-link="galeria"><svg class="rw-ic" aria-hidden="true"><use href="#rw-galeria"/></svg><b>Galeria</b><small>Artes e memórias da temporada</small></a><a href="#royal-tv" data-rw-link="royal-tv"><svg class="rw-ic" aria-hidden="true"><use href="#rw-royal-tv"/></svg><b>Royal TV</b><small>Vídeos e bastidores</small></a></div>
+      </div>
     </nav>
 
     <div class="topbar__actions">
@@ -99,29 +126,32 @@
   </header>
 
   <!-- Menu do celular -->
-  <div class="sheet" id="mobile-menu" hidden>
+  <div class="sheet" id="mobile-menu" role="dialog" aria-modal="true" aria-labelledby="rw-sheet-title" hidden>
     <div class="sheet__panel">
       <div class="sheet__head">
-        <span class="eyebrow">Navegar pela casa</span>
+        <span class="eyebrow" id="rw-sheet-title">Todas as áreas</span>
         <button class="icon-btn" type="button" data-close-sheet aria-label="Fechar menu"><svg><use href="#i-close"/></svg></button>
       </div>
-      <div class="sheet__grid">
-        <a href="#inicio"><img src="/assets/royal26/img/ic2-inicio.webp" alt="" />Início</a>
-        <a href="#membros"><img src="/assets/royal26/img/ic2-membros.webp" alt="" />Família</a>
-        <a href="#lucky"><img src="/assets/royal26/img/ic2-lucky.webp" alt="" />Lucky</a>
-        <a href="#cartoes"><img src="/assets/royal26/img/ic2-cartoes.webp" alt="" />Correio</a>
-        <a href="#eventos"><img src="/assets/royal26/img/ic2-eventos.webp" alt="" />Agenda</a>
-        <a href="#royal-tv"><img src="/assets/royal26/img/ic2-royal-tv.webp" alt="" />Royal TV</a>
-        <a href="#galeria"><img src="/assets/royal26/img/ic2-galeria.webp" alt="" />Galeria</a>
-        <a href="#equipe"><img src="/assets/royal26/img/ic2-equipe.webp" alt="" />Equipe</a>
-        <a href="#meu-perfil"><img src="/assets/royal26/img/ic2-meu-perfil.webp" alt="" />Meu perfil</a>
-      </div>
+      <nav aria-label="Todas as áreas">
+        <section class="rw-sheet-group"><h3>Casa</h3><div class="rw-sheet-grid"><a href="#inicio" data-rw-link="inicio"><svg class="rw-ic" aria-hidden="true"><use href="#rw-inicio"/></svg>Início</a><a href="#mundo" data-rw-link="mundo"><svg class="rw-ic" aria-hidden="true"><use href="#rw-mundo"/></svg>Mundo Royal</a><a href="#meu-perfil" data-rw-link="meu-perfil"><svg class="rw-ic" aria-hidden="true"><use href="#rw-perfil"/></svg>Meu perfil</a></div></section>
+        <section class="rw-sheet-group"><h3>Família</h3><div class="rw-sheet-grid"><a href="#membros" data-rw-link="membros"><svg class="rw-ic" aria-hidden="true"><use href="#rw-familia"/></svg>Família</a><a href="#equipe" data-rw-link="equipe"><svg class="rw-ic" aria-hidden="true"><use href="#rw-equipe"/></svg>Equipe</a></div></section>
+        <section class="rw-sheet-group"><h3>Temporada</h3><div class="rw-sheet-grid"><a href="#cartoes" data-rw-link="cartoes"><svg class="rw-ic" aria-hidden="true"><use href="#rw-correio"/></svg>Correio</a><a href="#lucky" data-rw-link="lucky"><svg class="rw-ic" aria-hidden="true"><use href="#rw-lucky"/></svg>Lucky Blocks</a><a href="#eventos" data-rw-link="eventos"><svg class="rw-ic" aria-hidden="true"><use href="#rw-eventos"/></svg>Eventos</a></div></section>
+        <section class="rw-sheet-group"><h3>Memórias</h3><div class="rw-sheet-grid"><a href="#galeria" data-rw-link="galeria"><svg class="rw-ic" aria-hidden="true"><use href="#rw-galeria"/></svg>Galeria</a><a href="#royal-tv" data-rw-link="royal-tv"><svg class="rw-ic" aria-hidden="true"><use href="#rw-royal-tv"/></svg>Royal TV</a><a href="https://discord.gg/EfRaFAXgHb" target="_blank" rel="noopener"><svg class="rw-ic" aria-hidden="true"><use href="#rw-discord"/></svg>Discord</a></div></section>
+      </nav>
     </div>
   </div>
 
-  <main id="conteudo">
+  <nav class="rw-bottom" aria-label="Navegação rápida">
+    <a href="#inicio" data-rw-link="inicio"><svg class="rw-ic" aria-hidden="true"><use href="#rw-inicio"/></svg>Início</a>
+    <a href="#mundo" data-rw-link="mundo"><svg class="rw-ic" aria-hidden="true"><use href="#rw-mundo"/></svg>Mundo</a>
+    <a href="#membros" data-rw-link="membros"><svg class="rw-ic" aria-hidden="true"><use href="#rw-familia"/></svg>Família</a>
+    <a href="#cartoes" data-rw-link="cartoes"><svg class="rw-ic" aria-hidden="true"><use href="#rw-correio"/></svg>Correio</a>
+    <button type="button" id="rw-more" aria-controls="mobile-menu"><svg class="rw-ic" aria-hidden="true"><use href="#i-menu"/></svg>Mais</button>
+  </nav>
+
+  <main id="conteudo" tabindex="-1">
     <!-- ============ HERO ============ -->
-    <section class="hero" id="inicio" aria-label="Boas-vindas">
+    <section class="hero" id="inicio" aria-label="Boas-vindas" data-area="inicio">
       <div class="hero__slides" id="hero-slides">
         <figure class="hero__slide is-active" data-caption="Retrato de inverno" data-sub="A casa inteira reunida"><img src="/assets/royal26/img/hero-familia.webp" alt="" fetchpriority="high" /></figure>
         <figure class="hero__slide" data-caption="Noite das Lucky Blocks" data-sub="Presentes com surpresa"><img src="/assets/royal26/img/hero-lucky.webp" alt="" loading="lazy" /></figure>
@@ -133,40 +163,37 @@
 
       <div class="hero__inner wrap">
         <div class="hero__copy">
-          <p class="eyebrow eyebrow--line" data-reveal>Celebre <i>·</i> Conviva <i>·</i> Brilhe</p>
+          <p class="eyebrow eyebrow--line" data-reveal>Royal Christmas World</p>
           <h1 class="hero__title">
-            <span class="split" data-split>Um Natal digno</span>
-            <span class="split" data-split>de <em class="gold-text">realeza.</em></span>
+            <span class="split" data-split>Uma família.</span>
+            <span class="split" data-split>Mil histórias.</span>
+            <span class="split" data-split>Um Natal <em class="gold-text">inesquecível.</em></span>
           </h1>
-          <p class="hero__lead" data-reveal>A lareira está acesa e a casa ROYAL abriu as portas para a temporada mais bonita do ano. Troque cartinhas, abra Lucky Blocks, marque presença nos eventos e deixe sua marca na Família.</p>
+          <p class="hero__lead" data-reveal>As portas da nossa casa estão abertas. Explore o mundo da Royal, compartilhe momentos e viva uma temporada construída por todos nós.</p>
           <div class="hero__cta" data-reveal>
-            <a class="btn btn--gold magnetic" id="hero-join" href="https://discord.gg/EfRaFAXgHb" target="_blank" rel="noopener">
-              <span>Entrar na Família</span><svg><use href="#i-arrow"/></svg>
+            <a class="btn btn--gold magnetic" href="#membros">
+              <span>Explorar a Família</span><svg><use href="#i-arrow"/></svg>
             </a>
             <a class="btn-play" href="#cartoes">
               <span class="btn-play__ring"><svg><use href="#i-send"/></svg></span>
-              <span><b>Escrever cartinha</b><small>Correio Natalino</small></span>
+              <span><b>Correio Natalino</b><small>Escrever uma cartinha</small></span>
             </a>
+          </div>
+          <div class="rw-cta-row" data-reveal>
+            <a class="btn btn--ghost" href="#mundo"><svg class="rw-ic" aria-hidden="true"><use href="#rw-mundo"/></svg><span>Mundo Royal</span></a>
+            <a class="btn btn--ghost" id="hero-join" href="https://discord.gg/EfRaFAXgHb" target="_blank" rel="noopener"><svg><use href="#i-discord"/></svg><span>Entrar no Discord</span></a>
           </div>
           <dl class="hero__stats" data-reveal>
             <div><dt>Membros oficiais</dt><dd><span id="stat-members" data-count>—</span></dd></div>
             <div><dt>Na equipe</dt><dd><span id="stat-staff" data-count>—</span></dd></div>
-            <div><dt>Dias para o Natal</dt><dd><span id="stat-days">—</span></dd></div>
+            <div><dt>Contribuidores</dt><dd><span id="stat-contrib" data-count>—</span></dd></div>
           </dl>
         </div>
 
-        <aside class="countdown glass" id="countdown" aria-label="Contagem regressiva para o Natal" data-reveal>
-          <div class="countdown__top">
-            <img src="/assets/royal26/img/ic2-arvore.webp" alt="" />
-            <div><span class="eyebrow">Contagem regressiva</span><b id="cd-title">Noite de Natal</b></div>
-          </div>
-          <div class="countdown__grid">
-            <div><span id="cd-d">00</span><small>dias</small></div>
-            <div><span id="cd-h">00</span><small>horas</small></div>
-            <div><span id="cd-m">00</span><small>min</small></div>
-            <div><span id="cd-s">00</span><small>seg</small></div>
-          </div>
-          <p class="countdown__foot" id="cd-foot">24 de dezembro, 00h · horário de Brasília</p>
+        <aside class="rw-highlights glass" aria-labelledby="rw-hl-title" data-reveal>
+          <h2 id="rw-hl-title"><svg class="rw-ic" aria-hidden="true"><use href="#rw-notificacoes"/></svg>Novidades da casa</h2>
+          <ul id="rw-highlights-list" aria-live="polite"><li class="rw-empty">Buscando o mural e os próximos eventos…</li></ul>
+          <a class="rw-more" href="#eventos">Ver eventos <svg><use href="#i-arrow"/></svg></a>
         </aside>
       </div>
 
@@ -179,13 +206,13 @@
     </section>
 
     <!-- Faixa ao vivo das Lucky Blocks -->
-    <div class="ticker" aria-label="Conquistas recentes nas Lucky Blocks">
-      <span class="ticker__label"><i class="live-dot"></i>Ao vivo</span>
+    <div class="ticker" aria-label="Conquistas recentes nas Lucky Blocks" data-area="inicio">
+      <span class="ticker__label"><i class="live-dot"></i>Recentes</span>
       <div class="ticker__track"><div class="ticker__move" id="ticker-move"></div></div>
     </div>
 
     <!-- ============ O REINO ============ -->
-    <section class="section reino" id="reino">
+    <section class="section reino" id="reino" data-area="inicio">
       <div class="wrap reino__grid">
         <div class="reino__crest" data-reveal="zoom">
           <div class="halo" aria-hidden="true"></div>
@@ -201,10 +228,11 @@
       </div>
 
       <div class="wrap explore" data-reveal>
+        <a class="explore__item" href="#mundo"><img src="/assets/royal26/img/ic2-natal.webp" alt="" /><b>Mundo Royal</b><span>O mapa da vila</span></a>
         <a class="explore__item" href="#membros"><img src="/assets/royal26/img/ic2-membros.webp" alt="" /><b>Família</b><span>Quem está na casa</span></a>
         <a class="explore__item" href="#lucky"><img src="/assets/royal26/img/ic2-lucky.webp" alt="" /><b>Lucky Blocks</b><span>Sorte de Natal</span></a>
         <a class="explore__item" href="#cartoes"><img src="/assets/royal26/img/ic2-cartoes.webp" alt="" /><b>Correio</b><span>Cartinhas no Discord</span></a>
-        <a class="explore__item" href="#eventos"><img src="/assets/royal26/img/ic2-eventos.webp" alt="" /><b>Agenda</b><span>Eventos e mural</span></a>
+        <a class="explore__item" href="#eventos"><img src="/assets/royal26/img/ic2-eventos.webp" alt="" /><b>Eventos</b><span>Eventos e mural</span></a>
         <a class="explore__item" href="#royal-tv"><img src="/assets/royal26/img/ic2-royal-tv.webp" alt="" /><b>Royal TV</b><span>Vídeos da casa</span></a>
         <a class="explore__item" href="#galeria"><img src="/assets/royal26/img/ic2-galeria.webp" alt="" /><b>Galeria</b><span>Artes da temporada</span></a>
         <a class="explore__item" href="#equipe"><img src="/assets/royal26/img/ic2-equipe.webp" alt="" /><b>Equipe</b><span>Quem cuida de tudo</span></a>
@@ -212,8 +240,41 @@
       </div>
     </section>
 
+    <!-- ============ MUNDO ROYAL ============ -->
+    <section class="section rw-world" id="mundo" data-area="mundo">
+      <div class="wrap">
+        <header class="section__head">
+          <div>
+            <p class="eyebrow eyebrow--line">Mundo Royal</p>
+            <h2 class="title">A vila de inverno da <em class="gold-text">Família</em>.</h2>
+          </div>
+          <p class="lead">Cada construção leva a um lugar do portal. Escolha uma no mapa ou use a lista de destinos logo abaixo.</p>
+        </header>
+        <div class="rw-world__grid">
+          <div class="rw-map" id="rw-map"><!-- rw:mapa:inicio --><svg viewBox="0 0 1000 600" role="group" aria-labelledby="rw-map-title" focusable="false"><title id="rw-map-title">Mapa ilustrado da vila de inverno Royal</title><defs><linearGradient id="rw-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C111C"/><stop offset="1" stop-color="#1d2c44"/></linearGradient><radialGradient id="rw-glow"><stop offset="0" stop-color="#ffd88a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd88a" stop-opacity="0"/></radialGradient></defs><rect width="1000" height="600" fill="url(#rw-sky)"/><circle cx="765" cy="51" r="1.3" fill="#fff" opacity="0.42"/><circle cx="615" cy="139" r="0.8" fill="#fff" opacity="0.38"/><circle cx="973" cy="122" r="0.8" fill="#fff" opacity="0.74"/><circle cx="638" cy="128" r="0.8" fill="#fff" opacity="0.68"/><circle cx="976" cy="62" r="1.3" fill="#fff" opacity="0.55"/><circle cx="864" cy="51" r="1.3" fill="#fff" opacity="0.88"/><circle cx="29" cy="56" r="0.8" fill="#fff" opacity="0.38"/><circle cx="611" cy="123" r="1" fill="#fff" opacity="0.52"/><circle cx="847" cy="149" r="0.8" fill="#fff" opacity="0.32"/><circle cx="754" cy="75" r="1.3" fill="#fff" opacity="0.62"/><circle cx="521" cy="11" r="1.3" fill="#fff" opacity="0.30"/><circle cx="614" cy="143" r="1" fill="#fff" opacity="0.79"/><circle cx="871" cy="108" r="1" fill="#fff" opacity="0.81"/><circle cx="205" cy="14" r="1" fill="#fff" opacity="0.42"/><circle cx="639" cy="98" r="1" fill="#fff" opacity="0.66"/><circle cx="159" cy="15" r="0.8" fill="#fff" opacity="0.34"/><circle cx="558" cy="140" r="1.3" fill="#fff" opacity="0.77"/><circle cx="48" cy="104" r="0.8" fill="#fff" opacity="0.52"/><circle cx="799" cy="23" r="1.3" fill="#fff" opacity="0.50"/><circle cx="417" cy="11" r="1" fill="#fff" opacity="0.72"/><circle cx="595" cy="19" r="0.8" fill="#fff" opacity="0.51"/><circle cx="691" cy="61" r="0.8" fill="#fff" opacity="0.88"/><circle cx="695" cy="70" r="1" fill="#fff" opacity="0.83"/><circle cx="826" cy="111" r="1" fill="#fff" opacity="0.61"/><circle cx="617" cy="99" r="1.3" fill="#fff" opacity="0.32"/><circle cx="45" cy="38" r="1.3" fill="#fff" opacity="0.30"/><circle cx="114" cy="121" r="0.8" fill="#fff" opacity="0.65"/><circle cx="835" cy="8" r="1.3" fill="#fff" opacity="0.31"/><circle cx="439" cy="12" r="1" fill="#fff" opacity="0.88"/><circle cx="167" cy="16" r="1" fill="#fff" opacity="0.40"/><circle cx="100" cy="17" r="1.3" fill="#fff" opacity="0.82"/><circle cx="901" cy="5" r="1.3" fill="#fff" opacity="0.85"/><circle cx="558" cy="5" r="1" fill="#fff" opacity="0.59"/><circle cx="959" cy="82" r="1.3" fill="#fff" opacity="0.68"/><circle cx="737" cy="101" r="0.8" fill="#fff" opacity="0.36"/><circle cx="988" cy="52" r="1" fill="#fff" opacity="0.44"/><circle cx="239" cy="37" r="1.3" fill="#fff" opacity="0.60"/><circle cx="395" cy="102" r="1.3" fill="#fff" opacity="0.78"/><circle cx="716" cy="20" r="1.3" fill="#fff" opacity="0.85"/><circle cx="67" cy="39" r="1.3" fill="#fff" opacity="0.33"/><circle cx="147" cy="101" r="0.8" fill="#fff" opacity="0.49"/><circle cx="205" cy="71" r="1" fill="#fff" opacity="0.56"/><circle cx="223" cy="127" r="0.8" fill="#fff" opacity="0.30"/><circle cx="935" cy="25" r="0.8" fill="#fff" opacity="0.31"/><circle cx="216" cy="25" r="0.8" fill="#fff" opacity="0.63"/><circle cx="137" cy="9" r="1.3" fill="#fff" opacity="0.88"/><circle cx="745" cy="138" r="0.8" fill="#fff" opacity="0.78"/><circle cx="962" cy="134" r="0.8" fill="#fff" opacity="0.33"/><circle cx="496" cy="137" r="0.8" fill="#fff" opacity="0.55"/><circle cx="754" cy="52" r="1" fill="#fff" opacity="0.40"/><circle cx="60" cy="140" r="0.8" fill="#fff" opacity="0.48"/><circle cx="427" cy="49" r="1.3" fill="#fff" opacity="0.61"/><circle cx="839" cy="149" r="1.3" fill="#fff" opacity="0.60"/><circle cx="990" cy="65" r="1" fill="#fff" opacity="0.84"/><circle cx="299" cy="148" r="1" fill="#fff" opacity="0.77"/><circle cx="853" cy="67" r="1" fill="#fff" opacity="0.87"/><circle cx="58" cy="13" r="1.3" fill="#fff" opacity="0.78"/><circle cx="190" cy="75" r="0.8" fill="#fff" opacity="0.89"/><circle cx="581" cy="64" r="1.3" fill="#fff" opacity="0.73"/><circle cx="710" cy="7" r="1.3" fill="#fff" opacity="0.73"/><circle cx="780" cy="53" r="1" fill="#fff" opacity="0.48"/><circle cx="851" cy="3" r="1.3" fill="#fff" opacity="0.36"/><circle cx="1" cy="15" r="1.3" fill="#fff" opacity="0.84"/><circle cx="610" cy="149" r="0.8" fill="#fff" opacity="0.38"/><circle cx="699" cy="21" r="1.3" fill="#fff" opacity="0.72"/><circle cx="121" cy="123" r="1" fill="#fff" opacity="0.60"/><circle cx="779" cy="48" r="1" fill="#fff" opacity="0.45"/><circle cx="611" cy="66" r="0.8" fill="#fff" opacity="0.68"/><circle cx="503" cy="17" r="1" fill="#fff" opacity="0.79"/><circle cx="227" cy="68" r="0.8" fill="#fff" opacity="0.71"/><circle cx="880" cy="70" r="30" fill="#FFF3DF" opacity=".9"/><circle cx="868" cy="62" r="30" fill="#0f1726"/><path d="M0 220 120 150l110 60 140-90 150 90 120-70 160 80 200-90v470H0z" fill="#8CA8C4" opacity=".22"/><path d="M0 250c160-40 300-50 500-40s340 10 500-20v410H0z" fill="#e6eef5"/><path d="M0 330c200-30 330-10 500-10s300-20 500 10v270H0z" fill="#f4f7fa"/><path d="M165 230C260 300 400 300 500 300s240 0 335-70M500 190v330M265 380c100 60 160 80 235 140M735 380c-100 60-160 80-235 140M140 535c120-30 240-20 360-20s240-10 360 20" fill="none" stroke="#c8d5e2" stroke-width="16" stroke-linecap="round" opacity=".9"/><g transform="translate(500 385)" aria-hidden="true"><path d="M0 -120 34 -70h-16l28 40h-18l30 40h-116l30-40h-18l28-40h-16z" fill="#214D3B"/><path d="M-26 -70h52M-40 -30h80" stroke="#FFF3DF" stroke-width="3" opacity=".6"/><rect x="-7" y="10" width="14" height="16" fill="#5a3622"/><path d="m0 -138 5 10 11 1.6-8 7.7 1.9 11L0 -113l-9.9 5.3 1.9-11-8-7.7 11-1.6z" fill="#DDB66C"/><circle class="rw-win" cx="-14" cy="-78" r="4"/><circle class="rw-win" cx="12" cy="-58" r="4"/><circle class="rw-win" cx="-22" cy="-40" r="4"/><circle class="rw-win" cx="20" cy="-22" r="4"/><circle class="rw-win" cx="-6" cy="-12" r="4"/><circle class="rw-win" cx="30" cy="-6" r="4"/></g><g class="rw-b" role="button" tabindex="0" aria-pressed="false" aria-label="Mansão Royal: A casa onde Bruna recebe a Família. Ponto de partida de toda visita." data-go="inicio" data-place="Mansão Royal" data-desc="A casa onde Bruna recebe a Família. Ponto de partida de toda visita." transform="translate(500 195)"><ellipse class="rw-b__glow" cx="0" cy="-40" rx="126" ry="90" fill="url(#rw-glow)"/><ellipse cx="0" cy="2" rx="92" ry="10" fill="#000" opacity=".22"/><g transform="scale(1.15)"><rect x="-120" y="-70" width="240" height="70" fill="#e9dcc6"/><rect x="-48" y="-118" width="96" height="118" fill="#cbbba2"/><path d="M-132 -68 -96 -104h192l36 36z" fill="#831F35"/><path d="M-60 -116 0 -160l60 44z" fill="#831F35"/><path d="M-132 -68 -96 -104h192l36 36" fill="none" stroke="#FFF3DF" stroke-width="5" stroke-linejoin="round"/><path d="M-60 -116 0 -160l60 44" fill="none" stroke="#FFF3DF" stroke-width="5" stroke-linejoin="round"/><rect x="-16" y="-40" width="32" height="40" rx="14" fill="#5a3622"/><rect class="rw-win" x="-104" y="-52" width="16" height="20" rx="2"/><rect class="rw-win" x="-76" y="-52" width="16" height="20" rx="2"/><rect class="rw-win" x="60" y="-52" width="16" height="20" rx="2"/><rect class="rw-win" x="88" y="-52" width="16" height="20" rx="2"/><rect class="rw-win" x="-30" y="-96" width="14" height="20" rx="2"/><rect class="rw-win" x="16" y="-96" width="14" height="20" rx="2"/><circle cx="0" cy="-130" r="9" fill="#214D3B" stroke="#DDB66C" stroke-width="2"/></g><rect class="rw-b__plate" x="-67" y="12" width="134" height="28" rx="14" fill="#0C111C" stroke="#DDB66C" stroke-width="1.5"/><text class="rw-b__label" x="0" y="31" text-anchor="middle">Mansão Royal</text></g><g class="rw-b" role="button" tabindex="0" aria-pressed="false" aria-label="Agência do Correio: Escreva cartinhas e envie para quem você gosta, no canal ou na DM." data-go="cartoes" data-place="Agência do Correio" data-desc="Escreva cartinhas e envie para quem você gosta, no canal ou na DM." transform="translate(165 205)"><ellipse class="rw-b__glow" cx="0" cy="-40" rx="110" ry="78" fill="url(#rw-glow)"/><ellipse cx="0" cy="2" rx="80" ry="10" fill="#000" opacity=".22"/><g transform="scale(1.0)"><rect x="-52" y="-58" width="104" height="58" fill="#e9dcc6"/><path d="M-62 -56 0 -96l62 40z" fill="#214D3B"/><path d="M-62 -56 0 -96l62 40" fill="none" stroke="#FFF3DF" stroke-width="5" stroke-linejoin="round"/><rect x="-14" y="-34" width="28" height="34" fill="#5a3622"/><rect class="rw-win" x="-42" y="-42" width="18" height="16" rx="2"/><rect class="rw-win" x="24" y="-42" width="18" height="16" rx="2"/><rect x="-17" y="-82" width="34" height="20" rx="3" fill="#FFF3DF"/><path d="m-17 -82 17 11 17-11" fill="none" stroke="#831F35" stroke-width="2"/></g><rect class="rw-b__plate" x="-94" y="12" width="188" height="28" rx="14" fill="#0C111C" stroke="#DDB66C" stroke-width="1.5"/><text class="rw-b__label" x="0" y="31" text-anchor="middle">Agência do Correio</text></g><g class="rw-b" role="button" tabindex="0" aria-pressed="false" aria-label="Câmara dos Tesouros: Conquistas recentes das Lucky Blocks abertas no Discord." data-go="lucky" data-place="Câmara dos Tesouros" data-desc="Conquistas recentes das Lucky Blocks abertas no Discord." transform="translate(835 205)"><ellipse class="rw-b__glow" cx="0" cy="-40" rx="110" ry="78" fill="url(#rw-glow)"/><ellipse cx="0" cy="2" rx="80" ry="10" fill="#000" opacity=".22"/><g transform="scale(1.0)"><rect x="-56" y="-56" width="112" height="56" fill="#cbbba2"/><path d="M-56 -56a56 44 0 0 1 112 0z" fill="#DDB66C"/><path d="M-56 -56a56 44 0 0 1 112 0" fill="none" stroke="#FFF3DF" stroke-width="5"/><rect x="-18" y="-40" width="36" height="40" rx="18" fill="#3a2a12"/><circle cx="0" cy="-22" r="5" fill="#DDB66C"/><rect class="rw-win" x="-44" y="-40" width="14" height="18" rx="2"/><rect class="rw-win" x="30" y="-40" width="14" height="18" rx="2"/><path d="M0 -112v12" stroke="#DDB66C" stroke-width="3"/><path d="m0 -120 4 8h-8z" fill="#DDB66C"/></g><rect class="rw-b__plate" x="-98" y="12" width="197" height="28" rx="14" fill="#0C111C" stroke="#DDB66C" stroke-width="1.5"/><text class="rw-b__label" x="0" y="31" text-anchor="middle">Câmara dos Tesouros</text></g><g class="rw-b" role="button" tabindex="0" aria-pressed="false" aria-label="Salão do Conselho: Quem cuida da organização da Família e de cada cargo." data-go="equipe" data-place="Salão do Conselho" data-desc="Quem cuida da organização da Família e de cada cargo." transform="translate(265 362)"><ellipse class="rw-b__glow" cx="0" cy="-40" rx="110" ry="78" fill="url(#rw-glow)"/><ellipse cx="0" cy="2" rx="80" ry="10" fill="#000" opacity=".22"/><g transform="scale(1.0)"><rect x="-60" y="-54" width="120" height="54" fill="#e9dcc6"/><rect x="-18" y="-112" width="36" height="60" fill="#cbbba2"/><path d="M-24 -110 0 -140l24 30z" fill="#831F35"/><path d="M-68 -52h136l-12 -18h-112z" fill="#831F35"/><path d="M-68 -52h136" stroke="#FFF3DF" stroke-width="4"/><path d="M-24 -110 0 -140l24 30" fill="none" stroke="#FFF3DF" stroke-width="4"/><circle cx="0" cy="-88" r="8" fill="#FFF3DF" stroke="#831F35" stroke-width="2"/><rect class="rw-win" x="-48" y="-40" width="14" height="22" rx="2"/><rect class="rw-win" x="-26" y="-40" width="14" height="22" rx="2"/><rect class="rw-win" x="12" y="-40" width="14" height="22" rx="2"/><rect class="rw-win" x="34" y="-40" width="14" height="22" rx="2"/></g><rect class="rw-b__plate" x="-90" y="12" width="179" height="28" rx="14" fill="#0C111C" stroke="#DDB66C" stroke-width="1.5"/><text class="rw-b__label" x="0" y="31" text-anchor="middle">Salão do Conselho</text></g><g class="rw-b" role="button" tabindex="0" aria-pressed="false" aria-label="Casas da Família: Equipe, membros oficiais e contribuidores, direto do Discord." data-go="membros" data-place="Casas da Família" data-desc="Equipe, membros oficiais e contribuidores, direto do Discord." transform="translate(735 362)"><ellipse class="rw-b__glow" cx="0" cy="-40" rx="110" ry="78" fill="url(#rw-glow)"/><ellipse cx="0" cy="2" rx="80" ry="10" fill="#000" opacity=".22"/><g transform="scale(1.0)"><rect x="-70" y="-44" width="44" height="44" fill="#e9dcc6"/><path d="M-76 -42 -48 -70l28 28z" fill="#831F35"/><path d="M-76 -42 -48 -70l28 28" fill="none" stroke="#FFF3DF" stroke-width="4" stroke-linejoin="round"/><rect x="-55" y="-20" width="14" height="20" fill="#5a3622"/><rect class="rw-win" x="-54" y="-34" width="12" height="12" rx="2"/><rect x="-22" y="-56" width="44" height="56" fill="#e9dcc6"/><path d="M-28 -54 0 -82l28 28z" fill="#214D3B"/><path d="M-28 -54 0 -82l28 28" fill="none" stroke="#FFF3DF" stroke-width="4" stroke-linejoin="round"/><rect x="-7" y="-20" width="14" height="20" fill="#5a3622"/><rect class="rw-win" x="-6" y="-46" width="12" height="12" rx="2"/><rect x="26" y="-44" width="44" height="44" fill="#e9dcc6"/><path d="M20 -42 48 -70l28 28z" fill="#2c4a6e"/><path d="M20 -42 48 -70l28 28" fill="none" stroke="#FFF3DF" stroke-width="4" stroke-linejoin="round"/><rect x="41" y="-20" width="14" height="20" fill="#5a3622"/><rect class="rw-win" x="42" y="-34" width="12" height="12" rx="2"/></g><rect class="rw-b__plate" x="-85" y="12" width="170" height="28" rx="14" fill="#0C111C" stroke="#DDB66C" stroke-width="1.5"/><text class="rw-b__label" x="0" y="31" text-anchor="middle">Casas da Família</text></g><g class="rw-b" role="button" tabindex="0" aria-pressed="false" aria-label="Estúdio Royal TV: Vídeos, recaps e bastidores da temporada." data-go="royal-tv" data-place="Estúdio Royal TV" data-desc="Vídeos, recaps e bastidores da temporada." transform="translate(140 515)"><ellipse class="rw-b__glow" cx="0" cy="-40" rx="110" ry="78" fill="url(#rw-glow)"/><ellipse cx="0" cy="2" rx="80" ry="10" fill="#000" opacity=".22"/><g transform="scale(1.0)"><rect x="-56" y="-60" width="112" height="60" fill="#cbbba2"/><rect x="-62" y="-66" width="124" height="10" fill="#2c4a6e"/><rect x="-62" y="-70" width="124" height="6" rx="3" fill="#FFF3DF"/><path d="M22 -70v-26m0 0-12-12m12 12 12-12" stroke="#DDB66C" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="-40" y="-48" width="52" height="30" rx="4" fill="#0C111C" stroke="#DDB66C" stroke-width="2"/><path d="m-20 -40v14l12-7z" fill="#DDB66C"/><rect x="22" y="-36" width="24" height="36" fill="#5a3622"/></g><rect class="rw-b__plate" x="-85" y="12" width="170" height="28" rx="14" fill="#0C111C" stroke="#DDB66C" stroke-width="1.5"/><text class="rw-b__label" x="0" y="31" text-anchor="middle">Estúdio Royal TV</text></g><g class="rw-b" role="button" tabindex="0" aria-pressed="false" aria-label="Praça Central: Eventos publicados pela equipe, com confirmação de presença." data-go="eventos" data-place="Praça Central" data-desc="Eventos publicados pela equipe, com confirmação de presença." transform="translate(500 515)"><ellipse class="rw-b__glow" cx="0" cy="-40" rx="116" ry="82" fill="url(#rw-glow)"/><ellipse cx="0" cy="2" rx="84" ry="10" fill="#000" opacity=".22"/><g transform="scale(1.05)"><ellipse cx="0" cy="-4" rx="96" ry="18" fill="#dfe7ef"/><path d="M-50 -10v-44M50 -10v-44M-18 -10v-44M18 -10v-44" stroke="#cbbba2" stroke-width="7"/><path d="M-66 -52 0 -92l66 40z" fill="#831F35"/><path d="M-66 -52 0 -92l66 40" fill="none" stroke="#FFF3DF" stroke-width="5" stroke-linejoin="round"/><path d="M-60 -50q15 10 30 0t30 0 30 0 30 0" fill="none" stroke="#DDB66C" stroke-width="2"/><circle cx="-30" cy="-44" r="3" fill="#ff6b6b"/><circle cx="0" cy="-44" r="3" fill="#ffd88a"/><circle cx="30" cy="-44" r="3" fill="#7cf2cf"/></g><rect class="rw-b__plate" x="-72" y="12" width="143" height="28" rx="14" fill="#0C111C" stroke="#DDB66C" stroke-width="1.5"/><text class="rw-b__label" x="0" y="31" text-anchor="middle">Praça Central</text></g><g class="rw-b" role="button" tabindex="0" aria-pressed="false" aria-label="Museu Royal: Banners e ilustrações oficiais da temporada." data-go="galeria" data-place="Museu Royal" data-desc="Banners e ilustrações oficiais da temporada." transform="translate(860 515)"><ellipse class="rw-b__glow" cx="0" cy="-40" rx="110" ry="78" fill="url(#rw-glow)"/><ellipse cx="0" cy="2" rx="80" ry="10" fill="#000" opacity=".22"/><g transform="scale(1.0)"><rect x="-62" y="-10" width="124" height="10" fill="#cbbba2"/><rect x="-50" y="-58" width="10" height="50" fill="#e9dcc6"/><rect x="-28" y="-58" width="10" height="50" fill="#e9dcc6"/><rect x="-6" y="-58" width="10" height="50" fill="#e9dcc6"/><rect x="16" y="-58" width="10" height="50" fill="#e9dcc6"/><rect x="38" y="-58" width="10" height="50" fill="#e9dcc6"/><rect x="-64" y="-66" width="128" height="10" fill="#cbbba2"/><path d="M-68 -64 0 -100l68 36z" fill="#e9dcc6"/><path d="M-68 -64 0 -100l68 36" fill="none" stroke="#FFF3DF" stroke-width="5" stroke-linejoin="round"/><circle cx="0" cy="-76" r="7" fill="#DDB66C"/></g><rect class="rw-b__plate" x="-62" y="12" width="125" height="28" rx="14" fill="#0C111C" stroke="#DDB66C" stroke-width="1.5"/><text class="rw-b__label" x="0" y="31" text-anchor="middle">Museu Royal</text></g><circle cx="308" cy="570" r="2" fill="#fff" opacity="0.33"/><circle cx="749" cy="516" r="2" fill="#fff" opacity="0.37"/><circle cx="139" cy="434" r="1.2" fill="#fff" opacity="0.46"/><circle cx="633" cy="419" r="1.2" fill="#fff" opacity="0.41"/><circle cx="305" cy="294" r="2" fill="#fff" opacity="0.54"/><circle cx="763" cy="406" r="1.6" fill="#fff" opacity="0.32"/><circle cx="80" cy="321" r="1.2" fill="#fff" opacity="0.46"/><circle cx="583" cy="558" r="2" fill="#fff" opacity="0.53"/><circle cx="789" cy="196" r="1.2" fill="#fff" opacity="0.34"/><circle cx="699" cy="510" r="1.2" fill="#fff" opacity="0.45"/><circle cx="891" cy="240" r="1.2" fill="#fff" opacity="0.53"/><circle cx="590" cy="391" r="1.6" fill="#fff" opacity="0.56"/><circle cx="433" cy="440" r="1.2" fill="#fff" opacity="0.35"/><circle cx="700" cy="231" r="2" fill="#fff" opacity="0.47"/><circle cx="944" cy="247" r="2" fill="#fff" opacity="0.39"/><circle cx="499" cy="508" r="1.2" fill="#fff" opacity="0.41"/><circle cx="543" cy="437" r="1.2" fill="#fff" opacity="0.58"/><circle cx="149" cy="499" r="2" fill="#fff" opacity="0.55"/><circle cx="941" cy="501" r="1.6" fill="#fff" opacity="0.47"/><circle cx="508" cy="440" r="1.6" fill="#fff" opacity="0.45"/><circle cx="891" cy="508" r="2" fill="#fff" opacity="0.55"/><circle cx="681" cy="188" r="2" fill="#fff" opacity="0.37"/><circle cx="762" cy="570" r="1.6" fill="#fff" opacity="0.50"/><circle cx="761" cy="185" r="1.6" fill="#fff" opacity="0.31"/><circle cx="988" cy="358" r="1.6" fill="#fff" opacity="0.33"/><circle cx="142" cy="442" r="1.2" fill="#fff" opacity="0.57"/><circle cx="600" cy="441" r="1.6" fill="#fff" opacity="0.39"/><circle cx="80" cy="565" r="1.2" fill="#fff" opacity="0.51"/><circle cx="15" cy="299" r="2" fill="#fff" opacity="0.50"/><circle cx="624" cy="420" r="1.6" fill="#fff" opacity="0.31"/><circle cx="146" cy="478" r="2" fill="#fff" opacity="0.29"/><circle cx="924" cy="571" r="1.6" fill="#fff" opacity="0.39"/><circle cx="54" cy="535" r="1.6" fill="#fff" opacity="0.40"/><circle cx="300" cy="432" r="2" fill="#fff" opacity="0.39"/><circle cx="209" cy="208" r="1.6" fill="#fff" opacity="0.35"/><circle cx="782" cy="505" r="1.2" fill="#fff" opacity="0.30"/><circle cx="154" cy="369" r="2" fill="#fff" opacity="0.26"/><circle cx="362" cy="454" r="1.6" fill="#fff" opacity="0.47"/><circle cx="165" cy="364" r="1.6" fill="#fff" opacity="0.56"/><circle cx="787" cy="350" r="2" fill="#fff" opacity="0.39"/></svg><!-- rw:mapa:fim --></div>
+          <p class="rw-map__hint" aria-hidden="true">Arraste a vila para os lados para ver todas as construções.</p>
+          <aside class="rw-place glass" id="rw-place" aria-live="polite">
+            <div class="rw-place__ic"><svg class="rw-ic" aria-hidden="true"><use href="#rw-mundo"/></svg></div>
+            <h3>Escolha um lugar</h3>
+            <p>Toque ou use Tab e Enter numa construção do mapa para ver o que tem lá.</p>
+          </aside>
+        </div>
+        <h3 class="rw-sr" id="rw-dests-title">Destinos da vila</h3>
+        <ul class="rw-dests" aria-labelledby="rw-dests-title">
+          <li><a href="#inicio"><svg class="rw-ic" aria-hidden="true"><use href="#rw-inicio"/></svg><b>Mansão Royal</b><small>Início · a casa onde Bruna recebe a Família</small></a></li>
+          <li><a href="#cartoes"><svg class="rw-ic" aria-hidden="true"><use href="#rw-correio"/></svg><b>Agência do Correio</b><small>Correio · cartinhas no canal ou na DM</small></a></li>
+          <li><a href="#lucky"><svg class="rw-ic" aria-hidden="true"><use href="#rw-lucky"/></svg><b>Câmara dos Tesouros</b><small>Lucky Blocks · conquistas recentes</small></a></li>
+          <li><a href="#membros"><svg class="rw-ic" aria-hidden="true"><use href="#rw-familia"/></svg><b>Casas da Família</b><small>Família · membros direto do Discord</small></a></li>
+          <li><a href="#equipe"><svg class="rw-ic" aria-hidden="true"><use href="#rw-equipe"/></svg><b>Salão do Conselho</b><small>Equipe · quem organiza a casa</small></a></li>
+          <li><a href="#eventos"><svg class="rw-ic" aria-hidden="true"><use href="#rw-eventos"/></svg><b>Praça Central</b><small>Eventos · presença confirmada pelo site</small></a></li>
+          <li><a href="#royal-tv"><svg class="rw-ic" aria-hidden="true"><use href="#rw-royal-tv"/></svg><b>Estúdio Royal TV</b><small>Royal TV · vídeos e bastidores</small></a></li>
+          <li><a href="#galeria"><svg class="rw-ic" aria-hidden="true"><use href="#rw-galeria"/></svg><b>Museu Royal</b><small>Galeria · artes da temporada</small></a></li>
+        </ul>
+      </div>
+    </section>
+
     <!-- ============ FAMÍLIA ============ -->
-    <section class="section familia" id="membros">
+    <section class="section familia" id="membros" data-area="membros">
       <span class="anchor" id="perfis" aria-hidden="true"></span>
       <div class="wrap">
         <header class="section__head section__head--center">
@@ -246,7 +307,7 @@
     </section>
 
     <!-- ============ LUCKY ============ -->
-    <section class="section lucky" id="lucky">
+    <section class="section lucky" id="lucky" data-area="lucky">
       <span class="anchor" id="ao-vivo" aria-hidden="true"></span>
       <div class="wrap lucky__grid">
         <div class="lucky__art" data-reveal="left">
@@ -262,7 +323,7 @@
         <div class="lucky__copy">
           <p class="eyebrow eyebrow--line" data-reveal>Sorte de Natal</p>
           <h2 class="title" data-reveal>Abra uma <em class="gold-text">Lucky Block</em> e torça.</h2>
-          <p class="lead" data-reveal>Cada bloco guarda um presente. Os mais raros aparecem aqui assim que alguém tira a sorte grande no Discord.</p>
+          <p class="lead" data-reveal>Cada bloco guarda um presente. Os mais raros aparecem aqui poucos segundos depois que alguém tira a sorte grande no Discord.</p>
           <ul class="rarities" data-reveal>
             <li class="r-rare">Rara</li><li class="r-epic">Épica</li><li class="r-legendary">Lendária</li><li class="r-secret">Secreta</li>
           </ul>
@@ -276,7 +337,7 @@
     </section>
 
     <!-- ============ CORREIO NATALINO ============ -->
-    <section class="section correio" id="cartoes">
+    <section class="section correio" id="cartoes" data-area="cartoes">
       <span class="anchor" id="cartinhas" aria-hidden="true"></span>
       <div class="wrap">
         <header class="studio-head">
@@ -366,12 +427,12 @@
     </section>
 
     <!-- ============ AGENDA ============ -->
-    <section class="section agenda" id="eventos">
+    <section class="section agenda" id="eventos" data-area="eventos">
       <span class="anchor" id="mural" aria-hidden="true"></span>
       <div class="wrap">
         <header class="section__head">
           <div>
-            <p class="eyebrow eyebrow--line" data-reveal>Agenda da casa</p>
+            <p class="eyebrow eyebrow--line" data-reveal>Eventos da casa</p>
             <h2 class="title" data-reveal>O que vem por aí <em class="gold-text">neste Natal</em>.</h2>
           </div>
           <p class="lead" data-reveal>Eventos marcados pela equipe, avisos do mural e quem faz aniversário neste mês.</p>
@@ -394,7 +455,7 @@
     </section>
 
     <!-- ============ ROYAL TV ============ -->
-    <section class="section tv" id="royal-tv">
+    <section class="section tv" id="royal-tv" data-area="royal-tv">
       <div class="wrap tv__grid">
         <div class="tv__screen" data-reveal="zoom">
           <div class="tv__bezel">
@@ -419,7 +480,7 @@
     </section>
 
     <!-- ============ GALERIA ============ -->
-    <section class="section galeria" id="galeria">
+    <section class="section galeria" id="galeria" data-area="galeria">
       <div class="wrap">
         <header class="section__head section__head--center">
           <p class="eyebrow eyebrow--dots" data-reveal>Galeria</p>
@@ -431,7 +492,7 @@
     </section>
 
     <!-- ============ EQUIPE ============ -->
-    <section class="section equipe" id="equipe">
+    <section class="section equipe" id="equipe" data-area="equipe">
       <span class="anchor" id="hierarquia" aria-hidden="true"></span>
       <div class="wrap">
         <header class="section__head">
@@ -447,7 +508,7 @@
     </section>
 
     <!-- ============ MEU PERFIL ============ -->
-    <section class="section me" id="meu-perfil">
+    <section class="section me" id="meu-perfil" data-area="meu-perfil">
       <span class="anchor" id="conta" aria-hidden="true"></span>
       <div class="wrap">
         <!-- Visitante -->
@@ -505,7 +566,7 @@
     </section>
 
     <!-- ============ CONVITE ============ -->
-    <section class="invite" aria-label="Convite para o Discord">
+    <section class="invite" aria-label="Convite para o Discord" data-area="*">
       <img class="invite__bg parallax" src="/assets/royal26/img/hero-eventos.webp" alt="" loading="lazy" />
       <div class="invite__inner wrap" data-reveal>
         <span class="script">Ainda não é da Família?</span>
@@ -523,8 +584,8 @@
         <div><b>Família <i>ROYAL</i></b><span class="script">Boas festas, Família!</span></div>
       </div>
       <nav class="footer__col" aria-label="Família"><h4>Família</h4><a href="#membros">Membros</a><a href="#equipe">Equipe</a><a href="#meu-perfil">Meu perfil</a></nav>
-      <nav class="footer__col" aria-label="Temporada"><h4>Temporada</h4><a href="#lucky">Lucky Blocks</a><a href="#cartoes">Correio Natalino</a><a href="#eventos">Agenda</a></nav>
-      <nav class="footer__col" aria-label="Conteúdo"><h4>Conteúdo</h4><a href="#royal-tv">Royal TV</a><a href="#galeria">Galeria</a><a href="#reino">A casa Royal</a></nav>
+      <nav class="footer__col" aria-label="Temporada"><h4>Temporada</h4><a href="#lucky">Lucky Blocks</a><a href="#cartoes">Correio Natalino</a><a href="#eventos">Eventos</a></nav>
+      <nav class="footer__col" aria-label="Conteúdo"><h4>Conteúdo</h4><a href="#mundo">Mundo Royal</a><a href="#royal-tv">Royal TV</a><a href="#galeria">Galeria</a><a href="#reino">A casa Royal</a></nav>
       <div class="footer__cta">
         <p>Tudo acontece no nosso servidor.</p>
         <a class="btn btn--ghost" href="https://discord.gg/EfRaFAXgHb" target="_blank" rel="noopener"><svg><use href="#i-discord"/></svg><span>Discord da Família</span></a>

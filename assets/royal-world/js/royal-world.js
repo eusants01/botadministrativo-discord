@@ -1,0 +1,207 @@
+/* ==========================================================================
+   ROYAL CHRISTMAS WORLD 2026 · núcleo da Fase A
+   - Loader “Portal de Inverno” com progresso real dos recursos críticos
+   - Roteador de áreas (hash), com deep links, aliases antigos e voltar/avançar
+   - Navegação agrupada (desktop), barra compacta e menu completo (celular)
+   - Mundo Royal: mapa 2D da vila + lista acessível de destinos
+   - Destaques reais da home (mural e próximo evento)
+   Carregado antes de royal26.js. Não faz requisições próprias à API: a home
+   recebe os dados que royal26.js já busca, via eventos “rw:data”.
+   ========================================================================== */
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const root = document.documentElement;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const icon = (n, cls = 'rw-ic') => `<svg class="${cls}" aria-hidden="true"><use href="#rw-${n}"/></svg>`;
+  const session = {
+    get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* modo privado */ } },
+  };
+
+  /* ---------------------------------------------------------- áreas */
+  const AREAS = {
+    inicio: { label: 'Início', icon: 'inicio', desc: 'A entrada da casa Royal' },
+    mundo: { label: 'Mundo Royal', icon: 'mundo', desc: 'O mapa da vila de inverno' },
+    membros: { label: 'Família', icon: 'familia', desc: 'Quem está na casa', group: 'familia' },
+    equipe: { label: 'Equipe', icon: 'equipe', desc: 'O Conselho Royal', group: 'familia' },
+    'meu-perfil': { label: 'Meu perfil', icon: 'perfil', desc: 'Sua vitrine na Família', group: 'familia' },
+    lucky: { label: 'Lucky Blocks', icon: 'lucky', desc: 'Conquistas da câmara dos tesouros', group: 'temporada' },
+    cartoes: { label: 'Correio', icon: 'correio', desc: 'Cartinhas para a Família', group: 'temporada' },
+    eventos: { label: 'Eventos', icon: 'eventos', desc: 'O que acontece na praça', group: 'temporada' },
+    'royal-tv': { label: 'Royal TV', icon: 'royal-tv', desc: 'Vídeos e bastidores', group: 'memorias' },
+    galeria: { label: 'Galeria', icon: 'galeria', desc: 'Artes e memórias da temporada', group: 'memorias' },
+  };
+  // Endereços antigos continuam funcionando.
+  const ALIASES = { personagens: 'membros', talentos: 'membros', 'amigo-secreto': 'cartoes', advento: 'eventos', arvore: 'inicio', jogos: 'inicio', comunidade: 'membros', familia: 'membros', 'vila-de-natal': 'mundo', vila: 'mundo', mapa: 'mundo', correio: 'cartoes', agenda: 'eventos', tv: 'royal-tv' };
+
+  /* ---------------------------------------------------------- loader */
+  const loader = (() => {
+    const el = $('#loader');
+    const finishPage = () => { document.body.classList.remove('rw-locked'); document.body.classList.add('is-ready'); };
+    if (!el || root.classList.contains('rw-intro-seen') || getComputedStyle(el).display === 'none') {
+      el?.remove(); finishPage();
+      return { done: Promise.resolve() };
+    }
+    document.body.classList.add('rw-locked');
+    const msg = $('#loader-msg', el); const arc = $('.rw-arc', el);
+    const light = reduced || matchMedia('(max-width: 720px)').matches || navigator.connection?.saveData || (navigator.deviceMemory && navigator.deviceMemory < 4);
+    if (light) el.classList.add('is-light');
+    else {
+      const sky = $('.rw-loader__sky', el); const sparks = $('.rw-loader__sparks', el);
+      sky.innerHTML = Array.from({ length: 34 }, () => `<i style="--x:${(Math.random() * 100).toFixed(1)}%;--y:${(Math.random() * 90).toFixed(1)}%;--s:${(1 + Math.random() * 3).toFixed(1)}px;--o:${(.25 + Math.random() * .6).toFixed(2)};--d:${(3 + Math.random() * 4).toFixed(1)}s;--dl:${(-Math.random() * 4).toFixed(1)}s;--dx:${(Math.random() * 40 - 20).toFixed(0)}px"></i>`).join('');
+      sparks.innerHTML = Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2; const r = 160 + Math.random() * 120; return `<i style="--fx:${(Math.cos(a) * r).toFixed(0)}px;--fy:${(Math.sin(a) * r).toFixed(0)}px;--dl:${(Math.random() * .35).toFixed(2)}s"></i>`; }).join('');
+    }
+    const MSGS = ['Acendendo as luzes da Royal…', 'Preparando nossa casa…', 'Organizando os presentes…', 'Abrindo as portas da Família…', 'Seja bem-vindo ao nosso Natal!'];
+    // Recursos críticos reais. Nada de API, modelos ou áudio: eles carregam depois.
+    const hero = $('.hero__slide.is-active img');
+    const tasks = [];
+    const measurable = !!document.fonts?.load;
+    if (measurable) {
+      tasks.push(document.fonts.load('600 40px "Royal Display"'), document.fonts.load('400 16px "Royal Text"'));
+    } else el.classList.add('is-indeterminate');
+    tasks.push(hero && !hero.complete ? new Promise((r) => { hero.addEventListener('load', r, { once: true }); hero.addEventListener('error', r, { once: true }); }) : Promise.resolve());
+    tasks.push(document.readyState === 'loading' ? new Promise((r) => document.addEventListener('DOMContentLoaded', r, { once: true })) : Promise.resolve());
+    let done = 0; let finished = false;
+    const show = (i) => { if (msg && msg.textContent !== MSGS[i]) msg.textContent = MSGS[i]; };
+    show(0);
+    tasks.forEach((t) => Promise.resolve(t).catch(() => {}).then(() => {
+      done += 1;
+      if (measurable && arc) arc.style.strokeDashoffset = String(578 - 578 * (done / tasks.length));
+      show(Math.min(done, 3));
+    }));
+    let resolveDone; const doneP = new Promise((r) => { resolveDone = r; });
+    function finish(skipped) {
+      if (finished) return; finished = true;
+      session.set('rw:intro', '1');
+      const hadFocus = el.contains(document.activeElement);
+      const cleanup = () => {
+        el.remove(); finishPage(); resolveDone();
+        if (hadFocus) $('#conteudo')?.focus({ preventScroll: true });
+      };
+      if (skipped || reduced) { el.classList.add('is-done'); setTimeout(cleanup, reduced ? 0 : 250); finishPage(); return; }
+      show(4);
+      el.classList.add('is-opening');
+      setTimeout(() => { el.classList.add('is-done'); finishPage(); setTimeout(cleanup, 700); }, 420);
+    }
+    $('.rw-loader__skip', el)?.addEventListener('click', () => finish(true));
+    el.addEventListener('keydown', (e) => { if (e.key === 'Escape') finish(true); });
+    Promise.all(tasks.map((t) => Promise.resolve(t).catch(() => {}))).then(() => finish(false));
+    setTimeout(() => finish(false), 4000); // nunca prende o visitante
+    return { done: doneP };
+  })();
+
+  /* --------------------------------------------------------- roteador */
+  root.classList.add('rw-router');
+  const live = document.createElement('p'); live.className = 'rw-sr'; live.setAttribute('aria-live', 'polite'); document.body.append(live);
+  const baseTitle = 'Família ROYAL · Natal 2026';
+  let current = null;
+
+  function resolve(hash) {
+    let id = decodeURIComponent(hash.replace(/^#/, ''));
+    if (ALIASES[id]) { id = ALIASES[id]; history.replaceState(history.state, '', '#' + id); }
+    if (!id) return { area: 'inicio', target: null };
+    const node = document.getElementById(id);
+    if (!node) return { area: 'inicio', target: null };
+    const owner = node.closest('[data-area]');
+    const area = owner && owner.dataset.area !== '*' ? owner.dataset.area : 'inicio';
+    return { area, target: owner === node || id === area ? null : node };
+  }
+
+  function show(area, target, user) {
+    const changed = area !== current;
+    current = area; root.dataset.area = area;
+    $$('main > [data-area]').forEach((s) => s.classList.toggle('rw-off', s.dataset.area !== '*' && s.dataset.area !== area));
+    // Estados de navegação
+    $$('[data-rw-link]').forEach((a) => {
+      const on = a.dataset.rwLink === area;
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    const group = AREAS[area]?.group;
+    $$('[data-rw-group]').forEach((b) => b.classList.toggle('is-active', !!group && b.dataset.rwGroup === group));
+    document.title = area === 'inicio' ? baseTitle : `${AREAS[area]?.label || 'Família'} · Família ROYAL`;
+    if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+    else if (changed || user) scrollTo({ top: 0, behavior: 'instant' });
+    if (user && changed) {
+      live.textContent = `${AREAS[area]?.label || ''} aberto`;
+      const head = $(`[data-area="${area}"] h1, [data-area="${area}"] h2`);
+      if (head) { head.setAttribute('tabindex', '-1'); head.focus({ preventScroll: true }); }
+    }
+    dispatchEvent(new CustomEvent('rw:area', { detail: { area } }));
+  }
+  const route = (user) => { const r = resolve(location.hash); show(r.area, r.target, user); };
+  addEventListener('hashchange', () => route(true));
+  route(false);
+
+  /* --------------------------------------------- navegação: desktop */
+  $$('[data-rw-group]').forEach((btn) => {
+    const drop = document.getElementById(btn.getAttribute('aria-controls'));
+    const close = (focus) => { btn.setAttribute('aria-expanded', 'false'); drop.hidden = true; if (focus) btn.focus(); };
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      $$('[data-rw-group][aria-expanded="true"]').forEach((b) => { if (b !== btn) { b.setAttribute('aria-expanded', 'false'); document.getElementById(b.getAttribute('aria-controls')).hidden = true; } });
+      btn.setAttribute('aria-expanded', String(open)); drop.hidden = !open;
+      if (open && e.detail === 0) $('a', drop)?.focus(); // aberto pelo teclado
+    });
+    drop.addEventListener('keydown', (e) => {
+      const items = $$('a', drop); const i = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); close(true); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    });
+    drop.addEventListener('click', (e) => { if (e.target.closest('a')) close(false); });
+    btn.closest('.rw-nav__item').addEventListener('focusout', (e) => { if (!btn.closest('.rw-nav__item').contains(e.relatedTarget)) close(false); });
+  });
+  document.addEventListener('click', () => $$('[data-rw-group][aria-expanded="true"]').forEach((b) => { b.setAttribute('aria-expanded', 'false'); document.getElementById(b.getAttribute('aria-controls')).hidden = true; }));
+  $('#rw-more')?.addEventListener('click', () => $('#nav-burger')?.click());
+
+  /* --------------------------------------------------- Mundo Royal */
+  (function world() {
+    const map = $('#rw-map'); const panel = $('#rw-place'); if (!map || !panel) return;
+    const bs = $$('.rw-b', map);
+    // No celular a vila é mais larga que a tela: começa centralizada na Mansão.
+    const center = () => { if (map.scrollWidth > map.clientWidth) map.scrollLeft = (map.scrollWidth - map.clientWidth) / 2; };
+    addEventListener('rw:area', (e) => { if (e.detail.area === 'mundo') requestAnimationFrame(center); });
+    function select(b, focusPanel) {
+      bs.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const area = b.dataset.go; const info = AREAS[area] || {};
+      panel.innerHTML = `<div class="rw-place__ic">${icon(info.icon || 'mundo')}</div>
+        <p class="eyebrow">${esc(b.dataset.place)}</p><h3>${esc(info.label || '')}</h3><p>${esc(b.dataset.desc)}</p>
+        <a class="btn btn--gold" href="#${esc(area)}"><span>Entrar em ${esc(info.label || '')}</span><svg><use href="#i-arrow"/></svg></a>`;
+      if (focusPanel) $('a', panel).focus();
+    }
+    bs.forEach((b) => {
+      b.addEventListener('click', () => select(b, false));
+      b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(b, e.key === 'Enter'); } });
+    });
+  })();
+
+  /* ----------------------------------------- destaques reais da home */
+  const hl = { posts: null, events: null };
+  function renderHighlights() {
+    const box = $('#rw-highlights-list'); if (!box) return;
+    if (hl.posts === null && hl.events === null) return;
+    const items = [];
+    const now = Date.now();
+    const next = (hl.events || []).filter((e) => new Date(e.starts_at) >= now).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at))[0];
+    if (next) {
+      const when = new Date(next.starts_at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      items.push(`<li><span>Próximo evento</span><b>${esc(next.title)}</b><small>${esc(when)} · Brasília</small></li>`);
+    }
+    (hl.posts || []).slice(0, next ? 2 : 3).forEach((p) => items.push(`<li><span>Mural</span><b>${esc(p.title)}</b><p>${esc(p.body)}</p></li>`));
+    box.innerHTML = items.length ? items.join('')
+      : (hl.posts === false && hl.events === false
+        ? '<li class="rw-empty">As novidades aparecem aqui quando o portal estiver conectado ao Discord.</li>'
+        : '<li class="rw-empty">A equipe ainda não publicou novidades. Fique de olho no Discord.</li>');
+  }
+  addEventListener('rw:data', (e) => {
+    const { kind, data } = e.detail || {};
+    if (kind === 'posts') hl.posts = data; else if (kind === 'events') hl.events = data; else return;
+    renderHighlights();
+  });
+
+  window.RoyalWorld = { areas: AREAS, loader, current: () => current, icon };
+})();
