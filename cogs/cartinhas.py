@@ -184,26 +184,24 @@ def montar_mensagem(painel, remetente, dest, anon, entrega, img, ext, msg, banne
     view = discord.ui.LayoutView(timeout=None)
     c = discord.ui.Container(accent_colour=COR)
     c.add_item(discord.ui.TextDisplay(
-        '## 💌・CORREIO NATALINO ROYAL\n'
-        'Uma cartinha especial acaba de chegar. Neste Natal, pequenos gestos se transformam em grandes lembranças. ❤️'))
+        '## <a:05_christmas:1578141616579944698>・CORREIO NATALINO **ROYAL**\n'
+        'O Natal não está apenas nas luzes que decoram nossas casas, mas naquelas que acendemos no coração das pessoas.'))
     c.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
     c.add_item(discord.ui.TextDisplay(
-        '**☰・INFORMAÇÕES DA ENTREGA**\n'
+        '**INFORMAÇÕES DA ENTREGA**\n'
         f'> `🎅` **Remetente:** {quem}\n'
         f'> `🎁` **Destinatário:** {para}\n'
-        f'> `📮` **Entrega:** {entrega}'))
+        f'> `💌` **Entrega:** {entrega}'))
     c.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
-    c.add_item(discord.ui.TextDisplay('**☰・UMA LEMBRANÇA ESPECIAL**'))
     c.add_item(discord.ui.MediaGallery(*galeria))
     c.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
-    c.add_item(discord.ui.TextDisplay('-# 🎄 Família ROYAL・Honra, União e Lealdade.'))
     base = url_portal(painel)
     if base:
         # Retribuir só aponta para o remetente quando ele não é anônimo (ID já visível na menção).
         retribuir = f'{base}/?para={remetente.id}#cartoes' if not anon else f'{base}/#cartoes'
         c.add_item(discord.ui.ActionRow(
-            discord.ui.Button(style=discord.ButtonStyle.link, label='Retribuir carinho', emoji='💝', url=retribuir),
-            discord.ui.Button(style=discord.ButtonStyle.link, label='Criar minha cartinha', emoji='✉️', url=f'{base}/#cartoes')))
+            discord.ui.Button(style=discord.ButtonStyle.link, label='Retribuir', emoji='<a:bears1:1554378730707623996>', url=retribuir),
+            discord.ui.Button(style=discord.ButtonStyle.link, label='Criar minha cartinha', emoji='<:xmas_santa:1579268182261375176>', url=f'{base}/#cartoes')))
     view.add_item(c)
     return view, files
 
