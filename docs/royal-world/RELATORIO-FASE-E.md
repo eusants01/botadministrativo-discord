@@ -98,6 +98,6 @@ Os mocks ficam só nos testes e estão marcados com `# MOCK`. Os dados de exempl
 
 ## 4. Observações e pendências
 
-- **Emblemas pequenos:** os da Corregedoria e dos Afiliados vieram em 48 px. Nos banners grandes eles ficam um pouco suaves. Se houver versões maiores (256 px ou mais), basta trocar os PNG em `assets/royal-world/cosmeticos/`.
+- **Emblemas:** na Fase F, a arte nova em 512 px substituiu os emblemas da Corregedoria, do Judiciário, do Influenciador e do Booster (veja `RELATORIO-FASE-F.md`). O de Afiliados continua em 48 px.
 - **Refatoração:** a lista de lembranças conquistadas virou uma função, `conquistas()`, em `cogs/royal_comunidade.py`. A Coleção e o quarto usam a mesma regra. O comportamento da Coleção não mudou.
 - **Próxima fase:** QA final, desempenho (Lighthouse) e plano de deploy.

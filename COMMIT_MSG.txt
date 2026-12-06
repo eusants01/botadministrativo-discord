@@ -1,12 +1,22 @@
-Fase E: cosméticos exclusivos por cargo e Meu quarto Royal
+Fase F: arte dos cargos animada, QA final, desempenho e plano de deploy
 
-- Títulos, molduras e banners animados para Corregedoria, Afiliados,
-  Judiciário, Influenciador e Booster (cargo validado ao vivo no Discord),
-  mais 8 títulos de temporada; editor "Seu visual" no Meu perfil.
-- Meu quarto Royal: quarto isométrico 6×6 com 19 itens em blocos
-  renderizados no Blender, troféus ligados às lembranças, estandartes por
-  cargo, visibilidade (só eu/membros/público), visitas e editor por teclado.
-- Validação completa no servidor; testes de backend e interface; docs.
+Arte nova dos cargos:
+- ferramentas/animar_cosmeticos.py (NumPy + OpenCV + ffmpeg): brilho
+  metálico no dourado, faíscas, luz pulsante e poeira sobre a arte enviada;
+  banners em WebM/MP4 + pôster, ícones em WebP animado + estático.
+- Site: banners da Corregedoria, Judiciário, Influenciador e Booster com a
+  arte animada (vídeo só toca visível; estático com movimento reduzido);
+  paletas de títulos e molduras ajustadas; estandartes do quarto
+  re-renderizados no Blender com o emblema oficial.
+
+QA e desempenho:
+- gzip seletivo, cache imutável para ?v=, Correio desenhado sob demanda,
+  hero responsivo (srcset), título do hero pré-separado, loader com limite
+  desde a navegação e "Pular" antes do JS. Lighthouse celular 47 → 70,
+  computador 87 → 92; acessibilidade 100; axe-core sem violações graves.
+- Cabeçalhos de segurança (nosniff, Referrer-Policy, X-Frame-Options,
+  Permissions-Policy, HSTS em HTTPS).
+- ferramentas/verificar_deploy.py (somente leitura) e PLANO-DE-DEPLOY.md.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_019okv7h7EoeuQbb8faPfvSN

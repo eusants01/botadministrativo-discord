@@ -210,13 +210,13 @@ PREMIACOES = {
 
     # --------------------------------------------------------
     # 08 - CLOVER
-    # RARIDADE: RARA | CHANCE: 5.00%
+    # RARIDADE: RARA | CHANCE: 30.00%
     # --------------------------------------------------------
 
     "clover": dict(
         nome="Clover",
         raridade="rare",
-        chance="5.00",
+        chance="30.00",
         estoque=1,
         cargo_id=1572848152548085871,
         banner="clover",
@@ -250,13 +250,13 @@ PREMIACOES = {
 
     # --------------------------------------------------------
     # 10 - DEMON NIGHT
-    # RARIDADE: EPICA | CHANCE: 1.00%
+    # RARIDADE: EPICA | CHANCE: 10.00%
     # --------------------------------------------------------
 
     "demon_night": dict(
         nome="Demon Night",
         raridade="epic",
-        chance="1.00",
+        chance="10.00",
         estoque=1,
         cargo_id=1569948996573597726,
         banner="demon_night",

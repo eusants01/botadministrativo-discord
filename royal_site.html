@@ -19,22 +19,29 @@
       var d = document.documentElement; d.classList.add('rw-js');
       try { if (sessionStorage.getItem('rw:intro') === '1') d.classList.add('rw-intro-seen'); } catch (e) {}
       setTimeout(function () { d.classList.add('rw-loader-timeout'); if (document.body) document.body.classList.remove('rw-locked'); }, 5000);
+      // “Pular” funciona antes mesmo do JavaScript principal chegar (rede lenta)
+      document.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest && e.target.closest('.rw-loader__skip'); if (!b) return;
+        try { sessionStorage.setItem('rw:intro', '1'); } catch (x) {}
+        var l = document.getElementById('loader'); if (l) l.remove();
+        d.classList.add('rw-intro-seen'); if (document.body) document.body.classList.remove('rw-locked');
+      }, true);
     })();
   </script>
   <link rel="icon" href="/assets/royal26/img/favicon.png" type="image/png" />
   <link rel="preload" href="/assets/royal26/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/royal26/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/assets/royal26/img/hero-familia.webp" as="image" />
-  <link rel="stylesheet" href="/assets/royal26/royal26.css?v=2026.12.09" />
-  <link rel="stylesheet" href="/assets/royal-world/css/royal-world.css?v=2026.12.09" />
-  <link rel="stylesheet" href="/assets/royal-world/css/royal-quarto.css?v=2026.12.09" />
-  <link rel="stylesheet" href="/assets/royal-world/css/royal-cosmeticos.css?v=2026.12.09" />
+  <link rel="preload" href="/assets/royal26/img/hero-familia.webp" as="image" imagesrcset="/assets/royal26/img/hero-familia-960.webp 960w, /assets/royal26/img/hero-familia.webp 1440w" imagesizes="100vw" fetchpriority="high" />
+  <link rel="stylesheet" href="/assets/royal26/royal26.css?v=2026.12.10" />
+  <link rel="stylesheet" href="/assets/royal-world/css/royal-world.css?v=2026.12.10" />
+  <link rel="stylesheet" href="/assets/royal-world/css/royal-quarto.css?v=2026.12.10" />
+  <link rel="stylesheet" href="/assets/royal-world/css/royal-cosmeticos.css?v=2026.12.10" />
   <script type="importmap">{"imports":{"three":"/assets/royal-world/vendor/three/build/three.module.min.js"}}</script>
-  <script defer src="/assets/royal-world/js/royal-world.js?v=2026.12.09"></script>
-  <script defer src="/assets/royal26/royal26.js?v=2026.12.09"></script>
-  <script defer src="/assets/royal-world/js/royal-comunidade.js?v=2026.12.09"></script>
-  <script defer src="/assets/royal-world/js/royal-cosmeticos.js?v=2026.12.09"></script>
-  <script defer src="/assets/royal-world/js/royal-quarto.js?v=2026.12.09"></script>
+  <script defer src="/assets/royal-world/js/royal-world.js?v=2026.12.10"></script>
+  <script defer src="/assets/royal26/royal26.js?v=2026.12.10"></script>
+  <script defer src="/assets/royal-world/js/royal-comunidade.js?v=2026.12.10"></script>
+  <script defer src="/assets/royal-world/js/royal-cosmeticos.js?v=2026.12.10"></script>
+  <script defer src="/assets/royal-world/js/royal-quarto.js?v=2026.12.10"></script>
 </head>
 <body>
   <a class="rw-skip" href="#conteudo">Pular para o conteúdo</a>
@@ -95,7 +102,7 @@
 
   <!-- Cabeçalho -->
   <header class="topbar" id="topbar">
-    <a class="brand" href="#inicio" aria-label="Família ROYAL, ir para o início">
+    <a class="brand" href="#inicio" aria-label="Família ROYAL Natal 2026, ir para o início">
       <span class="brand__crest"><img src="/assets/royal26/img/crest-natal.webp" alt="" width="46" height="49" /></span>
       <span class="brand__text"><b>Família <i>ROYAL</i></b><small>Natal 2026</small></span>
     </a>
@@ -121,7 +128,7 @@
       <button class="icon-btn" id="sound-toggle" type="button" aria-pressed="false" aria-label="Ligar sininhos de Natal" title="Sininhos">
         <svg><use href="#i-mute"/></svg>
       </button>
-      <a class="account" id="account" href="/auth/discord">
+      <a class="account" id="account" href="/auth/discord" aria-label="Entrar com o Discord">
         <svg class="account__ic"><use href="#i-discord"/></svg>
         <span class="account__label">Entrar</span>
       </a>
@@ -159,10 +166,10 @@
     <!-- ============ HERO ============ -->
     <section class="hero" id="inicio" aria-label="Boas-vindas" data-area="inicio">
       <div class="hero__slides" id="hero-slides">
-        <figure class="hero__slide is-active" data-caption="Retrato de inverno" data-sub="A casa inteira reunida"><img src="/assets/royal26/img/hero-familia.webp" alt="" fetchpriority="high" /></figure>
-        <figure class="hero__slide" data-caption="Noite das Lucky Blocks" data-sub="Presentes com surpresa"><img src="/assets/royal26/img/hero-lucky.webp" alt="" loading="lazy" /></figure>
-        <figure class="hero__slide" data-caption="A Rainha da casa" data-sub="Bruna recebe a Família"><img src="/assets/royal26/img/hero-bruna.webp" alt="" loading="lazy" /></figure>
-        <figure class="hero__slide" data-caption="Bastidores Royal" data-sub="Gravando o Natal"><img src="/assets/royal26/img/hero-royal.webp" alt="" loading="lazy" /></figure>
+        <figure class="hero__slide is-active" data-caption="Retrato de inverno" data-sub="A casa inteira reunida"><img src="/assets/royal26/img/hero-familia.webp" srcset="/assets/royal26/img/hero-familia-960.webp 960w, /assets/royal26/img/hero-familia.webp 1440w" sizes="100vw" data-thumb="/assets/royal26/img/hero-familia-480.webp" alt="" fetchpriority="high" decoding="async" /></figure>
+        <figure class="hero__slide" data-caption="Noite das Lucky Blocks" data-sub="Presentes com surpresa"><img src="/assets/royal26/img/hero-lucky.webp" srcset="/assets/royal26/img/hero-lucky-960.webp 960w, /assets/royal26/img/hero-lucky.webp 1500w" sizes="100vw" data-thumb="/assets/royal26/img/hero-lucky-480.webp" alt="" loading="lazy" decoding="async" /></figure>
+        <figure class="hero__slide" data-caption="A Rainha da casa" data-sub="Bruna recebe a Família"><img src="/assets/royal26/img/hero-bruna.webp" srcset="/assets/royal26/img/hero-bruna-960.webp 960w, /assets/royal26/img/hero-bruna.webp 1500w" sizes="100vw" data-thumb="/assets/royal26/img/hero-bruna-480.webp" alt="" loading="lazy" decoding="async" /></figure>
+        <figure class="hero__slide" data-caption="Bastidores Royal" data-sub="Gravando o Natal"><img src="/assets/royal26/img/hero-royal.webp" srcset="/assets/royal26/img/hero-royal-960.webp 960w, /assets/royal26/img/hero-royal.webp 1500w" sizes="100vw" data-thumb="/assets/royal26/img/hero-royal-480.webp" alt="" loading="lazy" decoding="async" /></figure>
       </div>
       <div class="hero__shade" aria-hidden="true"></div>
       <div class="garland" id="garland" aria-hidden="true"></div>
@@ -171,9 +178,10 @@
         <div class="hero__copy">
           <p class="eyebrow eyebrow--line" data-reveal>Royal Christmas World</p>
           <h1 class="hero__title">
-            <span class="split" data-split>Uma família.</span>
-            <span class="split" data-split>Mil histórias.</span>
-            <span class="split" data-split>Um Natal <em class="gold-text">inesquecível.</em></span>
+            <!-- letras já separadas no HTML (ferramenta: Fase F) para o título pintar no primeiro quadro -->
+            <span class="split" data-split="pronto"><span class="w"><span class="ch" style="--i:0" aria-hidden="true">U</span><span class="ch" style="--i:1" aria-hidden="true">m</span><span class="ch" style="--i:2" aria-hidden="true">a</span></span> <span class="w"><span class="ch" style="--i:3" aria-hidden="true">f</span><span class="ch" style="--i:4" aria-hidden="true">a</span><span class="ch" style="--i:5" aria-hidden="true">m</span><span class="ch" style="--i:6" aria-hidden="true">í</span><span class="ch" style="--i:7" aria-hidden="true">l</span><span class="ch" style="--i:8" aria-hidden="true">i</span><span class="ch" style="--i:9" aria-hidden="true">a</span><span class="ch" style="--i:10" aria-hidden="true">.</span></span><span class="rw-sr">Uma família.</span></span>
+            <span class="split" data-split="pronto"><span class="w"><span class="ch" style="--i:0" aria-hidden="true">M</span><span class="ch" style="--i:1" aria-hidden="true">i</span><span class="ch" style="--i:2" aria-hidden="true">l</span></span> <span class="w"><span class="ch" style="--i:3" aria-hidden="true">h</span><span class="ch" style="--i:4" aria-hidden="true">i</span><span class="ch" style="--i:5" aria-hidden="true">s</span><span class="ch" style="--i:6" aria-hidden="true">t</span><span class="ch" style="--i:7" aria-hidden="true">ó</span><span class="ch" style="--i:8" aria-hidden="true">r</span><span class="ch" style="--i:9" aria-hidden="true">i</span><span class="ch" style="--i:10" aria-hidden="true">a</span><span class="ch" style="--i:11" aria-hidden="true">s</span><span class="ch" style="--i:12" aria-hidden="true">.</span></span><span class="rw-sr">Mil histórias.</span></span>
+            <span class="split" data-split="pronto"><span class="w"><span class="ch" style="--i:0" aria-hidden="true">U</span><span class="ch" style="--i:1" aria-hidden="true">m</span></span> <span class="w"><span class="ch" style="--i:2" aria-hidden="true">N</span><span class="ch" style="--i:3" aria-hidden="true">a</span><span class="ch" style="--i:4" aria-hidden="true">t</span><span class="ch" style="--i:5" aria-hidden="true">a</span><span class="ch" style="--i:6" aria-hidden="true">l</span></span> <em><span class="w"><span class="ch gold-text" style="--i:7" aria-hidden="true">i</span><span class="ch gold-text" style="--i:8" aria-hidden="true">n</span><span class="ch gold-text" style="--i:9" aria-hidden="true">e</span><span class="ch gold-text" style="--i:10" aria-hidden="true">s</span><span class="ch gold-text" style="--i:11" aria-hidden="true">q</span><span class="ch gold-text" style="--i:12" aria-hidden="true">u</span><span class="ch gold-text" style="--i:13" aria-hidden="true">e</span><span class="ch gold-text" style="--i:14" aria-hidden="true">c</span><span class="ch gold-text" style="--i:15" aria-hidden="true">í</span><span class="ch gold-text" style="--i:16" aria-hidden="true">v</span><span class="ch gold-text" style="--i:17" aria-hidden="true">e</span><span class="ch gold-text" style="--i:18" aria-hidden="true">l</span><span class="ch gold-text" style="--i:19" aria-hidden="true">.</span></span></em><span class="rw-sr">Um Natal inesquecível.</span></span>
           </h1>
           <p class="hero__lead" data-reveal>As portas da nossa casa estão abertas. Explore o mundo da Royal, compartilhe momentos e viva uma temporada construída por todos nós.</p>
           <div class="hero__cta" data-reveal>
@@ -222,7 +230,7 @@
       <div class="wrap reino__grid">
         <div class="reino__crest" data-reveal="zoom">
           <div class="halo" aria-hidden="true"></div>
-          <img class="float" src="/assets/royal26/img/crest-deluxe.webp" alt="Brasão natalino da Família Royal" width="520" height="520" loading="lazy" />
+          <img class="float" src="/assets/royal26/img/crest-deluxe.webp" alt="Brasão natalino da Família Royal" width="640" height="640" loading="lazy" decoding="async" />
           <span class="orbit orbit--1" aria-hidden="true"></span><span class="orbit orbit--2" aria-hidden="true"></span>
         </div>
         <div>
@@ -513,7 +521,7 @@
         <div class="tv__screen" data-reveal="zoom">
           <div class="tv__bezel">
             <div class="tv__player" id="tv-player">
-              <img src="/assets/royal26/img/hero-royal.webp" alt="" loading="lazy" />
+              <img src="/assets/royal26/img/hero-royal-960.webp" srcset="/assets/royal26/img/hero-royal-960.webp 960w, /assets/royal26/img/hero-royal.webp 1500w" sizes="(max-width: 900px) 100vw, 60vw" alt="" loading="lazy" decoding="async" />
               <div class="tv__empty">
                 <img src="/assets/royal26/img/ic2-royal-tv.webp" alt="" />
                 <b>Royal TV</b>
@@ -626,7 +634,7 @@
               <button type="button" class="btn btn--ghost btn--sm" id="game-pause" disabled>Pausar</button>
               <button type="button" class="btn btn--gold btn--sm" id="game-new">Nova partida</button>
             </div>
-            <div class="rw-memory" id="game-board" role="grid" aria-label="Tabuleiro da memória: 16 cartas"></div>
+            <div class="rw-memory" id="game-board" role="group" aria-label="Tabuleiro da memória: 16 cartas"></div>
             <p class="status" id="game-status" role="status">Clique em “Nova partida” para começar.</p>
           </div>
           <aside class="glass rw-games__side">
@@ -804,7 +812,7 @@
 
     <!-- ============ CONVITE ============ -->
     <section class="invite" aria-label="Convite para o Discord" data-area="*">
-      <img class="invite__bg parallax" src="/assets/royal26/img/hero-eventos.webp" alt="" loading="lazy" />
+      <img class="invite__bg parallax" src="/assets/royal26/img/hero-eventos.webp" srcset="/assets/royal26/img/hero-eventos-960.webp 960w, /assets/royal26/img/hero-eventos.webp 1440w" sizes="100vw" alt="" loading="lazy" decoding="async" />
       <div class="invite__inner wrap" data-reveal>
         <span class="script">Ainda não é da Família?</span>
         <h2 class="title">Tem lugar para você <em class="gold-text">à mesa</em>.</h2>
@@ -820,9 +828,9 @@
         <img src="/assets/royal26/img/crest-natal.webp" alt="" width="64" height="69" />
         <div><b>Família <i>ROYAL</i></b><span class="script">Boas festas, Família!</span></div>
       </div>
-      <nav class="footer__col" aria-label="Família"><h4>Família</h4><a href="#membros">Membros</a><a href="#equipe">Equipe</a><a href="#meu-perfil">Meu perfil</a><a href="#notificacoes">Notificações</a></nav>
-      <nav class="footer__col" aria-label="Temporada"><h4>Temporada</h4><a href="#lucky">Lucky Blocks</a><a href="#cartoes">Correio Natalino</a><a href="#eventos">Eventos</a><a href="#arvore">Árvore comunitária</a><a href="#jogos">Royal Games</a></nav>
-      <nav class="footer__col" aria-label="Conteúdo"><h4>Conteúdo</h4><a href="#mundo">Mundo Royal</a><a href="#royal-tv">Royal TV</a><a href="#galeria">Galeria</a><a href="#reino">A casa Royal</a></nav>
+      <nav class="footer__col" aria-label="Família"><h2 class="footer__h">Família</h2><a href="#membros">Membros</a><a href="#equipe">Equipe</a><a href="#meu-perfil">Meu perfil</a><a href="#notificacoes">Notificações</a></nav>
+      <nav class="footer__col" aria-label="Temporada"><h2 class="footer__h">Temporada</h2><a href="#lucky">Lucky Blocks</a><a href="#cartoes">Correio Natalino</a><a href="#eventos">Eventos</a><a href="#arvore">Árvore comunitária</a><a href="#jogos">Royal Games</a></nav>
+      <nav class="footer__col" aria-label="Conteúdo"><h2 class="footer__h">Conteúdo</h2><a href="#mundo">Mundo Royal</a><a href="#royal-tv">Royal TV</a><a href="#galeria">Galeria</a><a href="#reino">A casa Royal</a></nav>
       <div class="footer__cta">
         <p>Tudo acontece no nosso servidor.</p>
         <a class="btn btn--ghost" href="https://discord.gg/EfRaFAXgHb" target="_blank" rel="noopener"><svg><use href="#i-discord"/></svg><span>Discord da Família</span></a>

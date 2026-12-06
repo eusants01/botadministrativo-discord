@@ -24,11 +24,32 @@
   }
 
   /* ---------------------------------------------------- peças visuais */
-  const titleIcon = (id) => (EXCL[id] ? `<img class="rwc-title__ic" src="${ICON_DIR}${id}.png" alt="" />`
+  // Arte oficial animada (ferramentas/animar_cosmeticos.py). Afiliados usa o emblema e o banner em CSS.
+  const ARTE = new Set(['cgex', 'judiciario', 'influenciador', 'booster']);
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)');
+  const semAnim = () => document.documentElement.classList.contains('rwc-static') || reduz.matches;
+  const iconSrc = (id) => (ARTE.has(id) ? `${ICON_DIR}icones/${id}${semAnim() ? '-estatico' : ''}.webp` : `${ICON_DIR}${id}.png`);
+  const titleIcon = (id) => (EXCL[id] ? `<img class="rwc-title__ic" data-rwc-ic="${esc(id)}" src="${iconSrc(id)}" alt="" />`
     : `<svg class="rwc-title__ic" aria-hidden="true"><use href="#${SEASON_ICON[id] || 'i-star'}"/></svg>`);
   const titleHTML = (id, nome) => `<span class="rwc-title rwc-title--${esc(id)}" role="note" aria-label="Título: ${esc(nome)}">${titleIcon(id)}<span class="rwc-title__txt">${esc(nome)}</span></span>`;
-  const bannerHTML = (id) => `<div class="rwc-banner rwc-banner--${esc(id)}" aria-hidden="true"><span class="rwc-banner__txt">${esc(EXCL[id] || '')}</span><img class="rwc-banner__ic" src="${ICON_DIR}${esc(id)}.png" alt="" /></div>`;
-  const badgeHTML = (id) => `<span class="rwc-badge" aria-hidden="true"><img src="${ICON_DIR}${esc(id)}.png" alt="" /></span>`;
+  function bannerHTML(id, { mini = false } = {}) {
+    if (!ARTE.has(id)) return `<div class="rwc-banner rwc-banner--${esc(id)}" aria-hidden="true"><span class="rwc-banner__txt">${esc(EXCL[id] || '')}</span><img class="rwc-banner__ic" src="${ICON_DIR}${esc(id)}.png" alt="" /></div>`;
+    const b = `${ICON_DIR}banners/${id}`;
+    const vid = mini ? '' : `<video class="rwc-banner__art" data-rwc-vid muted loop playsinline preload="none" poster="${b}.webp" ${semAnim() ? 'hidden' : ''}><source src="${b}.webm" type="video/webm"/><source src="${b}.mp4" type="video/mp4"/></video>`;
+    return `<div class="rwc-banner rwc-banner--arte rwc-banner--${esc(id)}" aria-hidden="true"><img class="rwc-banner__art" src="${b}.webp" alt="" />${vid}</div>`;
+  }
+  const badgeHTML = (id) => `<span class="rwc-badge" aria-hidden="true"><img data-rwc-ic="${esc(id)}" src="${iconSrc(id)}" alt="" /></span>`;
+  // O vídeo do banner só carrega e toca enquanto aparece na tela.
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver((ents) => {
+    for (const e of ents) { const v = e.target; if (e.isIntersecting && !semAnim()) v.play().catch(() => {}); else v.pause(); }
+  }, { rootMargin: '80px' }) : null;
+  const watch = (root) => root.querySelectorAll('video[data-rwc-vid]').forEach((v) => io?.observe(v));
+  function refreshMotion() {
+    const off = semAnim();
+    document.querySelectorAll('img[data-rwc-ic]').forEach((im) => { im.src = iconSrc(im.dataset.rwcIc); });
+    document.querySelectorAll('video[data-rwc-vid]').forEach((v) => { v.hidden = off; if (off) v.pause(); else { io?.unobserve(v); io?.observe(v); } });
+  }
+  reduz.addEventListener?.('change', refreshMotion);
   let NOMES = {}; // id → nome do título (preenchido pelo catálogo; tem padrão abaixo)
   const PADRAO = { cgex: 'Sentinela da Corregedoria', afex: 'Aliado de Honra', judiciario: 'Guardião da Justiça', influenciador: 'Estrela em Ascensão', booster: 'Impulso Royal',
     'estrela-inverno': 'Estrela de Inverno', 'coracao-royal': 'Coração da Royal', 'guardiao-luzes': 'Guardião das Luzes', 'mensageiro-natal': 'Mensageiro do Natal',
@@ -50,7 +71,7 @@
     if (av) { av.querySelector('.rwc-badge')?.remove(); delete av.dataset.rwframe; }
     if (eq.moldura && av) { av.dataset.rwframe = eq.moldura; av.dataset.fx = 'none'; av.insertAdjacentHTML('beforeend', badgeHTML(eq.moldura)); }
     const bn = card.querySelector('.pcard__banner');
-    if (bn) { bn.querySelector('.rwc-banner')?.remove(); const img = bn.querySelector('img'); if (img) img.hidden = !!eq.banner; if (eq.banner) bn.insertAdjacentHTML('afterbegin', bannerHTML(eq.banner)); }
+    if (bn) { bn.querySelector('.rwc-banner')?.remove(); const img = bn.querySelector('img'); if (img) img.hidden = !!eq.banner; if (eq.banner) { bn.insertAdjacentHTML('afterbegin', bannerHTML(eq.banner)); watch(bn); } }
     if (eq.titulo) {
       const anchor = card.querySelector('.user');
       anchor?.insertAdjacentHTML('afterend', `<div>${titleHTML(eq.titulo, nomeTitulo(eq.titulo))}</div>`);
@@ -81,7 +102,7 @@
     let vis = '';
     if (tipo === 'titulo') vis = it.id ? titleHTML(it.id, it.nome) : '<span class="rwc-lock">Sem título especial</span>';
     if (tipo === 'moldura') vis = it.id ? `<span class="pcard__av rwc-mini-av" data-rwframe="${esc(it.id)}"><span class="initials">Eu</span>${badgeHTML(it.id)}</span>` : '<span class="pcard__av rwc-mini-av"><span class="initials">Eu</span></span>';
-    if (tipo === 'banner') vis = it.id ? `<div class="rwc-mini-banner">${bannerHTML(it.id)}</div>` : '<div class="rwc-mini-banner" style="background:#151b2a"></div>';
+    if (tipo === 'banner') vis = it.id ? `<div class="rwc-mini-banner">${bannerHTML(it.id, { mini: true })}</div>` : '<div class="rwc-mini-banner" style="background:#151b2a"></div>';
     return `<label class="rwc-opt${locked ? ' is-locked' : ''}"><input type="radio" name="rwc-${tipo}" value="${esc(it.id || '')}" ${checked ? 'checked' : ''} ${locked ? 'disabled' : ''} />
       ${vis}<span><b>${esc(it.id ? it.nome : 'Nenhum')}</b><br><small>${locked ? `🔒 Exclusivo de quem tem o cargo ${esc(it.cargo)}` : (it.cargo ? `Exclusivo · ${esc(it.cargo)}` : (it.id ? 'Título de temporada' : 'Usa o visual padrão do perfil'))}</small></span></label>`;
   }
@@ -104,7 +125,7 @@
     } catch { box.hidden = true; }
   }
   box?.addEventListener('change', (e) => {
-    if (e.target.id === 'rwc-anim') { const on = e.target.checked; document.documentElement.classList.toggle('rwc-static', !on); local.set('rwc:animar', on ? 'sim' : 'nao'); return; }
+    if (e.target.id === 'rwc-anim') { const on = e.target.checked; document.documentElement.classList.toggle('rwc-static', !on); local.set('rwc:animar', on ? 'sim' : 'nao'); refreshMotion(); return; }
     if (e.target.name?.startsWith('rwc-')) previewMine();
   });
   box?.addEventListener('click', async (e) => {

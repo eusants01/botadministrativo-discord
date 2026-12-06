@@ -168,7 +168,7 @@ svg{width:1em;height:1em;flex:none}
 .hero__title .ch.gold-text{background-size:600% 100%;animation-duration:9s;padding-right:.04em}
 .hero__title{margin:0 0 1.3rem;font:500 clamp(3rem,7.2vw,6.4rem)/.94 var(--f-display);letter-spacing:-.035em;font-variation-settings:"opsz" 144,"SOFT" 50;text-shadow:0 10px 40px rgba(0,0,0,.4)}
 .hero__title .split{display:block}
-.split .ch{display:inline-block;opacity:0;transform:translateY(.6em) rotate(6deg);filter:blur(6px);transition:opacity .9s var(--ease-out),transform 1s var(--ease-out),filter .9s;transition-delay:calc(var(--i) * 28ms + .1s)}
+.split .ch{display:inline-block;opacity:.01;transform:translateY(.6em) rotate(6deg);filter:blur(6px);transition:opacity .9s var(--ease-out),transform 1s var(--ease-out),filter .9s;transition-delay:calc(var(--i) * 28ms + .1s)}
 .split .w{display:inline-block;white-space:nowrap}
 .is-ready .split .ch{opacity:1;transform:none;filter:none}
 .hero__lead{margin:0 0 2rem;color:rgba(245,235,221,.82);font-size:clamp(1rem,1.25vw,1.12rem);max-width:52ch}
@@ -247,11 +247,13 @@ svg{width:1em;height:1em;flex:none}
 [data-reveal="right"]{transform:translateX(40px)}
 [data-reveal="zoom"]{transform:scale(.92)}
 [data-reveal].is-in{opacity:1;transform:none}
+/* Fase F: o texto do hero aparece já no primeiro quadro (LCP); só o deslize é animado */
+.hero__copy [data-reveal]{opacity:1}
 
 /* ---------- Reino ---------- */
 .reino__grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(2rem,6vw,6rem);align-items:center}
 .reino__crest{position:relative;display:grid;place-items:center;aspect-ratio:1}
-.reino__crest img{position:relative;z-index:1;width:88%;filter:drop-shadow(0 30px 50px rgba(0,0,0,.6))}
+.reino__crest img{position:relative;z-index:1;width:88%;height:auto;filter:drop-shadow(0 30px 50px rgba(0,0,0,.6))}
 .halo{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,rgba(231,191,120,.35),rgba(143,29,59,.18) 45%,transparent 70%);filter:blur(10px);animation:breathe 6s ease-in-out infinite}
 .orbit{position:absolute;inset:2%;border-radius:50%;border:1px dashed rgba(231,191,120,.22);animation:spin 60s linear infinite}
 .orbit--2{inset:-4%;border-style:solid;border-color:rgba(231,191,120,.08);animation-duration:90s;animation-direction:reverse}
@@ -542,7 +544,7 @@ dialog::backdrop{background:rgba(5,3,8,.72);backdrop-filter:blur(8px)}
 .footer__brand b i{font-style:normal;color:var(--gold)}
 .footer__brand .script{font-size:1.4rem}
 .footer__col{display:grid;align-content:start;gap:.55rem}
-.footer__col h4{margin:0 0 .3rem;font:700 .72rem var(--f-label);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.footer__col h4,.footer__col .footer__h{margin:0 0 .3rem;font:700 .72rem var(--f-label);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
 .footer__col a{font-size:.9rem;color:var(--muted);transition:color .25s,transform .25s;width:fit-content}
 .footer__col a:hover{color:var(--cream);transform:translateX(3px)}
 .footer__cta p{margin:0 0 .8rem;color:var(--muted);font-size:.9rem}

@@ -94,7 +94,8 @@
     $('.rw-loader__skip', el)?.addEventListener('click', () => finish(true));
     el.addEventListener('keydown', (e) => { if (e.key === 'Escape') finish(true); });
     Promise.all(tasks.map((t) => Promise.resolve(t).catch(() => {}))).then(() => finish(false));
-    setTimeout(() => finish(false), 4000); // nunca prende o visitante
+    // nunca prende o visitante: no máximo 4 s desde o início da navegação (não desde que o JS chegou)
+    setTimeout(() => finish(false), Math.max(300, 4000 - performance.now()));
     return { done: doneP };
   })();
 

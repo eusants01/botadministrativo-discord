@@ -63,6 +63,8 @@ for f in sorted(src.glob('*.png')):
 
 3. Troque o `?v=` de `sprites.json` em `royal-quarto.js`.
 
+**Estandartes com o emblema oficial (Fase F):** os estandartes da Corregedoria, do Judiciário, do Influenciador e do Booster aplicam no tecido o ícone oficial do cargo. O script procura os PNG em `RCW3D_ARTE`; sem essa variável, usa `~/OneDrive/Desktop/sitesmodels`. O de Afiliados continua só com as cores.
+
 ## Vila v1 (histórico da Fase C)
 
 

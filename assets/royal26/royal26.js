@@ -130,7 +130,7 @@
   })();
 
   /* ----------------------------------------------- texto letra a letra */
-  $$('[data-split]').forEach((root) => {
+  $$('[data-split]:not([data-split="pronto"])').forEach((root) => {
     let i = 0;
     const walk = (node) => {
       [...node.childNodes].forEach((n) => {
@@ -147,9 +147,11 @@
         } else if (n.nodeType === 1) walk(n);
       });
     };
-    root.setAttribute('aria-label', root.textContent.trim());
+    const txt = root.textContent.trim();
     walk(root);
+    // letras escondidas do leitor de tela; o texto inteiro fica numa cópia invisível
     $$('.ch', root).forEach((c) => c.setAttribute('aria-hidden', 'true'));
+    const sr = document.createElement('span'); sr.className = 'rw-sr'; sr.textContent = txt; root.append(sr);
   });
   // textos em gradiente com letras separadas precisam do gradiente em cada letra
   $$('.hero__title .gold-text .ch').forEach((c) => c.classList.add('gold-text'));
@@ -209,7 +211,7 @@
     const slides = $$('.hero__slide'); const thumbs = $('#hero-thumbs');
     const cap = $('#hero-caption'); const idx = $('#hero-index'); const DUR = 7000;
     $('#hero-total').textContent = String(slides.length).padStart(2, '0');
-    thumbs.innerHTML = slides.map((s, i) => `<button type="button" aria-label="Cena ${i + 1}: ${esc(s.dataset.caption)}" style="--dur:${DUR}ms"><img src="${s.querySelector('img').getAttribute('src')}" alt="" loading="lazy"/><i></i></button>`).join('');
+    thumbs.innerHTML = slides.map((s, i) => `<button type="button" aria-label="Cena ${i + 1}: ${esc(s.dataset.caption)}" style="--dur:${DUR}ms"><img src="${s.querySelector('img').dataset.thumb || s.querySelector('img').getAttribute('src')}" alt="" loading="lazy"/><i></i></button>`).join('');
     const btns = $$('button', thumbs);
     let cur = 0, timer = 0, paused = false;
     function go(n, user) {
@@ -885,7 +887,11 @@
     }
 
     function data() { return { to: s.toName, msg: f.msg.value.trim(), sig: f.anon.checked ? 'alguém especial' : (f.sig.value.trim() || 'Família Royal') }; }
+    // Fase F: o Correio só desenha as cartinhas quando a área é aberta (antes custava ~2 s de CPU no celular ao abrir o site)
+    let pronto = false;
+    function acordar() { if (pronto) return; pronto = true; render(); drawThumbs(); }
     function render() {
+      if (!pronto) return;
       if (!ctx) return;
       const [w, h] = CardArt.SIZES[s.formato];
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; letter.classList.toggle('is-portrait', s.formato === 'retrato'); }
@@ -1074,10 +1080,12 @@
         $('#my-cards-list').innerHTML = list.length ? list.map((c) => `<li class="mail${c.status === 'ok' ? '' : ' fail'}"><span class="mail__stamp"><i>${c.modo === 'dm' ? '✉️' : '📮'}</i></span><b>${c.para ? esc(c.para) : 'Toda a Família'}</b><span>${c.modo === 'dm' ? 'Direto na DM' : 'Canal de cartinhas'} · ${c.status === 'ok' ? ago(c.quando) : (c.status === 'enviando' ? 'enviando' : 'não entregue')}${c.link ? ` · <a href="${esc(c.link)}" target="_blank" rel="noopener">abrir</a>` : ''}</span>${c.anonima ? '<em class="tag">anônima</em>' : ''}</li>`).join('') : '<li class="muted">Você ainda não enviou cartinhas.</li>';
       } catch { /* sem login */ }
     }
-    const redraw = () => { render(); drawThumbs(); };
+    const redraw = () => { if (pronto) { render(); drawThumbs(); } };
     CardArt.crest.addEventListener('load', redraw);
     document.fonts?.ready.then(() => Promise.all(['104px "Royal Script"', '30px "Royal Display"', '22px "Royal Label"'].map((x) => document.fonts.load(x))).then(redraw));
-    drawThumbs(); pick(s.template, false); update();
+    pick(s.template, false); update();
+    if (window.RoyalWorld?.current?.() === 'cartoes') acordar();
+    addEventListener('rw:area', (e) => { if (e.detail.area === 'cartoes') acordar(); });
     return { setTarget, loadCardConfig, loadMyCards, loadDrafts, loadInbox, retribuir, setSignature: (v) => { if (!f.sig.value) { f.sig.value = v; render(); } } };
   })();
 
@@ -1235,12 +1243,12 @@
     const acc = $('#account');
     if (!me) {
       $('#me-guest').hidden = false; $('#me-app').hidden = true;
-      acc.classList.remove('is-user'); acc.href = '/auth/discord'; acc.innerHTML = '<svg class="account__ic"><use href="#i-discord"/></svg><span class="account__label">Entrar</span>';
+      acc.classList.remove('is-user'); acc.href = '/auth/discord'; acc.setAttribute('aria-label', 'Entrar com o Discord'); acc.innerHTML = '<svg class="account__ic"><use href="#i-discord"/></svg><span class="account__label">Entrar</span>';
       return;
     }
     const p = me.perfil || {};
     const name = p.display_name || me.nome;
-    acc.classList.add('is-user'); acc.href = '#meu-perfil';
+    acc.classList.add('is-user'); acc.href = '#meu-perfil'; acc.setAttribute('aria-label', `Meu perfil: ${name}`);
     acc.innerHTML = `${me.avatar ? `<img src="${esc(me.avatar)}" alt="" referrerpolicy="no-referrer"/>` : ''}<span class="account__label">${esc(name.split(' ')[0])}</span>`;
     $('#me-guest').hidden = true; $('#me-app').hidden = false;
     $('#me-card').innerHTML = pcard(me, { mine: true });

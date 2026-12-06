@@ -17,6 +17,7 @@ import bpy
 
 BASE = os.environ.get('RCW3D_BASE', r'C:\Users\danin\Documents\RoyalChristmasWorld3D')
 OUT = os.path.join(BASE, 'quarto', 'sprites')
+ARTE_CARGOS = os.environ.get('RCW3D_ARTE', os.path.join(os.path.expanduser('~'), 'OneDrive', 'Desktop', 'sitesmodels'))
 os.makedirs(OUT, exist_ok=True)
 
 for o in list(bpy.data.objects):
@@ -162,19 +163,32 @@ def taca(p):
     cyl(p, 0.18, 0.5, (0, 0, 0.75), M['ouro'], 8, r2=0.32); block(p, (0.16, 0.06, 0.16), (0, -0.28, 0.82), M['folha2'])
 
 
-def estandarte(p, c1, c2):
+def estandarte(p, c1, c2, emblema=None):
     block(p, (0.4, 0.4, 0.12), (0, 0, 0.06), M['preto']); cyl(p, 0.035, 1.8, (0, 0, 1.0), M['ouro'])
     block(p, (0.08, 0.08, 0.08), (0, 0, 1.94), M['ouro']); block(p, (0.04, 0.75, 0.95), (0.02, -0.4, 1.35), c1, bevel=0.02)
     block(p, (0.05, 0.75, 0.12), (0.02, -0.4, 0.92), c2, bevel=0.01)
+    if emblema and os.path.exists(emblema):
+        # emblema oficial do cargo na face +x (a que a câmera vê)
+        bpy.ops.mesh.primitive_plane_add(size=0.6, location=(0.044, -0.4, 1.39), rotation=(math.radians(90), 0, math.radians(90)))
+        pl = bpy.context.active_object
+        m = bpy.data.materials.new('emblema'); m.use_nodes = True; nt = m.node_tree
+        b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); tex = nt.nodes.new('ShaderNodeTexImage')
+        tex.image = bpy.data.images.load(emblema, check_existing=True)
+        nt.links.new(tex.outputs['Color'], b.inputs['Base Color']); nt.links.new(tex.outputs['Alpha'], b.inputs['Alpha'])
+        nt.links.new(tex.outputs['Color'], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 0.35
+        pl.data.materials.append(m); p.append(pl)
 
 
 ITENS = {
     'cama': cama, 'sofa': sofa, 'poltrona': poltrona, 'mesa': mesa, 'estante': estante, 'tapete': tapete, 'abajur': abajur,
     'arvore': arvore, 'lareira': lareira, 'presentes': presentes, 'boneco': boneco,
     'trofeu-memoria': lambda p: trofeu(p, M['ouro']), 'trofeu-correio': lambda p: trofeu(p, M['bronze']), 'taca-arvore': taca,
-    'estandarte-cgex': lambda p: estandarte(p, M['oliva'], M['ouro']), 'estandarte-afex': lambda p: estandarte(p, M['bandeira_verde'], M['amarelo']),
-    'estandarte-judiciario': lambda p: estandarte(p, M['tijolo'], M['bronze']), 'estandarte-influenciador': lambda p: estandarte(p, M['rosa'], M['ouro']),
-    'estandarte-booster': lambda p: estandarte(p, M['roxo'], M['rosa']),
+    'estandarte-afex': lambda p: estandarte(p, M['bandeira_verde'], M['amarelo']),
+    # Fase E+: cores e emblemas da arte nova dos cargos (pasta ARTE_CARGOS, PNG 512 px)
+    'estandarte-cgex': lambda p: estandarte(p, plastic('flag_cgex', '#12351F', 0.6), M['ouro'], os.path.join(ARTE_CARGOS, 'corregedoria_icon.png')),
+    'estandarte-judiciario': lambda p: estandarte(p, plastic('flag_judiciario', '#5A0F1C', 0.6), M['ouro'], os.path.join(ARTE_CARGOS, 'poder_judiciario_icon.png')),
+    'estandarte-influenciador': lambda p: estandarte(p, plastic('flag_influenciador', '#0F3A24', 0.6), M['ouro'], os.path.join(ARTE_CARGOS, 'influenciador_icon.png')),
+    'estandarte-booster': lambda p: estandarte(p, plastic('flag_booster', '#4A0A3E', 0.6), M['ouro'], os.path.join(ARTE_CARGOS, 'booster_icon.png')),
 }
 
 # ---------------------------------------------------------- câmera e luz

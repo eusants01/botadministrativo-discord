@@ -133,7 +133,69 @@ async def profile_db():
 
 
 app = FastAPI(title="Família Royal — Portal Oficial", docs_url=None, redoc_url=None, openapi_url=None)
-app.mount("/assets", StaticFiles(directory=str(BASE / "assets")), name="assets")
+
+
+class RoyalStatic(StaticFiles):
+    """Arquivos estáticos com cache: o que tem ?v= no endereço é imutável (o número
+    muda a cada publicação); o resto fica 1 h em cache e é revalidado em segundo plano."""
+
+    async def get_response(self, path, scope):
+        resp = await super().get_response(path, scope)
+        if resp.status_code in (200, 206, 304):
+            versionado = b'v=' in (scope.get('query_string') or b'')
+            resp.headers['Cache-Control'] = ('public, max-age=31536000, immutable' if versionado
+                                             else 'public, max-age=3600, stale-while-revalidate=86400')
+        return resp
+
+
+app.mount("/assets", RoyalStatic(directory=str(BASE / "assets")), name="assets")
+
+# ------------------------------------------------------------------ desempenho e segurança (Fase F)
+_JA_COMPRIMIDOS = ('.webp', '.png', '.jpg', '.jpeg', '.gif', '.webm', '.mp4', '.woff2', '.woff', '.glb', '.mp3', '.ogg', '.wav', '.zip')
+
+
+class GzipSeletivo:
+    """Comprime HTML, CSS, JS, JSON e SVG. Imagens, vídeos, fontes e modelos já vêm
+    comprimidos (e vídeo precisa de Range), então passam direto."""
+
+    def __init__(self, app):
+        from starlette.middleware.gzip import GZipMiddleware
+        self.app, self.gz = app, GZipMiddleware(app, minimum_size=1024, compresslevel=6)
+
+    async def __call__(self, scope, receive, send):
+        if scope['type'] == 'http' and not scope['path'].lower().endswith(_JA_COMPRIMIDOS) and not scope['path'].startswith('/api/kingdom/media'):
+            return await self.gz(scope, receive, send)
+        return await self.app(scope, receive, send)
+
+
+class CabecalhosSeguros:
+    """Cabeçalhos de segurança em todas as respostas (não muda nenhuma rota)."""
+    BASE_HEADERS = [(b'x-content-type-options', b'nosniff'), (b'referrer-policy', b'strict-origin-when-cross-origin'),
+                    (b'x-frame-options', b'SAMEORIGIN'),
+                    (b'permissions-policy', b'camera=(), microphone=(), geolocation=(), payment=(), usb=()')]
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope['type'] != 'http':
+            return await self.app(scope, receive, send)
+        hdrs = dict(scope.get('headers') or [])
+        https = scope.get('scheme') == 'https' or hdrs.get(b'x-forwarded-proto', b'').split(b',')[0].strip() == b'https'
+
+        async def enviar(msg):
+            if msg['type'] == 'http.response.start':
+                atuais = {k.lower() for k, _ in msg.get('headers', [])}
+                extra = [(k, v) for k, v in self.BASE_HEADERS if k not in atuais]
+                if https and b'strict-transport-security' not in atuais:
+                    extra.append((b'strict-transport-security', b'max-age=15552000'))
+                msg['headers'] = list(msg.get('headers', [])) + extra
+            await send(msg)
+        return await self.app(scope, receive, enviar)
+
+
+app.add_middleware(GzipSeletivo)
+app.add_middleware(CabecalhosSeguros)
 
 
 @app.exception_handler(HTTPException)

@@ -27,18 +27,18 @@
 @keyframes rwc-glowpulse{0%,100%{box-shadow:0 0 14px var(--fglow)}50%{box-shadow:0 0 34px var(--fglow),0 0 60px var(--fglow)}}
 
 /* exclusivos */
-.rwc-title--cgex{--c1:#e3c56f;--c2:#fff6d2;--c3:#9fae5a;--bg1:#28331a;--bg2:#141a0d;--glow:rgba(227,197,111,.45)}
+.rwc-title--cgex{--c1:#e9c46a;--c2:#fff6d2;--c3:#3f8a4f;--bg1:#13321c;--bg2:#08180c;--glow:rgba(233,196,106,.45)}
 .rwc-title--cgex::before{content:"";position:absolute;inset:0;z-index:-2;background:repeating-linear-gradient(135deg,rgba(227,197,111,.09) 0 6px,transparent 6px 12px)}
 .rwc-title--afex{--c1:#3ddc84;--c2:#ffe14d;--c3:#4f8bff;--bg1:#0d3a20;--bg2:#08210f;--glow:rgba(61,220,132,.4)}
 .rwc-title--afex .rwc-title__ic{animation:rwc-bob 2.6s ease-in-out infinite}
 .rwc-title--judiciario{--c1:#e2bf83;--c2:#fff4dc;--c3:#9b6a35;--bg1:#3a1420;--bg2:#1d0910;--glow:rgba(226,191,131,.4)}
 .rwc-title--judiciario .rwc-title__ic{transform-origin:50% 12%;animation:rwc-sway 3.2s ease-in-out infinite}
-.rwc-title--influenciador{--c1:#ff7ac6;--c2:#ffe08a;--c3:#ff8a3d;--bg1:#3a1038;--bg2:#1c0820;--glow:rgba(255,122,198,.45)}
+.rwc-title--influenciador{--c1:#f2cd6d;--c2:#fff3c4;--c3:#2fd27a;--bg1:#0e3320;--bg2:#06180e;--glow:rgba(47,210,122,.42)}
 .rwc-title--influenciador .rwc-title__ic{animation:rwc-pulse 1.8s ease-in-out infinite}
-.rwc-title--booster{--c1:#b98cff;--c2:#ff8af2;--c3:#6fb6ff;--bg1:#24104d;--bg2:#100726;--glow:rgba(185,140,255,.5)}
+.rwc-title--booster{--c1:#ff4fd8;--c2:#ffe1a8;--c3:#e0a15a;--bg1:#3d0b33;--bg2:#1a0516;--glow:rgba(255,79,216,.5)}
 .rwc-title--booster .rwc-title__ic{animation:rwc-bob 1.6s ease-in-out infinite}
 .rwc-title--booster{animation:rwc-titleglow 2.4s ease-in-out infinite}
-@keyframes rwc-titleglow{0%,100%{box-shadow:0 0 12px var(--glow)}50%{box-shadow:0 0 26px var(--glow),0 0 40px rgba(255,138,242,.25)}}
+@keyframes rwc-titleglow{0%,100%{box-shadow:0 0 12px var(--glow)}50%{box-shadow:0 0 26px var(--glow),0 0 40px rgba(255,79,216,.25)}}
 /* temporada */
 .rwc-title--estrela-inverno{--c1:#bfe3ff;--c2:#ffffff;--c3:#7fb4e6;--bg1:#122236;--glow:rgba(191,227,255,.4)}
 .rwc-title--coracao-royal{--c1:#ff6b81;--c2:#ffd1da;--c3:#c8324f;--bg1:#331019;--glow:rgba(255,107,129,.4)}
@@ -57,20 +57,20 @@
 .pcard__av[data-rwframe] img,.pcard__av[data-rwframe] .initials{position:relative;z-index:1}
 .rwc-badge{position:absolute;left:50%;bottom:-12px;z-index:3;display:grid;place-items:center;width:40px;height:40px;margin-left:-20px;border-radius:13px;
   background:#0c111c;border:2px solid var(--f1);box-shadow:0 0 14px var(--fglow)}
-.rwc-badge img{width:30px;height:30px;object-fit:contain}
-.pcard__av[data-rwframe=cgex]{--f1:#d7b85a;--f2:#4b5a24;--f3:#7a1c1c;--fglow:rgba(215,184,90,.55);--fspeed:7s}
+.rwc-badge img{width:34px;height:34px;object-fit:contain;border-radius:9px}
+.pcard__av[data-rwframe=cgex]{--f1:#e9c46a;--f2:#1f5c33;--f3:#b8862f;--fglow:rgba(233,196,106,.55);--fspeed:7s}
 .pcard__av[data-rwframe=cgex]::after{inset:-13px;border:2px dashed rgba(215,184,90,.75);animation:rwc-spin 20s linear infinite reverse}
 .pcard__av[data-rwframe=afex]{--f1:#3ddc84;--f2:#ffe14d;--f3:#2f6bff;--fglow:rgba(61,220,132,.5);--fspeed:5s}
 .pcard__av[data-rwframe=afex]::after{inset:-15px;background:repeating-conic-gradient(#ffe14d 0 5deg,transparent 5deg 30deg);
   -webkit-mask:radial-gradient(circle,transparent 63%,#000 64%,#000 70%,transparent 71%);mask:radial-gradient(circle,transparent 63%,#000 64%,#000 70%,transparent 71%);
   animation:rwc-spin 14s linear infinite reverse}
-.pcard__av[data-rwframe=judiciario]{--f1:#e2bf83;--f2:#f6eadb;--f3:#7b5530;--fglow:rgba(226,191,131,.5);--fspeed:12s}
+.pcard__av[data-rwframe=judiciario]{--f1:#e2bf83;--f2:#8a1b2b;--f3:#f6eadb;--fglow:rgba(226,191,131,.5);--fspeed:12s}
 .pcard__av[data-rwframe=judiciario]::after{inset:-12px;border:3px double rgba(226,191,131,.8)}
 .pcard__av[data-rwframe=judiciario] .rwc-badge img{transform-origin:50% 15%;animation:rwc-sway 3.2s ease-in-out infinite}
-.pcard__av[data-rwframe=influenciador]{--f1:#ff7ac6;--f2:#ffe08a;--f3:#ff8a3d;--fglow:rgba(255,122,198,.55);--fspeed:3.2s}
+.pcard__av[data-rwframe=influenciador]{--f1:#f2cd6d;--f2:#1f9a5a;--f3:#fff3c4;--fglow:rgba(47,210,122,.5);--fspeed:3.2s}
 .pcard__av[data-rwframe=influenciador]::after{inset:-8px;animation:rwc-glowpulse 2s ease-in-out infinite}
 .pcard__av[data-rwframe=influenciador] .rwc-badge img{animation:rwc-pulse 1.8s ease-in-out infinite;--glow:rgba(255,224,138,.6)}
-.pcard__av[data-rwframe=booster]{--f1:#b98cff;--f2:#ff8af2;--f3:#5aa8ff;--fglow:rgba(185,140,255,.6);--fspeed:2.6s}
+.pcard__av[data-rwframe=booster]{--f1:#ff4fd8;--f2:#e0a15a;--f3:#8a1a72;--fglow:rgba(255,79,216,.6);--fspeed:2.6s}
 .pcard__av[data-rwframe=booster]::after{inset:-8px;animation:rwc-glowpulse 1.6s ease-in-out infinite}
 .pcard__av[data-rwframe=booster] .rwc-badge{animation:rwc-bob 1.6s ease-in-out infinite;margin-left:-20px}
 
@@ -79,43 +79,20 @@
 .rwc-banner::before,.rwc-banner::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
 .rwc-banner__ic{position:absolute;right:7%;top:46%;width:92px;height:92px;transform:translateY(-50%);object-fit:contain;filter:drop-shadow(0 0 18px var(--bglow))}
 .rwc-banner__txt{position:absolute;left:18px;top:16px;font:700 .64rem/1.2 var(--f-label);letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.86);text-shadow:0 1px 6px rgba(0,0,0,.6);max-width:60%}
-/* Corregedoria: oliva, listras táticas e varredura de luz */
-.rwc-banner--cgex{--bglow:rgba(227,197,111,.55);background:linear-gradient(120deg,#141a0d,#34411c 52%,#1d2512)}
-.rwc-banner--cgex::before{background:repeating-linear-gradient(135deg,rgba(227,197,111,.11) 0 14px,transparent 14px 28px)}
-.rwc-banner--cgex::after{background:linear-gradient(90deg,transparent,rgba(255,240,180,.26),transparent);background-size:35% 100%;background-repeat:no-repeat;animation:rwc-scan 4.5s linear infinite}
-.rwc-banner--cgex .rwc-banner__ic{width:104px;height:104px}
-@keyframes rwc-scan{from{background-position:-40% 0}to{background-position:140% 0}}
 /* Afiliados: verde e ouro tremulando com estrelas */
 .rwc-banner--afex{--bglow:rgba(255,225,77,.55);background:linear-gradient(115deg,#082a15,#0f6b33 35%,#c9a100 60%,#0f6b33 80%,#082a15);background-size:220% 100%;animation:rwc-wave 7s ease-in-out infinite alternate}
 .rwc-banner--afex::before{background:radial-gradient(circle,#fff 1.2px,transparent 1.8px);background-size:26px 26px;opacity:.55;animation:rwc-twinkle 2.6s ease-in-out infinite}
 .rwc-banner--afex::after{background:linear-gradient(170deg,transparent 55%,rgba(47,107,255,.35) 56%,rgba(47,107,255,.35) 66%,transparent 67%)}
 @keyframes rwc-wave{from{background-position:0 0}to{background-position:100% 0}}
 @keyframes rwc-twinkle{0%,100%{opacity:.25}50%{opacity:.7}}
-/* Judiciário: mármore, colunas e balança */
-.rwc-banner--judiciario{--bglow:rgba(226,191,131,.55);background:radial-gradient(120% 140% at 70% 40%,#4a1a28,#200a12 70%)}
-.rwc-banner--judiciario::before{background:repeating-linear-gradient(90deg,rgba(246,234,219,.12) 0 16px,rgba(246,234,219,.04) 16px 20px,transparent 20px 64px);
-  box-shadow:inset 0 10px 0 -6px rgba(226,191,131,.6),inset 0 -10px 0 -6px rgba(226,191,131,.6)}
-.rwc-banner--judiciario::after{background:linear-gradient(110deg,transparent 40%,rgba(255,240,215,.14) 50%,transparent 60%);background-size:250% 100%;animation:rwc-wave 6s ease-in-out infinite alternate}
-.rwc-banner--judiciario .rwc-banner__ic{transform-origin:50% 12%;animation:rwc-sway-b 3.4s ease-in-out infinite}
-@keyframes rwc-sway-b{0%,100%{transform:translateY(-50%) rotate(-7deg)}50%{transform:translateY(-50%) rotate(7deg)}}
-/* Influenciador: holofotes e brilhos */
-.rwc-banner--influenciador{--bglow:rgba(255,224,138,.65);background:linear-gradient(135deg,#1c0820,#4a1248 55%,#26082e)}
-.rwc-banner--influenciador::before{background:conic-gradient(from 160deg at 18% -10%,transparent 0 6deg,rgba(255,224,138,.28) 6deg 14deg,transparent 14deg 26deg,rgba(255,122,198,.22) 26deg 34deg,transparent 34deg);
-  transform-origin:18% -10%;animation:rwc-beam 5s ease-in-out infinite alternate}
-.rwc-banner--influenciador::after{background:radial-gradient(circle,#fff 1px,transparent 1.6px),radial-gradient(circle,#ffe08a 1.4px,transparent 2px);background-size:34px 34px,52px 52px;background-position:0 0,17px 9px;animation:rwc-twinkle 1.8s ease-in-out infinite}
-.rwc-banner--influenciador .rwc-banner__ic{animation:rwc-pulse-b 2s ease-in-out infinite}
-@keyframes rwc-beam{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
-@keyframes rwc-pulse-b{0%,100%{transform:translateY(-50%) scale(1)}50%{transform:translateY(-50%) scale(1.1)}}
-/* Booster: hiperimpulso no espaço */
-.rwc-banner--booster{--bglow:rgba(185,140,255,.7);background:radial-gradient(ellipse at 72% 50%,#3a1a7a,#120a2a 72%)}
-.rwc-banner--booster::before{background:radial-gradient(1.2px 1.2px at 10% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#cfd8ff,transparent),radial-gradient(1.5px 1.5px at 55% 35%,#fff,transparent),radial-gradient(1px 1px at 80% 80%,#ffd6fb,transparent),radial-gradient(1.2px 1.2px at 90% 15%,#fff,transparent);
-  background-size:160px 120px;animation:rwc-warp 2.2s linear infinite}
-.rwc-banner--booster::after{background:linear-gradient(90deg,transparent 30%,rgba(255,138,242,.0) 40%,rgba(255,138,242,.35) 78%,transparent 79%);
-  -webkit-mask:linear-gradient(180deg,transparent 38%,#000 46%,#000 54%,transparent 62%);mask:linear-gradient(180deg,transparent 38%,#000 46%,#000 54%,transparent 62%);animation:rwc-trail 1.6s ease-in-out infinite}
-.rwc-banner--booster .rwc-banner__ic{animation:rwc-rocket 1.6s ease-in-out infinite}
-@keyframes rwc-warp{to{background-position:-160px 0}}
-@keyframes rwc-trail{0%,100%{opacity:.55}50%{opacity:1}}
-@keyframes rwc-rocket{0%,100%{transform:translate(0,-50%) rotate(-3deg)}50%{transform:translate(6px,-56%) rotate(3deg)}}
+/* Corregedoria, Judiciário, Influenciador e Booster: arte oficial do cargo,
+   animada por ferramentas/animar_cosmeticos.py (brilho metálico, faíscas, luz
+   pulsante e poeira). O vídeo só toca quando o banner está visível. */
+.rwc-banner--arte{background:#0c0a10}
+.rwc-banner--arte::before,.rwc-banner--arte::after{display:none}
+.rwc-banner__art{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;object-position:center}
+.rwc-banner__art[hidden]{display:none}
+.pcard__banner:has(.rwc-banner--arte)::after{background:linear-gradient(0deg,#1d1226,transparent 42%)}
 
 /* ------------------------------------------------------------- editor */
 .rwc-editor{margin-top:clamp(18px,3vw,32px);padding:clamp(16px,2.4vw,28px);border-radius:var(--rw-r-lg)}
@@ -150,5 +127,5 @@
 
 /* O cartão de perfil estica as imagens do banner; o ícone do cargo não. */
 .pcard__banner .rwc-banner__ic,.rwc-mini-banner .rwc-banner__ic{width:76px;height:76px;object-fit:contain}
-.pcard__banner .rwc-banner--cgex .rwc-banner__ic,.pcard__banner .rwc-banner--afex .rwc-banner__ic{width:64px;height:64px;image-rendering:auto}
+.pcard__banner .rwc-banner--afex .rwc-banner__ic{width:64px;height:64px;image-rendering:auto}
 .rwc-mini-banner .rwc-banner__ic{width:46px;height:46px}

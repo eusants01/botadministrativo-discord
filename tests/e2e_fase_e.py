@@ -91,6 +91,7 @@ async def main():
         await page.locator('#me-card').screenshot(path=f'{OUT}/cosmeticos-meu-cartao.png')
         await page.click('#rwc-editor label.toggle'); await page.wait_for_timeout(100)
         check('chave “animar” desliga as animações neste aparelho', await page.evaluate("document.documentElement.classList.contains('rwc-static')"))
+        check('sem animação: vídeo some e ícone vira estático', await page.evaluate("(() => { const v = document.querySelector('#me-card video[data-rwc-vid]'); const i = document.querySelector('#me-card .rwc-badge img'); return !!v && v.hidden && v.paused && i.src.endsWith('cgex-estatico.webp'); })()"))
         await page.click('#rwc-editor label.toggle')
 
         # ------------------------------------------- perfil de outra pessoa
@@ -98,6 +99,11 @@ async def main():
         await page.wait_for_selector('#profile-modal .rwc-title--booster', timeout=5000)
         check('perfil de outra pessoa mostra o conjunto do cargo dela', await page.locator('#profile-modal .pcard__av[data-rwframe="booster"]').count() == 1
               and await page.locator('#profile-modal .rwc-banner--booster').count() == 1)
+        await page.wait_for_timeout(1800)
+        vid = await page.evaluate("(() => { const v = document.querySelector('#profile-modal video[data-rwc-vid]'); return v ? {t: v.currentTime, p: v.paused, src: v.currentSrc} : null; })()")
+        check('banner animado (vídeo da arte do cargo) toca quando aparece', bool(vid) and vid['t'] > 0 and not vid['p'] and vid['src'].endswith('booster.webm'), str(vid))
+        icon = await page.get_attribute('#profile-modal .rwc-badge img', 'src')
+        check('ícone animado do cargo no selo da moldura', icon.endswith('/icones/booster.webp'), icon)
         await page.wait_for_selector('#profile-modal .rwq-visit-btn', timeout=5000)
         await page.wait_for_timeout(500); await page.locator('#profile-modal .pcard').screenshot(path=f'{OUT}/cosmeticos-perfil-booster.png')
         await page.click('#profile-modal .rwq-visit-btn'); await page.wait_for_timeout(900)

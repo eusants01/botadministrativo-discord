@@ -283,7 +283,7 @@
   /* --------------------------------------------------------- carregar */
   const target = () => new URLSearchParams(location.search).get('quarto');
   async function sprites() {
-    if (!S.spr) S.spr = await fetch(DIR + 'sprites.json?v=2026.12.09').then((r) => r.json()).catch(() => ({}));
+    if (!S.spr) S.spr = await fetch(DIR + 'sprites.json?v=2026.12.10').then((r) => r.json()).catch(() => ({}));
   }
   function setMode(mode) {
     S.mode = mode;
