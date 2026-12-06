@@ -28,6 +28,41 @@ npx @gltf-transform/cli@4 optimize vila_royal_blocos.glb vila_royal_blocos_opt.g
   --simplify false --instance true --join false --flatten false
 ```
 
+## Itens do “Meu quarto Royal” (Fase E)
+
+| Arquivo | O que é |
+|---|---|
+| `scripts/quarto_itens.py` | Modela 19 itens no mesmo estilo em blocos da vila v2 e renderiza cada um como sprite isométrico com fundo transparente. Testado no Blender 5.3. |
+| `scenes/quarto_itens.blend` | A cena editável, com uma coleção por item. |
+| `renders/quarto_itens.webp` | Folha de contato com todos os sprites. |
+
+Os itens são: cama, sofá, lareira, tapete, poltrona, mesa, estante, abajur, árvore, presentes, boneco de neve, três troféus (taça da árvore, troféu da memória, troféu do correio) e os cinco estandartes de cargo (`estandarte-cgex`, `-afex`, `-judiciario`, `-influenciador`, `-booster`).
+
+**Projeção (precisa bater com `assets/royal-world/js/royal-quarto.js`):**
+
+- 1 ladrilho = 1 m, e o centro da “pegada” do item fica na origem.
+- A câmera é ortográfica, com rotação (60°, 0°, 45°), `ortho_scale` 7,54 e 512×512 px. Assim, um ladrilho vira um losango de 96×48 px e a origem cai no centro da imagem.
+- No site, +x vai para a direita e para baixo; +y vai para a direita e para cima. As paredes do fundo ficam em x = 0 e y = 6.
+- Itens de 2 ladrilhos (cama, sofá, lareira) ocupam 2 em x e 1 em y, com o encosto virado para a parede do fundo.
+
+**Como regenerar:**
+
+1. Rode `quarto_itens.py` no Blender. Ele grava `<RCW3D_BASE>/quarto/sprites/<id>.png`.
+2. Corte e converta para o site. O script abaixo recorta cada PNG, converte para WebP e grava a âncora (a posição da origem dentro do recorte) em `sprites.json`:
+
+```python
+from PIL import Image; from pathlib import Path; import json
+src, out, man = Path('quarto/sprites'), Path('assets/royal-world/quarto'), {}
+for f in sorted(src.glob('*.png')):
+    im = Image.open(f).convert('RGBA'); l, t, r, b = im.getbbox()
+    l, t, r, b = max(0, l-2), max(0, t-2), min(512, r+2), min(512, b+2)
+    im.crop((l, t, r, b)).save(out / f'{f.stem}.webp', 'WEBP', quality=90, method=6)
+    man[f.stem] = {'w': r-l, 'h': b-t, 'ax': 256-l, 'ay': 256-t}
+(out / 'sprites.json').write_text(json.dumps(man))
+```
+
+3. Troque o `?v=` de `sprites.json` em `royal-quarto.js`.
+
 ## Vila v1 (histórico da Fase C)
 
 

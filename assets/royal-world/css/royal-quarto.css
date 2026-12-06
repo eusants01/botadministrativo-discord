@@ -1,0 +1,66 @@
+/* ==========================================================================
+   ROYAL CHRISTMAS WORLD 2026 · Meu quarto Royal
+   Quarto isométrico 6×6 (dimétrico 2:1, ladrilho 96×48) com sprites do Blender.
+   ========================================================================== */
+.rwq__layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(14px,2vw,24px);align-items:start}
+.rwq__layout.is-visit{grid-template-columns:minmax(0,1fr)}
+@media (max-width:960px){.rwq__layout{grid-template-columns:1fr}}
+.rwq__stage{position:relative;padding:clamp(10px,1.6vw,18px);border-radius:22px;overflow:hidden}
+.rwq__bar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:2.2rem;margin-bottom:.4rem}
+.rwq__owner{margin:0;font:600 1.05rem/1.2 var(--f-display);color:var(--cream)}
+.rwq__owner small{display:block;font:400 .8rem var(--f-text);color:var(--muted)}
+.rwq__svg{display:block;width:100%;height:auto;aspect-ratio:600/486;max-height:72vh;margin:auto;border-radius:16px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.rwq__svg:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.rwq__help{margin:.6rem 0 0;font-size:.84rem;color:var(--muted)}
+.rwq__layout.is-visit .rwq__help{display:none}
+
+/* chão, cursor e fantasma */
+.rwq-tile{stroke:rgba(0,0,0,.12);stroke-width:1;cursor:pointer}
+.rwq-cursor{fill:rgba(255,236,190,.16);stroke:var(--gold-2,#f8e0a8);stroke-width:2;stroke-dasharray:6 4;pointer-events:none;animation:rwq-dash 1.2s linear infinite}
+.rwq-foot{pointer-events:none;stroke-width:2}
+.rwq-foot.ok{fill:rgba(120,220,150,.22);stroke:#8ee3a8}
+.rwq-foot.bad{fill:rgba(240,90,90,.25);stroke:#ff8f8f}
+.rwq-ghost{opacity:.62;pointer-events:none}
+.rwq-item{cursor:pointer;transition:filter .2s}
+.rwq-item:hover,.rwq-item.is-sel{filter:drop-shadow(0 0 4px #ffe3a3) drop-shadow(0 0 1px #fff)}
+.rwq__svg.is-placing .rwq-item{pointer-events:none}
+.rwq-visit .rwq-tile,.rwq-visit .rwq-item{cursor:default}
+.rwq-visit .rwq-item:hover{filter:none}
+@keyframes rwq-dash{to{stroke-dashoffset:-20}}
+
+/* janela, guirlanda e luz animadas */
+.rwq-snow circle{fill:#fff;opacity:.9;animation:rwq-fall linear infinite}
+@keyframes rwq-fall{from{transform:translate(0,-10px)}to{transform:translate(-10px,74px)}}
+.rwq-glow{animation:rwq-flicker 3.2s ease-in-out infinite;transform-origin:center}
+@keyframes rwq-flicker{0%,100%{opacity:.85}45%{opacity:1}60%{opacity:.75}}
+.rwq-bulb{animation:rwq-blink 2.4s ease-in-out infinite}
+.rwq-bulb:nth-child(2n){animation-delay:-.8s}.rwq-bulb:nth-child(3n){animation-delay:-1.6s}
+@keyframes rwq-blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* painel */
+.rwq__panel{padding:clamp(14px,1.8vw,20px);border-radius:22px}
+.rwq__panel .rw-sub{margin-top:0}
+.rwq__items{list-style:none;margin:0 0 .8rem;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;max-height:340px;overflow:auto;padding-right:2px}
+.rwq__pick{display:grid;justify-items:center;gap:.25rem;width:100%;padding:.45rem .3rem;border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.04);color:var(--text);font:500 .72rem/1.15 var(--f-text);text-align:center;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.rwq__pick img{width:52px;height:52px;object-fit:contain}
+.rwq__pick:hover{border-color:var(--line);transform:translateY(-1px)}
+.rwq__pick[aria-pressed="true"]{border-color:var(--gold);background:rgba(231,191,120,.14)}
+.rwq__pick[aria-disabled="true"]{opacity:.45;cursor:not-allowed;transform:none}
+.rwq__pick small{color:var(--muted);font-size:.66rem}
+.rwq__sel{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:0 0 .8rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:12px;background:rgba(231,191,120,.08)}
+.rwq__sel span{flex:1 1 100%;font-weight:600;color:var(--cream)}
+.rwq__opts{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-bottom:.9rem}
+.rwq__opts label{display:grid;gap:.25rem;font-size:.78rem;color:var(--muted)}
+.rwq__opts select{width:100%;padding:.45rem .5rem;border-radius:10px;border:1px solid var(--line);background:rgba(10,8,12,.55);color:var(--text);font:inherit;font-size:.86rem}
+.rwq__actions{display:flex;flex-wrap:wrap;gap:.45rem}
+.rwq__actions .btn--gold{flex:1 1 100%;justify-content:center}
+
+/* botão “Visitar quarto” nos cartões de perfil */
+.rwq-visit-btn{display:inline-flex;align-items:center;gap:.35rem;margin-top:.5rem;padding:.3rem .7rem;border-radius:999px;border:1px solid var(--line);background:rgba(231,191,120,.1);color:var(--gold-2,#f8e0a8);font:600 .74rem/1 var(--f-text);text-decoration:none}
+.rwq-visit-btn svg{width:15px;height:15px}
+.rwq-visit-btn:hover{background:rgba(231,191,120,.2)}
+
+@media (prefers-reduced-motion:reduce){
+  .rwq-snow circle,.rwq-glow,.rwq-bulb,.rwq-cursor{animation:none}
+}
+html.rwc-static .rwq-snow circle,html.rwc-static .rwq-glow,html.rwc-static .rwq-bulb{animation:none}

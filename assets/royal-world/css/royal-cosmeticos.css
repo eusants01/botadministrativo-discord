@@ -1,0 +1,154 @@
+/* ==========================================================================
+   ROYAL CHRISTMAS WORLD 2026 · Cosméticos do perfil
+   Títulos animados, molduras animadas e banners animados.
+   Conjuntos exclusivos: cgex, afex, judiciario, influenciador, booster.
+   Títulos de temporada: estrela-inverno … eterno-royal.
+   Tudo em CSS (transform/opacity/background-position), leve e sem imagens
+   grandes; os ícones dos cargos são os enviados pela Família.
+   ========================================================================== */
+
+/* ------------------------------------------------------------- títulos */
+.rwc-title{--c1:#DDB66C;--c2:#fff3d0;--c3:#a9833c;--bg1:#151b2a;--bg2:#0c111c;--glow:rgba(221,182,108,.42);
+  position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:.45rem;margin:.65rem 0 0;padding:.34rem .9rem .34rem .4rem;
+  border-radius:999px;background:linear-gradient(135deg,var(--bg1),var(--bg2));border:1px solid color-mix(in srgb,var(--c1) 65%,transparent);
+  box-shadow:0 0 18px var(--glow),inset 0 0 10px rgba(255,255,255,.05);overflow:hidden;vertical-align:middle;max-width:100%}
+.rwc-title__ic{width:24px;height:24px;flex:none;object-fit:contain;filter:drop-shadow(0 0 6px var(--glow));color:var(--c1);--ic-accent:var(--c2)}
+.rwc-title__txt{font:700 .74rem/1.15 var(--f-label);letter-spacing:.15em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c2),var(--c1));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:rwc-flow 5s linear infinite}
+.rwc-title::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);
+  transform:translateX(-130%);animation:rwc-shine 3.8s ease-in-out infinite}
+@keyframes rwc-flow{to{background-position:300% 0}}
+@keyframes rwc-shine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+@keyframes rwc-sway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes rwc-bob{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
+@keyframes rwc-pulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 4px var(--glow))}50%{transform:scale(1.15);filter:drop-shadow(0 0 12px var(--glow))}}
+@keyframes rwc-spin{to{transform:rotate(360deg)}}
+@keyframes rwc-glowpulse{0%,100%{box-shadow:0 0 14px var(--fglow)}50%{box-shadow:0 0 34px var(--fglow),0 0 60px var(--fglow)}}
+
+/* exclusivos */
+.rwc-title--cgex{--c1:#e3c56f;--c2:#fff6d2;--c3:#9fae5a;--bg1:#28331a;--bg2:#141a0d;--glow:rgba(227,197,111,.45)}
+.rwc-title--cgex::before{content:"";position:absolute;inset:0;z-index:-2;background:repeating-linear-gradient(135deg,rgba(227,197,111,.09) 0 6px,transparent 6px 12px)}
+.rwc-title--afex{--c1:#3ddc84;--c2:#ffe14d;--c3:#4f8bff;--bg1:#0d3a20;--bg2:#08210f;--glow:rgba(61,220,132,.4)}
+.rwc-title--afex .rwc-title__ic{animation:rwc-bob 2.6s ease-in-out infinite}
+.rwc-title--judiciario{--c1:#e2bf83;--c2:#fff4dc;--c3:#9b6a35;--bg1:#3a1420;--bg2:#1d0910;--glow:rgba(226,191,131,.4)}
+.rwc-title--judiciario .rwc-title__ic{transform-origin:50% 12%;animation:rwc-sway 3.2s ease-in-out infinite}
+.rwc-title--influenciador{--c1:#ff7ac6;--c2:#ffe08a;--c3:#ff8a3d;--bg1:#3a1038;--bg2:#1c0820;--glow:rgba(255,122,198,.45)}
+.rwc-title--influenciador .rwc-title__ic{animation:rwc-pulse 1.8s ease-in-out infinite}
+.rwc-title--booster{--c1:#b98cff;--c2:#ff8af2;--c3:#6fb6ff;--bg1:#24104d;--bg2:#100726;--glow:rgba(185,140,255,.5)}
+.rwc-title--booster .rwc-title__ic{animation:rwc-bob 1.6s ease-in-out infinite}
+.rwc-title--booster{animation:rwc-titleglow 2.4s ease-in-out infinite}
+@keyframes rwc-titleglow{0%,100%{box-shadow:0 0 12px var(--glow)}50%{box-shadow:0 0 26px var(--glow),0 0 40px rgba(255,138,242,.25)}}
+/* temporada */
+.rwc-title--estrela-inverno{--c1:#bfe3ff;--c2:#ffffff;--c3:#7fb4e6;--bg1:#122236;--glow:rgba(191,227,255,.4)}
+.rwc-title--coracao-royal{--c1:#ff6b81;--c2:#ffd1da;--c3:#c8324f;--bg1:#331019;--glow:rgba(255,107,129,.4)}
+.rwc-title--guardiao-luzes{--c1:#ffd34d;--c2:#fff4c2;--c3:#ff9f1c;--bg1:#2b2310;--glow:rgba(255,211,77,.42)}
+.rwc-title--mensageiro-natal{--c1:#e85d5d;--c2:#ffe9b0;--c3:#DDB66C;--bg1:#2e1212;--glow:rgba(232,93,93,.38)}
+.rwc-title--lenda-neve{--c1:#e8f1ff;--c2:#9fc3ff;--c3:#ffffff;--bg1:#1a2438;--glow:rgba(232,241,255,.38)}
+.rwc-title--encanto-imperial{--c1:#c9a0ff;--c2:#ffe7a8;--c3:#8c5bd6;--bg1:#22163a;--glow:rgba(201,160,255,.4)}
+.rwc-title--aurora-dourada{--c1:#ffcf6b;--c2:#ff9ec4;--c3:#8affd8;--bg1:#1d1a2e;--glow:rgba(255,207,107,.42)}
+.rwc-title--eterno-royal{--c1:#DDB66C;--c2:#fff3d0;--c3:#831F35;--bg1:#2a0f18;--glow:rgba(221,182,108,.45)}
+
+/* ------------------------------------------------------------- molduras */
+.pcard__av[data-rwframe]{background:none!important;isolation:isolate}
+.pcard__av[data-rwframe]::before{content:"";position:absolute;inset:-5px;z-index:-1;border-radius:50%;
+  background:conic-gradient(from 0deg,var(--f1),var(--f2),var(--f3),var(--f2),var(--f1));animation:rwc-spin var(--fspeed,6s) linear infinite}
+.pcard__av[data-rwframe]::after{content:"";position:absolute;pointer-events:none;border-radius:50%}
+.pcard__av[data-rwframe] img,.pcard__av[data-rwframe] .initials{position:relative;z-index:1}
+.rwc-badge{position:absolute;left:50%;bottom:-12px;z-index:3;display:grid;place-items:center;width:40px;height:40px;margin-left:-20px;border-radius:13px;
+  background:#0c111c;border:2px solid var(--f1);box-shadow:0 0 14px var(--fglow)}
+.rwc-badge img{width:30px;height:30px;object-fit:contain}
+.pcard__av[data-rwframe=cgex]{--f1:#d7b85a;--f2:#4b5a24;--f3:#7a1c1c;--fglow:rgba(215,184,90,.55);--fspeed:7s}
+.pcard__av[data-rwframe=cgex]::after{inset:-13px;border:2px dashed rgba(215,184,90,.75);animation:rwc-spin 20s linear infinite reverse}
+.pcard__av[data-rwframe=afex]{--f1:#3ddc84;--f2:#ffe14d;--f3:#2f6bff;--fglow:rgba(61,220,132,.5);--fspeed:5s}
+.pcard__av[data-rwframe=afex]::after{inset:-15px;background:repeating-conic-gradient(#ffe14d 0 5deg,transparent 5deg 30deg);
+  -webkit-mask:radial-gradient(circle,transparent 63%,#000 64%,#000 70%,transparent 71%);mask:radial-gradient(circle,transparent 63%,#000 64%,#000 70%,transparent 71%);
+  animation:rwc-spin 14s linear infinite reverse}
+.pcard__av[data-rwframe=judiciario]{--f1:#e2bf83;--f2:#f6eadb;--f3:#7b5530;--fglow:rgba(226,191,131,.5);--fspeed:12s}
+.pcard__av[data-rwframe=judiciario]::after{inset:-12px;border:3px double rgba(226,191,131,.8)}
+.pcard__av[data-rwframe=judiciario] .rwc-badge img{transform-origin:50% 15%;animation:rwc-sway 3.2s ease-in-out infinite}
+.pcard__av[data-rwframe=influenciador]{--f1:#ff7ac6;--f2:#ffe08a;--f3:#ff8a3d;--fglow:rgba(255,122,198,.55);--fspeed:3.2s}
+.pcard__av[data-rwframe=influenciador]::after{inset:-8px;animation:rwc-glowpulse 2s ease-in-out infinite}
+.pcard__av[data-rwframe=influenciador] .rwc-badge img{animation:rwc-pulse 1.8s ease-in-out infinite;--glow:rgba(255,224,138,.6)}
+.pcard__av[data-rwframe=booster]{--f1:#b98cff;--f2:#ff8af2;--f3:#5aa8ff;--fglow:rgba(185,140,255,.6);--fspeed:2.6s}
+.pcard__av[data-rwframe=booster]::after{inset:-8px;animation:rwc-glowpulse 1.6s ease-in-out infinite}
+.pcard__av[data-rwframe=booster] .rwc-badge{animation:rwc-bob 1.6s ease-in-out infinite;margin-left:-20px}
+
+/* ------------------------------------------------------------- banners */
+.rwc-banner{--b1:#0c111c;--bglow:rgba(221,182,108,.5);position:absolute;inset:0;overflow:hidden;isolation:isolate;color:#fff}
+.rwc-banner::before,.rwc-banner::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.rwc-banner__ic{position:absolute;right:7%;top:46%;width:92px;height:92px;transform:translateY(-50%);object-fit:contain;filter:drop-shadow(0 0 18px var(--bglow))}
+.rwc-banner__txt{position:absolute;left:18px;top:16px;font:700 .64rem/1.2 var(--f-label);letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.86);text-shadow:0 1px 6px rgba(0,0,0,.6);max-width:60%}
+/* Corregedoria: oliva, listras táticas e varredura de luz */
+.rwc-banner--cgex{--bglow:rgba(227,197,111,.55);background:linear-gradient(120deg,#141a0d,#34411c 52%,#1d2512)}
+.rwc-banner--cgex::before{background:repeating-linear-gradient(135deg,rgba(227,197,111,.11) 0 14px,transparent 14px 28px)}
+.rwc-banner--cgex::after{background:linear-gradient(90deg,transparent,rgba(255,240,180,.26),transparent);background-size:35% 100%;background-repeat:no-repeat;animation:rwc-scan 4.5s linear infinite}
+.rwc-banner--cgex .rwc-banner__ic{width:104px;height:104px}
+@keyframes rwc-scan{from{background-position:-40% 0}to{background-position:140% 0}}
+/* Afiliados: verde e ouro tremulando com estrelas */
+.rwc-banner--afex{--bglow:rgba(255,225,77,.55);background:linear-gradient(115deg,#082a15,#0f6b33 35%,#c9a100 60%,#0f6b33 80%,#082a15);background-size:220% 100%;animation:rwc-wave 7s ease-in-out infinite alternate}
+.rwc-banner--afex::before{background:radial-gradient(circle,#fff 1.2px,transparent 1.8px);background-size:26px 26px;opacity:.55;animation:rwc-twinkle 2.6s ease-in-out infinite}
+.rwc-banner--afex::after{background:linear-gradient(170deg,transparent 55%,rgba(47,107,255,.35) 56%,rgba(47,107,255,.35) 66%,transparent 67%)}
+@keyframes rwc-wave{from{background-position:0 0}to{background-position:100% 0}}
+@keyframes rwc-twinkle{0%,100%{opacity:.25}50%{opacity:.7}}
+/* Judiciário: mármore, colunas e balança */
+.rwc-banner--judiciario{--bglow:rgba(226,191,131,.55);background:radial-gradient(120% 140% at 70% 40%,#4a1a28,#200a12 70%)}
+.rwc-banner--judiciario::before{background:repeating-linear-gradient(90deg,rgba(246,234,219,.12) 0 16px,rgba(246,234,219,.04) 16px 20px,transparent 20px 64px);
+  box-shadow:inset 0 10px 0 -6px rgba(226,191,131,.6),inset 0 -10px 0 -6px rgba(226,191,131,.6)}
+.rwc-banner--judiciario::after{background:linear-gradient(110deg,transparent 40%,rgba(255,240,215,.14) 50%,transparent 60%);background-size:250% 100%;animation:rwc-wave 6s ease-in-out infinite alternate}
+.rwc-banner--judiciario .rwc-banner__ic{transform-origin:50% 12%;animation:rwc-sway-b 3.4s ease-in-out infinite}
+@keyframes rwc-sway-b{0%,100%{transform:translateY(-50%) rotate(-7deg)}50%{transform:translateY(-50%) rotate(7deg)}}
+/* Influenciador: holofotes e brilhos */
+.rwc-banner--influenciador{--bglow:rgba(255,224,138,.65);background:linear-gradient(135deg,#1c0820,#4a1248 55%,#26082e)}
+.rwc-banner--influenciador::before{background:conic-gradient(from 160deg at 18% -10%,transparent 0 6deg,rgba(255,224,138,.28) 6deg 14deg,transparent 14deg 26deg,rgba(255,122,198,.22) 26deg 34deg,transparent 34deg);
+  transform-origin:18% -10%;animation:rwc-beam 5s ease-in-out infinite alternate}
+.rwc-banner--influenciador::after{background:radial-gradient(circle,#fff 1px,transparent 1.6px),radial-gradient(circle,#ffe08a 1.4px,transparent 2px);background-size:34px 34px,52px 52px;background-position:0 0,17px 9px;animation:rwc-twinkle 1.8s ease-in-out infinite}
+.rwc-banner--influenciador .rwc-banner__ic{animation:rwc-pulse-b 2s ease-in-out infinite}
+@keyframes rwc-beam{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
+@keyframes rwc-pulse-b{0%,100%{transform:translateY(-50%) scale(1)}50%{transform:translateY(-50%) scale(1.1)}}
+/* Booster: hiperimpulso no espaço */
+.rwc-banner--booster{--bglow:rgba(185,140,255,.7);background:radial-gradient(ellipse at 72% 50%,#3a1a7a,#120a2a 72%)}
+.rwc-banner--booster::before{background:radial-gradient(1.2px 1.2px at 10% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#cfd8ff,transparent),radial-gradient(1.5px 1.5px at 55% 35%,#fff,transparent),radial-gradient(1px 1px at 80% 80%,#ffd6fb,transparent),radial-gradient(1.2px 1.2px at 90% 15%,#fff,transparent);
+  background-size:160px 120px;animation:rwc-warp 2.2s linear infinite}
+.rwc-banner--booster::after{background:linear-gradient(90deg,transparent 30%,rgba(255,138,242,.0) 40%,rgba(255,138,242,.35) 78%,transparent 79%);
+  -webkit-mask:linear-gradient(180deg,transparent 38%,#000 46%,#000 54%,transparent 62%);mask:linear-gradient(180deg,transparent 38%,#000 46%,#000 54%,transparent 62%);animation:rwc-trail 1.6s ease-in-out infinite}
+.rwc-banner--booster .rwc-banner__ic{animation:rwc-rocket 1.6s ease-in-out infinite}
+@keyframes rwc-warp{to{background-position:-160px 0}}
+@keyframes rwc-trail{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes rwc-rocket{0%,100%{transform:translate(0,-50%) rotate(-3deg)}50%{transform:translate(6px,-56%) rotate(3deg)}}
+
+/* ------------------------------------------------------------- editor */
+.rwc-editor{margin-top:clamp(18px,3vw,32px);padding:clamp(16px,2.4vw,28px);border-radius:var(--rw-r-lg)}
+.rwc-editor h3{margin:0 0 .3rem;font:600 1.35rem/1.2 var(--f-display)}
+.rwc-editor > p{margin:0 0 1rem;color:var(--rw-text-2)}
+.rwc-group{margin:0 0 1.2rem;padding:0;border:0}
+.rwc-group legend{margin-bottom:.6rem;font:600 .7rem/1 var(--f-label);letter-spacing:.22em;text-transform:uppercase;color:var(--rw-gold)}
+.rwc-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.6rem}
+.rwc-opt{position:relative;display:grid;gap:.45rem;padding:.75rem;border-radius:16px;border:1px solid var(--rw-line-soft);background:rgba(7,11,19,.45);cursor:pointer}
+.rwc-opt input{position:absolute;opacity:0}
+.rwc-opt:has(input:checked){border-color:var(--rw-gold);background:rgba(221,182,108,.1)}
+.rwc-opt:has(input:focus-visible){box-shadow:var(--rw-focus)}
+.rwc-opt.is-locked{cursor:not-allowed;opacity:.62}
+.rwc-opt small{color:var(--rw-text-3);font-size:.75rem}
+.rwc-opt .rwc-title{margin:0}
+.rwc-mini-banner{position:relative;height:68px;border-radius:12px;overflow:hidden}
+.rwc-mini-banner .rwc-banner__ic{width:52px;height:52px}
+.rwc-mini-banner .rwc-banner__txt{left:10px;top:8px;font-size:.52rem}
+.rwc-mini-av{position:relative;width:64px;height:64px;padding:4px;border-radius:50%;margin:6px auto 14px}
+.rwc-mini-av .initials{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#1b1226;border:3px solid #0c111c;font-weight:700}
+.rwc-mini-av .rwc-badge{width:26px;height:26px;margin-left:-13px;bottom:-9px;border-radius:9px}
+.rwc-mini-av .rwc-badge img{width:19px;height:19px}
+.rwc-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.rwc-lock{display:inline-flex;align-items:center;gap:.3rem;font-size:.74rem;color:var(--rw-text-3)}
+
+/* ------------------------------------------- desligar animações */
+.rwc-static .rwc-title,.rwc-static .rwc-title *,.rwc-static .rwc-title::after,.rwc-static .rwc-banner,.rwc-static .rwc-banner *,.rwc-static .rwc-banner::before,
+.rwc-static .rwc-banner::after,.rwc-static .pcard__av[data-rwframe]::before,.rwc-static .pcard__av[data-rwframe]::after,.rwc-static .rwc-badge,.rwc-static .rwc-badge img{animation:none!important}
+@media (prefers-reduced-motion:reduce){
+  .rwc-title,.rwc-title *,.rwc-title::after,.rwc-banner,.rwc-banner *,.rwc-banner::before,.rwc-banner::after,.pcard__av[data-rwframe]::before,.pcard__av[data-rwframe]::after,.rwc-badge,.rwc-badge img{animation:none!important}
+}
+
+/* O cartão de perfil estica as imagens do banner; o ícone do cargo não. */
+.pcard__banner .rwc-banner__ic,.rwc-mini-banner .rwc-banner__ic{width:76px;height:76px;object-fit:contain}
+.pcard__banner .rwc-banner--cgex .rwc-banner__ic,.pcard__banner .rwc-banner--afex .rwc-banner__ic{width:64px;height:64px;image-rendering:auto}
+.rwc-mini-banner .rwc-banner__ic{width:46px;height:46px}

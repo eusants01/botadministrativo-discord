@@ -35,11 +35,12 @@
     arvore: { label: 'Árvore comunitária', icon: 'arvore', desc: 'Pendure seu enfeite', group: 'temporada' },
     jogos: { label: 'Royal Games', icon: 'jogos', desc: 'Memória natalina', group: 'temporada' },
     colecao: { label: 'Coleção', icon: 'colecao', desc: 'Suas lembranças da temporada', group: 'familia' },
+    quarto: { label: 'Meu quarto', icon: 'quarto', desc: 'Seu cantinho na vila', group: 'familia' },
     'royal-tv': { label: 'Royal TV', icon: 'royal-tv', desc: 'Vídeos e bastidores', group: 'memorias' },
     galeria: { label: 'Museu Royal', icon: 'galeria', desc: 'Artes e memórias da temporada', group: 'memorias' },
   };
   // Endereços antigos continuam funcionando.
-  const ALIASES = { personagens: 'membros', talentos: 'membros', 'amigo-secreto': 'cartoes', advento: 'eventos', comunidade: 'membros', familia: 'membros', 'vila-de-natal': 'mundo', vila: 'mundo', mapa: 'mundo', correio: 'cartoes', agenda: 'eventos', tv: 'royal-tv', pings: 'notificacoes', avisos: 'notificacoes', museu: 'galeria', games: 'jogos', lembrancas: 'colecao' };
+  const ALIASES = { personagens: 'membros', talentos: 'membros', 'amigo-secreto': 'cartoes', advento: 'eventos', comunidade: 'membros', familia: 'membros', 'vila-de-natal': 'mundo', vila: 'mundo', mapa: 'mundo', correio: 'cartoes', agenda: 'eventos', tv: 'royal-tv', pings: 'notificacoes', avisos: 'notificacoes', museu: 'galeria', games: 'jogos', lembrancas: 'colecao', 'meu-quarto': 'quarto' };
 
   /* ---------------------------------------------------------- loader */
   const loader = (() => {

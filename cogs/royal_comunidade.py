@@ -140,6 +140,23 @@ async def _existe(p, tabela: str) -> bool:
     return bool(await p.fetchval('SELECT to_regclass($1) IS NOT NULL', tabela))
 
 
+async def conquistas(p, uid: int) -> dict:
+    """Lembranças conquistadas (só leitura). Usado pela Coleção e pelo Meu quarto Royal."""
+    ok = {}
+    if await _existe(p, 'royal_arvore_enfeites'):
+        ok['coroa'] = await p.fetchval('SELECT EXISTS(SELECT 1 FROM royal_arvore_enfeites WHERE user_id=$1)', uid)
+        ok['borboleta'] = await p.fetchval("SELECT EXISTS(SELECT 1 FROM royal_arvore_enfeites WHERE user_id=$1 AND tipo='borboleta')", uid)
+    if await _existe(p, 'royal_jogo_partidas'):
+        ok['patinho'] = await p.fetchval("SELECT EXISTS(SELECT 1 FROM royal_jogo_partidas WHERE user_id=$1 AND jogo='memoria' AND concluido_em IS NOT NULL)", uid)
+    ok['melodia'] = await p.fetchval('SELECT EXISTS(SELECT 1 FROM royal_rsvps WHERE user_id=$1)', uid) if await _existe(p, 'royal_rsvps') else False
+    if await _existe(p, 'royal_cartinhas'):
+        cols = {r['column_name'] for r in await p.fetch("SELECT column_name FROM information_schema.columns WHERE table_name='royal_cartinhas'")}
+        ok['bruna'] = 'template' in cols and await p.fetchval("SELECT EXISTS(SELECT 1 FROM royal_cartinhas WHERE sender_id=$1 AND status='ok' AND template='bruna')", uid)
+        ok['golgos'] = (await p.fetchval("SELECT COUNT(DISTINCT COALESCE(request_key, id::text)) FROM royal_cartinhas WHERE sender_id=$1 AND status='ok'" if 'request_key' in cols
+                                         else "SELECT COUNT(*) FROM royal_cartinhas WHERE sender_id=$1 AND status='ok'", uid)) >= 3
+    return ok
+
+
 def registrar(painel):
     app = painel.app
     get = lambda: app.state.comunidade_cog
@@ -257,16 +274,7 @@ def registrar(painel):
     async def colecao(req: Request):
         m = await membro(req)
         p = await get().pool()
-        ok = {}
-        ok['coroa'] = await p.fetchval('SELECT EXISTS(SELECT 1 FROM royal_arvore_enfeites WHERE user_id=$1)', m.id)
-        ok['borboleta'] = await p.fetchval("SELECT EXISTS(SELECT 1 FROM royal_arvore_enfeites WHERE user_id=$1 AND tipo='borboleta')", m.id)
-        ok['patinho'] = await p.fetchval("SELECT EXISTS(SELECT 1 FROM royal_jogo_partidas WHERE user_id=$1 AND jogo='memoria' AND concluido_em IS NOT NULL)", m.id)
-        ok['melodia'] = await p.fetchval('SELECT EXISTS(SELECT 1 FROM royal_rsvps WHERE user_id=$1)', m.id) if await _existe(p, 'royal_rsvps') else False
-        if await _existe(p, 'royal_cartinhas'):
-            cols = {r['column_name'] for r in await p.fetch("SELECT column_name FROM information_schema.columns WHERE table_name='royal_cartinhas'")}
-            ok['bruna'] = 'template' in cols and await p.fetchval("SELECT EXISTS(SELECT 1 FROM royal_cartinhas WHERE sender_id=$1 AND status='ok' AND template='bruna')", m.id)
-            ok['golgos'] = (await p.fetchval("SELECT COUNT(DISTINCT COALESCE(request_key, id::text)) FROM royal_cartinhas WHERE sender_id=$1 AND status='ok'" if 'request_key' in cols
-                                             else "SELECT COUNT(*) FROM royal_cartinhas WHERE sender_id=$1 AND status='ok'", m.id)) >= 3
+        ok = await conquistas(p, m.id)
         # lembranças já existentes no Discord (Lucky Blocks · Coleção natalina), só leitura
         discord_itens = []
         if await _existe(p, 'lucky_natal_enfeites'):

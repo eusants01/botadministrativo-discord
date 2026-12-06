@@ -1,23 +1,13 @@
-feat: vila v2 em blocos animada e Fase D (árvore, jogos, coleção, TV, museu)
+Fase E: cosméticos exclusivos por cargo e Meu quarto Royal
 
-Vila v2 (Blender)
-- blender/scripts/vila_royal_blocos.py: mesma planta/proporção da v1 em peças
-  de bloco chanfradas, plástico liso e sombreamento plano; 27 animações em
-  loop (estrela, Lucky Block, fumaça, trenó, antena, luzes, bandeira, boneco)
-- GLB 2,6 MB → 466 KB (meshopt + WebP); AnimationMixer no Three.js, parado com
-  movimento reduzido, 30 qps no modo leve; árvore central vira destino
-
-Fase D
-- cogs/royal_comunidade.py: árvore comunitária (48 galhos, 3 por pessoa,
-  consentimento do autor, galho único, moderação), memória natalina validada
-  no servidor com placar, coleção calculada no servidor (lê também a coleção
-  natalina do Discord), conteúdo da Royal TV/Museu publicado pela equipe com
-  links validados
-- Novas áreas Árvore, Royal Games e Coleção; TV com categorias, busca e
-  iframe sob demanda; Museu com filtros, busca e zoom; formulários da equipe
-- Remove itens fictícios "em breve" da Royal TV
-
-Testes: backend 16/16, UI D 24/24, 3D 14/14, regressão A 44/44, B 20/20
+- Títulos, molduras e banners animados para Corregedoria, Afiliados,
+  Judiciário, Influenciador e Booster (cargo validado ao vivo no Discord),
+  mais 8 títulos de temporada; editor "Seu visual" no Meu perfil.
+- Meu quarto Royal: quarto isométrico 6×6 com 19 itens em blocos
+  renderizados no Blender, troféus ligados às lembranças, estandartes por
+  cargo, visibilidade (só eu/membros/público), visitas e editor por teclado.
+- Validação completa no servidor; testes de backend e interface; docs.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_019okv7h7EoeuQbb8faPfvSN
+

@@ -1171,7 +1171,7 @@
     const reacts = p.reactions || {};
     const chips = [m.oficial ? '<span class="chip">👑 Oficial</span>' : '', m.influencer ? '<span class="chip">🎥 Influencer</span>' : '', ...(m.cargos || []).slice(0, 3).map((c) => `<span class="chip">${esc(c)}</span>`)].join('');
     const joined = m.ingresso_servidor || p.joined_at;
-    return `<div class="pcard" style="--accent:${accent}">
+    return `<div class="pcard" data-uid="${esc(m.id || '')}" style="--accent:${accent}">
       <div class="pcard__banner"><img src="${esc(banner)}" alt="" onerror="this.src='${IMG}bruna-banner.webp'"/></div>
       <div class="pcard__body">
         <span class="pcard__av" data-frame="${esc(p.frame || 'gold')}" data-fx="${esc(p.fx || 'sparks')}">${avatar(m)}</span>
