@@ -62,281 +62,236 @@ LIMIAR_ALERTA_ESTOQUE = 1  # Alertar a equipe ao chegar a 1 unidade e ao zerar.
 EXIGIR_APROVACAO_ENTREGA_MANUAL = True  # Para prêmios de entrega manual.
 AVISAR_EVERYONE_SECRETOS = True
 CONCEDER_CARGOS_AUTOMATICAMENTE = True
-# anunciar=True publica a vitória no canal de registros; False mantém apenas
-# o resultado privado, a DM, o comprovante, o estoque e o histórico.
-# Para prêmios cadastrados aqui, os campos de anúncio/alerta abaixo prevalecem sobre o editor.
-# Prêmios criados pelo editor podem configurar o campo na tela de detalhes.
+# Catálogo organizado por raridade e chance crescente.
+# Estoque inicial é utilizado somente para novas linhas; não repõe estoque existente.
+# Todos os ganhos e sorteios de cargos repetidos são anunciados.
+PREMIACOES_RETIRADAS = frozenset({"clover", "demon_night"})
+CARGOS_PREMIACOES_RETIRADAS = frozenset({1572848152548085871, 1569948996573597726})
 PREMIACOES = {
 
-    # --------------------------------------------------------
-    # 01 - CANDIDATO EM UMA DIVISAO
-    # RARIDADE: EPICA | CHANCE: 0.013%
-    # --------------------------------------------------------
+    # ==================== SECRETAS ====================
+    '500_robux': dict(
+        nome='500 Robux',
+        raridade='secret',
+        chance='0.001',
+        estoque=1,
+        cargo_id=0,
+        banner='500_robux',
+        ativo=True,
+        anunciar=True,
+        banner_anuncio='',
+        mencionar_everyone=None,
+        notificar_equipe=True,
+        descricao='500 Robux; a forma de entrega será acertada no ticket.',
+    ),
+    'Vaga na Família': dict(
+        nome='Vaga na Família',
+        raridade='secret',
+        chance='0.002',
+        estoque=1,
+        cargo_id=0,
+        banner='vaga_na_familia',
+        ativo=True,
+        anunciar=True,
+        banner_anuncio='',
+        mencionar_everyone=None,
+        notificar_equipe=True,
+        descricao='Vaga na Família ROYAL: A forma de entrega será acertada no ticket.',
+    ),
+    'nitro_normal': dict(
+        nome='Discord Nitro Normal',
+        raridade='secret',
+        chance='0.003',
+        estoque=1,
+        cargo_id=0,
+        banner='nitro_normal',
+        ativo=True,
+        anunciar=True,
+        banner_anuncio='',
+        mencionar_everyone=None,
+        notificar_equipe=True,
+        descricao='Nitro Normal; resgate sujeito à elegibilidade e disponibilidade.',
+    ),
+    'keys_aleatorias_steam': dict(
+        nome='10x Keys Aleatórias Steam',
+        raridade='secret',
+        chance='0.005',
+        estoque=1,
+        cargo_id=0,
+        banner='keys_aleatorias_steam',
+        ativo=True,
+        anunciar=True,
+        banner_anuncio='',
+        mencionar_everyone=None,
+        notificar_equipe=True,
+        descricao='10 keys aleatórias Steam; a forma de entrega será acertada no ticket.',
+    ),
+    'nitro_basico': dict(
+        nome='Discord Nitro Básico',
+        raridade='secret',
+        chance='0.008',
+        estoque=1,
+        cargo_id=0,
+        banner='nitro_basico',
+        ativo=True,
+        anunciar=True,
+        banner_anuncio='',
+        mencionar_everyone=None,
+        notificar_equipe=True,
+        descricao='Nitro Básico; resgate sujeito à elegibilidade e disponibilidade.',
+    ),
 
-    "candidato_divisao": dict(
-        nome="Candidato em uma divisão",
-        raridade="epic",
-        chance="0.013",
+    # ==================== LENDÁRIAS ====================
+    'fruta_permanente': dict(
+        nome='Fruta Permanente',
+        raridade='legendary',
+        chance='0.012',
+        estoque=1,
+        cargo_id=0,
+        banner='fruta_permanente',
+        ativo=True,
+        anunciar=True,
+        banner_anuncio='',
+        mencionar_everyone=None,
+        notificar_equipe=True,
+        descricao='Fruta Permanente aleatória no Blox Fruit.',
+    ),
+    'Candidato_CIGS': dict(
+        nome='Candidato CIGS',
+        raridade='legendary',
+        chance='0.020',
+        estoque=1,
+        cargo_id=0,
+        banner='Candidato_CIGS',
+        ativo=True,
+        anunciar=True,
+        banner_anuncio='',
+        mencionar_everyone=None,
+        notificar_equipe=True,
+        descricao='Candidato CIGS no E.B.',
+    ),
+    'decoracao_perfil': dict(
+        nome='Decoração de Perfil Aleatória (Discord)',
+        raridade='legendary',
+        chance='0.030',
+        estoque=1,
+        cargo_id=0,
+        banner='decoracao_perfil',
+        ativo=True,
+        anunciar=True,
+        banner_anuncio='',
+        mencionar_everyone=None,
+        notificar_equipe=True,
+        descricao='Decoração de perfil aleatória.',
+    ),
+    'Netflix_7_dias': dict(
+        nome='Netflix 7 dias',
+        raridade='legendary',
+        chance='0.040',
+        estoque=1,
+        cargo_id=0,
+        banner='netflix_7_dias',
+        ativo=True,
+        anunciar=True,
+        banner_anuncio='',
+        mencionar_everyone=None,
+        notificar_equipe=True,
+        descricao='Netflix 7 dias.',
+    ),
+    'Minerio_aleatório': dict(
+        nome='Minério Aleatório',
+        raridade='legendary',
+        chance='0.050',
+        estoque=1,
+        cargo_id=0,
+        banner='Minerio_aleatório',
+        ativo=True,
+        anunciar=True,
+        banner_anuncio='',
+        mencionar_everyone=None,
+        notificar_equipe=True,
+        descricao='Minério aleatório no servidor do E.B',
+    ),
+    'snoopy': dict(
+        nome='Snoopy',
+        raridade='legendary',
+        chance='2.000',
+        estoque=10,
+        cargo_id=1579353416088551556,
+        banner='snoopy',
+        ativo=True,
+        anunciar=True,
+        banner_anuncio='snoopy',
+        mencionar_everyone=None,
+        notificar_equipe=True,
+        descricao='Cargo exclusivo Snoopy da temporada natalina 2026 da Família ROYAL.',
+    ),
+
+    # ==================== ÉPICAS ====================
+    'candidato_divisao': dict(
+        nome='Candidato em uma divisão',
+        raridade='epic',
+        chance='0.120',
         estoque=2,
         cargo_id=0,
-        banner="candidato_divisao",
+        banner='candidato_divisao',
         ativo=True,
-        anunciar=True,  # Anunciar no canal de registros?
-        banner_anuncio="",  # Opcional: arte pública exclusiva
-        mencionar_everyone=None,  # None = regra global para secretos
-        notificar_equipe=True,  # Alertas de estoque desta recompensa
-        descricao="Candidatura em divisão do E.B; requisitos sujeitos à validação da equipe.",
+        anunciar=True,
+        banner_anuncio='',
+        mencionar_everyone=None,
+        notificar_equipe=True,
+        descricao='Candidatura em divisão do E.B; requisitos sujeitos à validação da equipe.',
     ),
-
-    # --------------------------------------------------------
-    # 02 - FRUTA PERMANENTE
-    # RARIDADE: LENDARIA | CHANCE: 0.010%
-    # --------------------------------------------------------
-
-    "fruta_permanente": dict(
-        nome="Fruta Permanente",
-        raridade="legendary",
-        chance="0.010",
-        estoque=1,
-        cargo_id=0,
-        banner="fruta_permanente",
+    'noel': dict(
+        nome='Noel',
+        raridade='epic',
+        chance='10.000',
+        estoque=10,
+        cargo_id=1579352730831425556,
+        banner='noel',
         ativo=True,
-        anunciar=True,  # Anunciar no canal de registros?
-        banner_anuncio="",  # Opcional: arte pública exclusiva
-        mencionar_everyone=None,  # None = regra global para secretos
-        notificar_equipe=True,  # Alertas de estoque desta recompensa
-        descricao="Fruta Permanente aleatória no Blox Fruit.",
+        anunciar=True,
+        banner_anuncio='noel',
+        mencionar_everyone=None,
+        notificar_equipe=True,
+        descricao='Cargo exclusivo Noel da temporada natalina 2026 da Família ROYAL.',
     ),
-
-    # --------------------------------------------------------
-    # 03 - CANDIDATO CIGS
-    # RARIDADE: LENDARIA | CHANCE: 0.030%
-    # --------------------------------------------------------
-
-    "Candidato_CIGS": dict(
-        nome="Candidato CIGS",
-        raridade="legendary",
-        chance="0.030",
-        estoque=1,
-        cargo_id=0,
-        banner="Candidato_CIGS",
+    'gengibre': dict(
+        nome='Gengibre',
+        raridade='epic',
+        chance='13.000',
+        estoque=10,
+        cargo_id=1579352004860579880,
+        banner='gengibre',
         ativo=True,
-        anunciar=True,  # Anunciar no canal de registros?
-        banner_anuncio="",  # Opcional: arte pública exclusiva
-        mencionar_everyone=None,  # None = regra global para secretos
-        notificar_equipe=True,  # Alertas de estoque desta recompensa
-        descricao="Candidato CIGS no E.B.",
+        anunciar=True,
+        banner_anuncio='gengibre',
+        mencionar_everyone=None,
+        notificar_equipe=True,
+        descricao='Cargo exclusivo Gengibre da temporada natalina 2026 da Família ROYAL.',
     ),
-
-    # --------------------------------------------------------
-    # 04 - MINERIO ALEATORIO
-    # RARIDADE: LENDARIA | CHANCE: 0.040%
-    # --------------------------------------------------------
-
-    "Minerio_aleatório": dict(
-        nome="Minério Aleatório",
-        raridade="legendary",
-        chance="0.040",
-        estoque=1,
-        cargo_id=0,
-        banner="Minerio_aleatório",
+    'natal_2026': dict(
+        nome='Natal 2026',
+        raridade='epic',
+        chance='16.000',
+        estoque=10,
+        cargo_id=1579351451468038174,
+        banner='natal_2026',
         ativo=True,
-        anunciar=True,  # Anunciar no canal de registros?
-        banner_anuncio="",  # Opcional: arte pública exclusiva
-        mencionar_everyone=None,  # None = regra global para secretos
-        notificar_equipe=True,  # Alertas de estoque desta recompensa
-        descricao="Minério aleatório no servidor do E.B",
+        anunciar=True,
+        banner_anuncio='natal_2026',
+        mencionar_everyone=None,
+        notificar_equipe=True,
+        descricao='Cargo exclusivo Natal 2026 da temporada natalina 2026 da Família ROYAL.',
     ),
-
-    # --------------------------------------------------------
-    # 05 - DISCORD NITRO BASICO
-    # RARIDADE: SECRETA | CHANCE: 0.008%
-    # --------------------------------------------------------
-
-    "nitro_basico": dict(
-        nome="Discord Nitro Básico",
-        raridade="secret",
-        chance="0.008",
-        estoque=1,
-        cargo_id=0,
-        banner="nitro_basico",
-        ativo=True,
-        anunciar=True,  # Anunciar no canal de registros?
-        banner_anuncio="",  # Opcional: arte pública exclusiva
-        mencionar_everyone=None,  # None = regra global para secretos
-        notificar_equipe=True,  # Alertas de estoque desta recompensa
-        descricao="Nitro Básico; resgate sujeito à elegibilidade e disponibilidade.",
-    ),
-
-    # --------------------------------------------------------
-    # 06 - DISCORD NITRO NORMAL
-    # RARIDADE: SECRETA | CHANCE: 0.003%
-    # --------------------------------------------------------
-
-    "nitro_normal": dict(
-        nome="Discord Nitro Normal",
-        raridade="secret",
-        chance="0.003",
-        estoque=1,
-        cargo_id=0,
-        banner="nitro_normal",
-        ativo=True,
-        anunciar=True,  # Anunciar no canal de registros?
-        banner_anuncio="",  # Opcional: arte pública exclusiva
-        mencionar_everyone=None,  # None = regra global para secretos
-        notificar_equipe=True,  # Alertas de estoque desta recompensa
-        descricao="Nitro Normal; resgate sujeito à elegibilidade e disponibilidade.",
-    ),
-
-    # --------------------------------------------------------
-    # 07 - 500 ROBUX
-    # RARIDADE: SECRETA | CHANCE: 0.001%
-    # --------------------------------------------------------
-
-    "500_robux": dict(
-        nome="500 Robux",
-        raridade="secret",
-        chance="0.001",
-        estoque=1,
-        cargo_id=0,
-        banner="500_robux",
-        ativo=True,
-        anunciar=True,  # Anunciar no canal de registros?
-        banner_anuncio="",  # Opcional: arte pública exclusiva
-        mencionar_everyone=None,  # None = regra global para secretos
-        notificar_equipe=True,  # Alertas de estoque desta recompensa
-        descricao="500 Robux; a forma de entrega será acertada no ticket.",
-    ),
-
-    # --------------------------------------------------------
-    # 08 - CLOVER
-    # RARIDADE: RARA | CHANCE: 30.00%
-    # --------------------------------------------------------
-
-    "clover": dict(
-        nome="Clover",
-        raridade="rare",
-        chance="30.00",
-        estoque=1,
-        cargo_id=1572848152548085871,
-        banner="clover",
-        ativo=True,
-        anunciar=True,  # Anunciar no canal de registros?
-        banner_anuncio="",  # Opcional: arte pública exclusiva
-        mencionar_everyone=None,  # None = regra global para secretos
-        notificar_equipe=True,  # Alertas de estoque desta recompensa
-        descricao="Cargo exclusivo Clover da Família ROYAL.",
-    ),
-
-    # --------------------------------------------------------
-        # 09 - Netflix 7 dias
-        # RARIDADE: LENDARIA | CHANCE: 0.040%
-        # --------------------------------------------------------
-    
-        "Netflix_7_dias": dict(
-            nome="Netflix 7 dias",
-            raridade="legendary",
-            chance="0.040",
-            estoque=1,
-            cargo_id=0,
-            banner="netflix_7_dias",
-            ativo=True,
-            anunciar=True,  # Anunciar no canal de registros?
-            banner_anuncio="",  # Opcional: arte pública exclusiva
-            mencionar_everyone=None,  # None = regra global para secretos
-            notificar_equipe=True,  # Alertas de estoque desta recompensa
-            descricao="Netflix 7 dias.",
-        ),
-
-    # --------------------------------------------------------
-    # 10 - DEMON NIGHT
-    # RARIDADE: EPICA | CHANCE: 10.00%
-    # --------------------------------------------------------
-
-    "demon_night": dict(
-        nome="Demon Night",
-        raridade="epic",
-        chance="10.00",
-        estoque=1,
-        cargo_id=1569948996573597726,
-        banner="demon_night",
-        ativo=True,
-        anunciar=True,  # Anunciar no canal de registros?
-        banner_anuncio="",  # Opcional: arte pública exclusiva
-        mencionar_everyone=None,  # None = regra global para secretos
-        notificar_equipe=True,  # Alertas de estoque desta recompensa
-        descricao="Cargo exclusivo Demon Night da Família ROYAL.",
-    ),
-
-    # --------------------------------------------------------
-        # 11 - 10x Keys Aleatórias Steam
-        # RARIDADE: SECRETA | CHANCE: 0.005%
-        # --------------------------------------------------------
-    
-        "keys_aleatorias_steam": dict(
-            nome="10x Keys Aleatórias Steam",
-            raridade="secret",
-            chance="0.005",
-            estoque=1,
-            cargo_id=0,
-            banner="keys_aleatorias_steam",
-            ativo=True,
-            anunciar=True,  # Anunciar no canal de registros?
-            banner_anuncio="",  # Opcional: arte pública exclusiva
-            mencionar_everyone=None,  # None = regra global para secretos
-            notificar_equipe=True,  # Alertas de estoque desta recompensa
-            descricao="10 keys aleatórias Steam; a forma de entrega será acertada no ticket.",
-        ),
-
-        # --------------------------------------------------------
-            # 12 - Vaga na Família
-            # RARIDADE: SECRETA | CHANCE: 0.001%
-            # --------------------------------------------------------
-        
-            "Vaga na Família": dict(
-                nome="Vaga na Família",
-                raridade="secret",
-                chance="0.001",
-                estoque=1,
-                cargo_id=0,
-                banner="vaga_na_familia",
-                ativo=True,
-                anunciar=True,  # Anunciar no canal de registros?
-                banner_anuncio="",  # Opcional: arte pública exclusiva
-                mencionar_everyone=None,  # None = regra global para secretos
-                notificar_equipe=True,  # Alertas de estoque desta recompensa
-                descricao="Vaga na Família ROYAL: A forma de entrega será acertada no ticket."
-            ),
-
-    # --------------------------------------------------------
-    # 13 - DECORACAO DE PERFIL
-    # RARIDADE: LENDARIA | CHANCE: 0.040%
-    # --------------------------------------------------------
-
-    "decoracao_perfil": dict(
-        nome="Decoração de Perfil Aleatória (Discord)",
-        raridade="legendary",
-        chance="0.040",
-        estoque=1,
-        cargo_id=0,
-        banner="decoracao_perfil",
-        ativo=True,
-        anunciar=True,  # Anunciar no canal de registros?
-        banner_anuncio="",  # Opcional: arte pública exclusiva
-        mencionar_everyone=None,  # None = regra global para secretos
-        notificar_equipe=True,  # Alertas de estoque desta recompensa
-        descricao="Decoração de perfil aleatória.",
-    ),
-
 }
-
 
 # CHRISTMAS EDITION — temporada cosmética independente dos sorteios.
 NATAL_ANO = 2026
 NATAL_ID = f"natal_{NATAL_ANO}"
 CANAL_ARVORE_NATAL = 1572639152737091654  # ID opcional do canal da árvore existente; não altera outro cog.
 CATALOGO_PRIVADO = True  # Só o proprietário consulta probabilidades pelo comando.
-CATALOGO_PRIORIDADE = "banco"  # "codigo" prioriza campos dos prêmios definidos aqui.
+CATALOGO_PRIORIDADE = "codigo"  # Prioriza a nova configuração ao reiniciar; estoque real preservado.
 DM_MAX_TENTATIVAS = 5
 CACHE_ESTATISTICAS_SEGUNDOS = 15
 BANNERS_NATAL = {k: "natal_"+k for k in ("perfil","calendario","oficina","arvore","colecao","resgates","festival")}

@@ -53,7 +53,7 @@ _ANUNCIOS_CODIGO = {codigo: premio["anunciar"] for codigo, premio in PREMIACOES.
 
 
 def anunciar_premio(codigo: str) -> bool:
-    return PREMIACOES.get(codigo, {}).get("anunciar", False)
+    return bool(codigo)  # Todo prêmio real deve ser anunciado, inclusive registros históricos pendentes.
 
 
 def normalizar_anuncio(codigo, dados, *, carregamento=False):
@@ -65,11 +65,21 @@ def normalizar_anuncio(codigo, dados, *, carregamento=False):
         for campo in ("anunciar", "banner_anuncio", "mencionar_everyone", "notificar_equipe"):
             if campo in base:
                 dados[campo] = base[campo]
-    dados.setdefault("anunciar", True)
+    dados["anunciar"] = True
     dados.setdefault("banner_anuncio", "")
     dados.setdefault("mencionar_everyone", None)
     dados.setdefault("notificar_equipe", True)
     return dados
+
+
+def premio_retirado(codigo, dados):
+    return codigo.casefold() in PREMIACOES_RETIRADAS or dados.get("cargo_id") in CARGOS_PREMIACOES_RETIRADAS
+
+
+def ordenar_catalogo(catalogo):
+    ordem = {"secret": 0, "legendary": 1, "epic": 2, "rare": 3}
+    return dict(sorted(catalogo.items(), key=lambda item: (
+        ordem.get(item[1]["raridade"], 99), Decimal(str(item[1]["chance"])), item[0].casefold())))
 
 
 def cruzou_limiar(anterior: int, atual: int) -> bool:
@@ -271,7 +281,7 @@ def banner_individual_premio(referencia: str, raridade: str) -> str:
 
 def banner_anuncio_premio(raridade: str, banner_individual: str, codigo: str = "") -> str:
     """Prioriza a arte de secretos; usa arte individual ou painel se faltar."""
-    return banner_disponivel(PREMIACOES.get(codigo, {}).get("banner_anuncio", ""), BANNERS_ANUNCIO_NATAL.get(raridade, ""),
+    return banner_disponivel(PREMIACOES.get(codigo, {}).get("banner_anuncio", ""), banner_individual if codigo in {"snoopy", "gengibre", "natal_2026", "noel"} else "", BANNERS_ANUNCIO_NATAL.get(raridade, ""),
                               BANNER_PREMIO_SECRETO if raridade == "secret" else "", BANNER_ANUNCIO_PREMIO, banner_individual, BANNER_PAINEL)
 
 
@@ -459,7 +469,7 @@ class PainelLucky(discord.ui.LayoutView):
         self._lucky_banner = adicionar_banner(cont, BANNER_PAINEL)
         aviso = "🧪 **PRÉVIA, SEM ABERTURAS REAIS**\n" if teste else ""
         cont.add_item(discord.ui.TextDisplay(
-            aviso + "## <:luckblock:1572868783725609083> __LUCKY BLOCKS__\n"
+            aviso + "## <:luckblock:1572868783725609083> LUCKY BLOCKS\n"
             "Descubra presentes, reúna lembranças e participe da decoração da árvore da Família."
         ))
         cont.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
@@ -469,17 +479,17 @@ class PainelLucky(discord.ui.LayoutView):
             f"> `⏳` Renovação em **{HORAS_APOS_ULTIMA_ABERTURA} horas** após a última abertura.\n"
             "> `💎` Caixas sem prêmio concedem fragmentos cosméticos.\n\n"
             "**☰・RECOMPENSAS ESPECIAIS**\n"
-            "> `💜` Nitros\n"
-            "> `💸` Robux\n"
-            "> `🔑` Steam Keys\n"
-            "> `🎬` Netflix\n"
-            "> `🎨` Decorações \n"
-            "> `🎖️` Cargos exclusivos\n\n"
+            "> <a:b_melancolia:1565454183019184250> | Cargo <@&1579353416088551556>\n"
+            "> <a:kingbuxx_robux:1579359303599652895> | 500 Robux\n"
+            "> <a:st:1579359543542943774> | 10x Steam Keys aleatórias\n"
+            "> <:net:1579359874171674675> | Netflix\n"
+            "> <a:nitro_trimensal:1579360156280684594> | Nitro mensal e Comum\n"
+            "> <:CIGS:1579360153956786186> | Cigs Candidato\n\n"
         ))
         cont.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
         linha = discord.ui.ActionRow()
-        linha.add_item(AcaoPainel("abrir", "Abrir presente", "<:luckblock:1572868783725609083>", discord.ButtonStyle.success))
-        linha.add_item(AcaoPainel("perfil", "Meu Natal", "<a:Sg21_Tree:1576120735192318213>", discord.ButtonStyle.secondary))
+        linha.add_item(AcaoPainel("abrir", "Abrir", "<:giftbox:1579349659070234734>", discord.ButtonStyle.success))
+        linha.add_item(AcaoPainel("perfil", "Meu Natal", "<a:xmas_tree:1579266500483879163>", discord.ButtonStyle.secondary))
         if teste:
             for botao in linha.children:
                 botao.disabled = True
@@ -556,7 +566,7 @@ def mensagem_premio(guild_id: int, abertura: dict, *, teste=False,
 
 def cartao_reposicao(codigo: str, anterior: int, atual: int, *, teste=False) -> discord.ui.LayoutView:
     """Anuncia o prêmio efetivamente reabastecido e suas quantidades."""
-    premio = PREMIACOES[codigo]
+    premio = PREMIACOES.get(codigo, {"nome": codigo, "raridade": "empty"})
     adicionadas = atual - anterior
     conteudo = (
         "A oficina de Natal da Família ROYAL recebeu **novos presentes**!\n\n"
@@ -841,8 +851,6 @@ class CatalogoModal(discord.ui.Modal):
                   [('nome','Nome',dados.get('nome',''),100),('raridade','rare / epic / legendary / secret',dados.get('raridade','rare'),20),
                    ('chance','Chance percentual (ex.: 0.01)',dados.get('chance','0'),20),
                    ('banner','Banner (nome ou URL HTTPS)',dados.get('banner',''),250)])
-        if detalhes and codigo not in _ANUNCIOS_CODIGO:
-            campos.append(('anunciar','Anunciar vitória? sim / não','sim' if dados.get('anunciar',True) else 'não',5))
         if codigo is None:
             campos.insert(0,('codigo','Código único (ex.: premio_novo)','',60))
         self.campos={}
@@ -882,6 +890,7 @@ class CatalogoModal(discord.ui.Modal):
             dados.update(valores)
             dados=normalizar_anuncio(codigo,dados)
             candidato=dict(PREMIACOES);candidato[codigo]=dados
+            candidato=ordenar_catalogo(candidato)
             tabela=validar_configuracao(candidato)
             total=Decimal(tabela[0][-1] if tabela[0] else 0)/100000
         except (ValueError,TypeError) as exc:
@@ -934,7 +943,7 @@ def detalhe_catalogo(codigo):
         f"> `📦` Inicial: {p['estoque']} • {'Ativo' if p['ativo'] else 'Inativo'}\n> `🖼️` `{p['banner']}`\n"
         f"> `📜` {p['descricao']}\n"
         f"> `📣` **Anúncio público:** {'Sim' if anunciar_premio(codigo) else 'Não'}\n"
-        + ("-# Anúncio configurado no Python (anunciar=True/False).\n" if codigo in _ANUNCIOS_CODIGO else "-# Altere o anúncio em Detalhes / ativação.\n")
+        + "-# Todos os sorteios premiados são anunciados, inclusive cargos repetidos.\n"
         + "-# Use o painel de estoque para ajustar unidades existentes.",p['banner'])
     linha=discord.ui.ActionRow();linha.add_item(CatalogoAcao(codigo));linha.add_item(CatalogoAcao(codigo,True));view.children[0].add_item(linha)
     return view
@@ -956,7 +965,7 @@ class PainelCatalogo(discord.ui.LayoutView):
         super().__init__(timeout=900)
         c=discord.ui.Container(accent_colour=CORES)
         total=sum(Decimal(p['chance']) for p in PREMIACOES.values() if p['ativo'])
-        c.add_item(discord.ui.TextDisplay(f'## 🛡️ CATÁLOGO PRIVADO — ROYAL\n> `📊` **Total ativo:** {total}%\n> `🎁` {len(PREMIACOES)} recompensas • Página {pagina+1}\n-# Prioridade ao iniciar: {CATALOGO_PRIORIDADE}. Anúncios definidos no config prevalecem.'))
+        c.add_item(discord.ui.TextDisplay(f'## 🛡️ CATÁLOGO PRIVADO — ROYAL\n> `📊` **Total ativo:** {total}%\n> `🎁` {len(PREMIACOES)} recompensas • Página {pagina+1}\n-# Prioridade ao iniciar: {CATALOGO_PRIORIDADE}. Todos os ganhos são anunciados.'))
         linha=discord.ui.ActionRow();linha.add_item(CatalogoSeletor(pagina));c.add_item(linha)
         linha=discord.ui.ActionRow();linha.add_item(CatalogoAcao());linha.add_item(CatalogoPagina(max(0,pagina-1),'Anterior',pagina==0));linha.add_item(CatalogoPagina(pagina+1,'Próxima',(pagina+1)*20>=len(PREMIACOES)));c.add_item(linha)
         self.add_item(c)
@@ -1391,7 +1400,7 @@ class LuckyBlockRoyal(commands.Cog):
                     await con.execute('DELETE FROM lucky_catalog_overrides WHERE code=$1',codigo)
                     await con.execute('INSERT INTO lucky_catalog_audit(code,actor_id,before_data,after_data) VALUES($1,$2,$3::jsonb,$4::jsonb)',codigo,ctx.author.id,json.dumps(PREMIACOES.get(codigo),ensure_ascii=False),json.dumps(dados,ensure_ascii=False))
             global _TABELA_SORTEIO
-            PREMIACOES[codigo]=dados;_TABELA_SORTEIO=tabela
+            PREMIACOES.clear(); PREMIACOES.update(candidato); _TABELA_SORTEIO=tabela
         await self.dm(ctx,texto='✅ Cadastro original restaurado. O estoque e o histórico foram preservados.')
 
     async def fila_auditoria(self):
@@ -1570,6 +1579,15 @@ class LuckyBlockRoyal(commands.Cog):
                 reward_code TEXT, rarity TEXT NOT NULL, reward_name TEXT,
                 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())""")
             await con.execute("ALTER TABLE lucky_openings ADD COLUMN IF NOT EXISTS reward_name TEXT")
+            await con.execute("""CREATE TABLE IF NOT EXISTS lucky_repeat_notices (
+                opening_id BIGINT PRIMARY KEY REFERENCES lucky_openings(id),
+                guild_id BIGINT NOT NULL, user_id BIGINT NOT NULL,
+                reward_code TEXT NOT NULL, reward_name TEXT NOT NULL,
+                rarity TEXT NOT NULL, banner TEXT NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                claimed_at TIMESTAMPTZ, message_id BIGINT)""")
+            await con.execute("""CREATE INDEX IF NOT EXISTS lucky_repeat_notice_pending_idx
+                ON lucky_repeat_notices(claimed_at NULLS FIRST, opening_id) WHERE message_id IS NULL""")
             await con.execute("""CREATE INDEX IF NOT EXISTS lucky_openings_user_idx
                 ON lucky_openings(guild_id,user_id,created_at DESC)""")
             await con.execute("""CREATE TABLE IF NOT EXISTS lucky_wins (
@@ -1650,7 +1668,11 @@ class LuckyBlockRoyal(commands.Cog):
             overrides = await con.fetch("SELECT code,data FROM lucky_catalog_overrides")
             candidato = dict(PREMIACOES)
             for item in overrides:
-                candidato[item['code']] = normalizar_anuncio(item['code'], json.loads(item['data']) if isinstance(item['data'], str) else dict(item['data']), carregamento=True)
+                dados = json.loads(item['data']) if isinstance(item['data'], str) else dict(item['data'])
+                dados = normalizar_anuncio(item['code'], dados, carregamento=True)
+                if not premio_retirado(item['code'], dados):
+                    candidato[item['code']] = dados
+            candidato = ordenar_catalogo(candidato)
             validar_configuracao(candidato)
             PREMIACOES.clear()
             PREMIACOES.update(candidato)
@@ -1735,7 +1757,10 @@ class LuckyBlockRoyal(commands.Cog):
             if PREMIACOES.get(codigo) != anterior:
                 raise ValueError('O cadastro mudou desde a prévia. Abra o painel novamente.')
             dados=normalizar_anuncio(codigo,dados)
+            if premio_retirado(codigo, dados):
+                raise ValueError('Recompensa retirada da temporada.')
             candidato=dict(PREMIACOES);candidato[codigo]=dict(dados)
+            candidato=ordenar_catalogo(candidato)
             tabela=validar_configuracao(candidato)
             async with self.bot.pool.acquire() as con:
                 async with con.transaction():
@@ -1747,7 +1772,7 @@ class LuckyBlockRoyal(commands.Cog):
                     await con.execute("""INSERT INTO lucky_reward_stock(guild_id,code,stock_total,stock_available)
                         SELECT guild_id,$1,$2,$2 FROM lucky_settings ON CONFLICT DO NOTHING""",codigo,dados['estoque'])
             global _TABELA_SORTEIO
-            PREMIACOES[codigo]=dict(dados)
+            PREMIACOES.clear(); PREMIACOES.update(candidato)
             _TABELA_SORTEIO=tabela
 
     async def buscar_canal(self, guild: discord.Guild, canal_id: int) -> discord.TextChannel:
@@ -1885,6 +1910,7 @@ class LuckyBlockRoyal(commands.Cog):
                     cargo_repetido = bool(await con.fetchval("""SELECT EXISTS(SELECT 1 FROM lucky_wins
                         WHERE guild_id=$1 AND user_id=$2 AND role_id=$3 AND status IN ('pending','delivered'))""",
                         guild_id, usuario_id, premio['cargo_id']))
+                premio_repetido = dict(premio) if cargo_repetido else None
                 if cargo_repetido:
                     premio = None
                     codigo = None
@@ -1920,13 +1946,18 @@ class LuckyBlockRoyal(commands.Cog):
                         premio["banner"], premio["cargo_id"] or None, anunciar_premio(codigo),
                         premio['descricao'],bool(CONCEDER_CARGOS_AUTOMATICAMENTE and premio['cargo_id']))
                 else:
+                    if premio_repetido:
+                        await con.execute("""INSERT INTO lucky_repeat_notices(opening_id,guild_id,user_id,
+                            reward_code,reward_name,rarity,banner) VALUES($1,$2,$3,$4,$5,$6,$7)""",
+                            abertura_id, guild_id, usuario_id, selecionado, premio_repetido['nome'],
+                            premio_repetido['raridade'], premio_repetido['banner'])
                     await con.execute("""INSERT INTO lucky_fragments(guild_id,user_id,total) VALUES($1,$2,$3)
                         ON CONFLICT(guild_id,user_id) DO UPDATE SET total=lucky_fragments.total+EXCLUDED.total""",
                         guild_id, usuario_id, FRAGMENTOS_POR_CAIXA_VAZIA)
                 return {"id": abertura_id, "premio": premio, "codigo": codigo,
                         "raridade": raridade, "restantes": ABERTURAS_POR_CICLO-usadas,
                         "renovacao": espera if usadas == ABERTURAS_POR_CICLO else None,
-                        "sem_estoque": sem_estoque, "cargo_repetido": cargo_repetido, "estoque_restante": disponivel if premio else None,
+                        "sem_estoque": sem_estoque, "cargo_repetido": cargo_repetido, "premio_repetido": premio_repetido, "estoque_restante": disponivel if premio else None,
                         "created_at": instante}
 
     async def ajustar_cargo(self, guild: discord.Guild, membro: discord.Member, abertura: dict):
@@ -2067,7 +2098,7 @@ class LuckyBlockRoyal(commands.Cog):
                     LOG.exception("Falha temporária na fila %s Lucky Block", nome)
                 await asyncio.sleep(INTERVALO_REENVIO_AVISOS)
         await asyncio.gather(*(worker(nome, getattr(self, "fila_"+nome)) for nome in
-            ("dm","publico","reposicao","alertas","cargos","atualizacoes","auditoria")))
+            ("dm","publico","repetidos","reposicao","alertas","cargos","atualizacoes","auditoria")))
 
     async def fila_dm(self):
         dms = await self.bot.pool.fetch("""SELECT guild_id,user_id,opening_id FROM lucky_wins
@@ -2096,6 +2127,46 @@ class LuckyBlockRoyal(commands.Cog):
                     await self.anuncio(guild, row['opening_id'])
                 except Exception:
                     LOG.exception("Falha no reenvio da vitória #%s", row['opening_id'])
+
+    async def fila_repetidos(self):
+        rows = await self.bot.pool.fetch("""SELECT guild_id,opening_id FROM lucky_repeat_notices
+            WHERE message_id IS NULL AND (claimed_at IS NULL OR claimed_at<NOW()-INTERVAL '5 minutes')
+            ORDER BY claimed_at NULLS FIRST,opening_id LIMIT $1""", LOTE_REENVIO_AVISOS)
+        for row in rows:
+            guild = self.bot.get_guild(row['guild_id'])
+            if guild:
+                await self.anuncio_repetido(guild, row['opening_id'])
+
+    async def anuncio_repetido(self, guild, abertura_id):
+        row = await self.bot.pool.fetchrow("""UPDATE lucky_repeat_notices SET claimed_at=NOW()
+            WHERE opening_id=$1 AND guild_id=$2 AND message_id IS NULL
+              AND (claimed_at IS NULL OR claimed_at<NOW()-INTERVAL '5 minutes') RETURNING *""",
+            abertura_id, guild.id)
+        if not row:
+            return False
+        try:
+            titulo = '🎄 RECOMPENSA SORTEADA NOVAMENTE'
+            protocolo = f'LB-{abertura_id:06d}'
+            texto = (f"<@{row['user_id']}> encontrou novamente uma recompensa natalina!\n\n"
+                     "**☰・REGISTRO DA ABERTURA**\n"
+                     f"> `🎁` **Recompensa:** {discord.utils.escape_markdown(row['reward_name'])}\n"
+                     f"> `💎` **Raridade:** {raridade_nome(row['rarity'])}\n"
+                     f"> `📜` **Protocolo:** `{protocolo}`\n"
+                     "> `📋` **Situação:** Cargo já possuído, recebido anteriormente ou com entrega pendente.\n"
+                     "-# Registro de sorteio repetido: sem novo cargo, consumo de estoque ou resgate.")
+            canal = await self.buscar_canal(guild, CANAL_REGISTROS)
+            msg = None
+            if (agora()-row['created_at']).total_seconds()>30:
+                msg = await self.buscar_mensagem_registro(canal, protocolo, 'RECOMPENSA SORTEADA NOVAMENTE', row['created_at'])
+            if msg is None:
+                banner = banner_anuncio_premio(row['rarity'], row['banner'], row['reward_code'])
+                view = cartao(titulo, texto, banner, raridade=row['rarity'])
+                msg = await enviar_layout(canal.send, view, allowed_mentions=discord.AllowedMentions.none())
+            await self.bot.pool.execute("UPDATE lucky_repeat_notices SET message_id=$2,claimed_at=NULL WHERE opening_id=$1", abertura_id, msg.id)
+            return True
+        except Exception:
+            LOG.exception('Falha ao anunciar cargo repetido #%s; aguarda reenvio.', abertura_id)
+            return False
 
     async def fila_reposicao(self):
         estoques = await self.bot.pool.fetch("""SELECT guild_id,id FROM lucky_stock_audit
@@ -2668,14 +2739,25 @@ class LuckyBlockRoyal(commands.Cog):
                         texto = ("🎄 Esta abertura não encontrou um presente disponível. "
                                  "Nenhuma unidade de estoque foi consumida.")
                     if resultado.get('cargo_repetido'):
-                        texto = "Você já possui ou recebeu esse cargo, ou tem uma entrega pendente. Nenhuma unidade foi consumida."
+                        repetido = resultado['premio_repetido']
+                        texto = (f"🎁 Você sorteou **{repetido['nome']}** novamente! "
+                                 "O resultado será anunciado nos registros. Você já possui ou recebeu o cargo, "
+                                 "ou tem uma entrega pendente. Nenhuma unidade foi consumida.")
+                        self.executar_em_fundo(self.anuncio_repetido(interaction.guild, resultado['id']),
+                                               f"repetido-{resultado['id']}")
                     texto += f"\n`💎` **+{FRAGMENTOS_POR_CAIXA_VAZIA} fragmento(s) Royal** (cosméticos)."
                     texto += f"\n`🎟️` Restantes: **{resultado['restantes']}/{ABERTURAS_POR_CICLO}**"
                     if resultado["renovacao"]:
                         texto += f"\n`⏳` Renovação: <t:{int(resultado['renovacao'].timestamp())}:R>"
-                    await self.suspense(interaction, "empty")
-                    await self.exibir_revelacao(interaction, "🎄 LEMBRANÇA NATALINA", texto,
-                                               BANNER_CAIXA_VAZIA)
+                    if resultado.get('cargo_repetido'):
+                        repetido = resultado['premio_repetido']
+                        await self.suspense(interaction, repetido['raridade'])
+                        await self.exibir_revelacao(interaction, "🎄 RECOMPENSA REPETIDA", texto,
+                                                   banner_individual_premio(repetido['banner'], repetido['raridade']), raridade=repetido['raridade'])
+                    else:
+                        await self.suspense(interaction, "empty")
+                        await self.exibir_revelacao(interaction, "🎄 LEMBRANÇA NATALINA", texto,
+                                                   BANNER_CAIXA_VAZIA)
                 return
             if acao in NATAL_TELAS:
                 view = await self.painel_natal(guild_id, interaction.user.id, acao)
@@ -2696,8 +2778,10 @@ class LuckyBlockRoyal(commands.Cog):
             if acao == "historico":
                 (saldo, renovacao), rows = await asyncio.gather(
                     self.obter_saldo(guild_id, interaction.user.id),
-                    self.bot.pool.fetch("""SELECT id,reward_code,reward_name,rarity,created_at
-                        FROM lucky_openings WHERE guild_id=$1 AND user_id=$2 ORDER BY id DESC LIMIT 10""",
+                    self.bot.pool.fetch("""SELECT o.id,o.reward_code,COALESCE(r.reward_name || ' (repetido)',o.reward_name) AS reward_name,
+                        COALESCE(r.rarity,o.rarity) AS rarity,o.created_at
+                        FROM lucky_openings o LEFT JOIN lucky_repeat_notices r ON r.opening_id=o.id
+                        WHERE o.guild_id=$1 AND o.user_id=$2 ORDER BY o.id DESC LIMIT 10""",
                         guild_id, interaction.user.id),
                 )
                 linhas = [f"`LB-{r['id']:06d}` · {r['reward_name'] or 'Caixa vazia'} · "
@@ -2914,8 +2998,8 @@ class LuckyBlockRoyal(commands.Cog):
                 f"{barra}\n\n**☰ MARCOS COMUNITÁRIOS**\n{marcos}\n\n")
 
     async def exibir_revelacao(self, interaction: discord.Interaction, titulo: str,
-                              descricao: str, banner: str) -> None:
-        view = cartao(titulo, descricao, banner)
+                              descricao: str, banner: str, *, raridade=None) -> None:
+        view = cartao(titulo, descricao, banner, raridade=raridade)
         await self.resultado_visual(interaction, view)
 
     async def editar_visual(self, interaction, view):
@@ -3142,6 +3226,8 @@ class LuckyBlockRoyal(commands.Cog):
         if codigo is not None and not anunciar_premio(codigo):
             return await self.dm(ctx, texto="ℹ️ O anúncio público está desativado para esta recompensa.")
         enviado = await self.anuncio(ctx.guild, abertura_id)
+        if not enviado:
+            enviado = await self.anuncio_repetido(ctx.guild, abertura_id)
         await self.dm(ctx, texto="✅ Anúncio publicado." if enviado else "ℹ️ Registro inexistente, já anunciado ou temporariamente pendente. Consulte os logs/diagnóstico.")
 
     @commands.command(name="luckyvalidar")
@@ -3429,8 +3515,6 @@ class LuckyBlockRoyal(commands.Cog):
             return
         await self.apagar_comando(ctx)
         codigo, destino = codigo.strip(), destino.lower().strip()
-        if codigo.lower() == "clove":
-            codigo = "clover"
         codigo = codigo_premiacao(codigo) if codigo not in {"lista", "painel", "estoque", "sorteio",
             "reposicao", "sem_estoque", "comprovante", "fluxo", "todos", "vazia", "abertura", "revelacao"} else codigo
         if codigo == "lista":
@@ -3438,7 +3522,7 @@ class LuckyBlockRoyal(commands.Cog):
                 f"`!testarlucky {next((a for a, original in _ALIASES_PREMIACOES.items() if original == c), c)}` — {p['nome']} [{raridade_nome(p['raridade'])}]" for c,p in PREMIACOES.items())
             texto += ("\n`!testarlucky painel` · `!testarlucky vazia` · `!testarlucky todos`"
                       "\n`!testarlucky sorteio` · `!testarlucky fluxo` · `!testarlucky estoque` · `!testarlucky comprovante` · `!testarlucky sem_estoque` · `!testarlucky reposicao`"
-                      "\n`!testarlucky clover registros` (prévia pública sem marcações)"
+                      "\n`!testarlucky snoopy registros` (prévia pública sem marcações)"
                       "\n`!testarlucky reposicao estoque` · `!luckydiagnostico`"
                       "\n`!simularlucky nitro_basico` (DM + anúncio identificados como teste, temporários)"
                       "\n`!luckyvalidar ID` (confere autenticidade) · `!luckyaprovar ID` (aprova, para equipe autorizada)"
@@ -3478,7 +3562,7 @@ class LuckyBlockRoyal(commands.Cog):
             nome = PREMIACOES[sorteado]["nome"] if sorteado else "Caixa vazia"
             return await self.dm(ctx, texto=f"🧪 Sorteio simulado: **{nome}**. Nenhuma tentativa ou estoque consumido.")
         if codigo == "reposicao":
-            view = cartao_reposicao("clover", 0, 2, teste=True)
+            view = cartao_reposicao("snoopy", 0, 2, teste=True)
             if destino == "estoque":
                 try:
                     guild = ctx.guild or await self.guild_oficial()
@@ -3495,7 +3579,7 @@ class LuckyBlockRoyal(commands.Cog):
                 "Uma recompensa sorteada está sem estoque. Nenhum prêmio foi reservado. "
                 "A caixa concederia fragmentos cosméticos. O estoque pode ser abastecido pelo painel privado.", BANNER_CAIXA_VAZIA, teste=True))
         if codigo == "comprovante":
-            premio = PREMIACOES["clover"]
+            premio = PREMIACOES["snoopy"]
             entrada = {"id": 0, "premio": premio, "created_at": agora(), "status": "TESTE"}
             return await self.dm(ctx, view=cartao("🧾 COMPROVANTE — TESTE",
                 recibo(entrada, ctx.author.id, teste=True), premio["banner"], teste=True))
@@ -3551,7 +3635,7 @@ class LuckyBlockRoyal(commands.Cog):
     @commands.command(name="simularlucky", aliases=["simulalucky"])
     @commands.guild_only()
     async def simularlucky(self, ctx: commands.Context, codigo: str):
-        """!simularlucky clover — prévias identificadas, sem sorteio, estoque nem @everyone.
+        """!simularlucky snoopy — prévias identificadas, sem sorteio, estoque nem @everyone.
 
         Mostra ao dono a DM (botão desativado) e publica temporariamente o
         anúncio no canal de registros. Publicações são apagadas em 3 minutos
@@ -3561,8 +3645,6 @@ class LuckyBlockRoyal(commands.Cog):
             return
         await self.apagar_comando(ctx)
         codigo = codigo.strip()
-        if codigo.lower() == "clove":
-            codigo = "clover"
         codigo = codigo_premiacao(codigo)
         premio = PREMIACOES.get(codigo)
         if premio is None:
