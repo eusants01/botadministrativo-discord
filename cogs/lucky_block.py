@@ -489,16 +489,18 @@ class PainelLucky(discord.ui.LayoutView):
             "> `💎` Caixas sem prêmio concedem fragmentos cosméticos.\n\n"
             "**☰・RECOMPENSAS ESPECIAIS**\n"
             "> <a:b_melancolia:1565454183019184250> | Cargo <@&1579353416088551556>\n"
+            "> <:noel26:1579370095707295755> | Cargo <@&1579352730831425556>\n"
             "> <a:kingbuxx_robux:1579359303599652895> | 500 Robux\n"
             "> <a:st:1579359543542943774> | 10x Steam Keys aleatórias\n"
-            "> <:net:1579359874171674675> | Netflix\n"
-            "> <a:nitro_trimensal:1579360156280684594> | Nitro mensal e Comum\n"
+            "> <:net:1579359874171674675> | Netflix Mensal ou 15D\n"
+            "> <a:nitro_trimensal:1579360156280684594> | Nitro Mensal e Comum\n"
             "> <:CIGS:1579360153956786186> | Cigs Candidato\n\n"
+            
         ))
         cont.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
         linha = discord.ui.ActionRow()
-        linha.add_item(AcaoPainel("abrir", "Abrir", "🎁" if emoji_seguro else "<:giftbox:1579349659070234734>", discord.ButtonStyle.success))
-        linha.add_item(AcaoPainel("perfil", "Meu Natal", "🎄" if emoji_seguro else "<a:xmas_tree:1579266500483879163>", discord.ButtonStyle.secondary))
+        linha.add_item(AcaoPainel("abrir", "Abrir", "<:giftbox:1579349659070234734>" if emoji_seguro else "<:giftbox:1579349659070234734>", discord.ButtonStyle.success))
+        linha.add_item(AcaoPainel("perfil", "Meu Natal", "<a:xmas_tree:1579266500483879163>" if emoji_seguro else "<a:xmas_tree:1579266500483879163>", discord.ButtonStyle.secondary))
         if teste:
             for botao in linha.children:
                 botao.disabled = True
