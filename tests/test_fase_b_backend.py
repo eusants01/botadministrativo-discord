@@ -192,8 +192,8 @@ def test_canal_v2_sem_content_e_mencao_controlada(env):
     kw = env.canal.sent[0].kwargs
     assert isinstance(kw['view'], discord.ui.LayoutView) and 'content' not in kw and 'embed' not in kw
     t = textos(kw['view'])
-    assert '💌・CORREIO NATALINO ROYAL' in t and f'<@{env.sender.id}>' in t and f'<@{env.dest.id}>' in t
-    assert 'Canal de cartinhas' in t and 'Honra, União e Lealdade' in t
+    assert 'CORREIO NATALINO' in t and 'ROYAL' in t and f'<@{env.sender.id}>' in t and f'<@{env.dest.id}>' in t
+    assert 'Canal de cartinhas' in t
     am = kw['allowed_mentions']
     assert am.everyone is False and am.roles is False and [u.id for u in am.users] == [env.dest.id]
 

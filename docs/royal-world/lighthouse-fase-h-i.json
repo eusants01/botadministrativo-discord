@@ -1,0 +1,71 @@
+{
+ "celular": [
+  {
+   "pontuacao": {
+    "performance": 69
+   },
+   "metricas": {
+    "first-contentful-paint": "3.2 s",
+    "largest-contentful-paint": "6.5 s",
+    "total-blocking-time": "150 ms",
+    "cumulative-layout-shift": "0",
+    "total-byte-weight": "Total size was 1,277 KiB"
+   }
+  },
+  {
+   "pontuacao": {
+    "performance": 82
+   },
+   "metricas": {
+    "first-contentful-paint": "1.4 s",
+    "largest-contentful-paint": "4.3 s",
+    "total-blocking-time": "180 ms",
+    "cumulative-layout-shift": "0",
+    "total-byte-weight": "Total size was 1,277 KiB"
+   }
+  },
+  {
+   "pontuacao": {
+    "performance": 69,
+    "accessibility": 100
+   },
+   "metricas": {
+    "first-contentful-paint": "3.3 s",
+    "largest-contentful-paint": "6.8 s",
+    "total-blocking-time": "120 ms",
+    "cumulative-layout-shift": "0",
+    "total-byte-weight": "Total size was 1,277 KiB"
+   }
+  },
+  {
+   "pontuacao": {
+    "performance": 71,
+    "accessibility": 100
+   },
+   "metricas": {
+    "first-contentful-paint": "3.0 s",
+    "largest-contentful-paint": "6.5 s",
+    "total-blocking-time": "40 ms",
+    "cumulative-layout-shift": "0",
+    "total-byte-weight": "Total size was 1,277 KiB"
+   }
+  }
+ ],
+ "computador": {
+  "pontuacao": {
+   "performance": 91,
+   "accessibility": 100,
+   "best-practices": 96,
+   "seo": 100
+  },
+  "metricas": {
+   "first-contentful-paint": "0.7 s",
+   "largest-contentful-paint": "1.7 s",
+   "total-blocking-time": "0 ms",
+   "cumulative-layout-shift": "0",
+   "total-byte-weight": "Total size was 1,951 KiB"
+  }
+ },
+ "lighthouse": "12.8.2",
+ "obs": "Página inicial local, sem cache, throttling padrão do Lighthouse (celular: 4G lento simulado). Uma 5ª execução no celular falhou com NO_LCP e foi descartada."
+}

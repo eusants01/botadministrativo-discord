@@ -88,3 +88,48 @@ Os nomes `rw_*` e `lb_*` precisam sobreviver à otimização, por isso `--join-n
 ## Versões antigas
 
 `vila_royal.py` (v1) e `vila_royal_blocos.py` (v2) continuam aqui, com as cenas e os renders delas, só como histórico. O site usa a v3.
+
+## Fase H: ícones 3D, noite na vila, intro e capas
+
+### Ícones 3D do cabeçalho
+
+| Arquivo | O que é |
+|---|---|
+| `scripts/icones_3d.py` | Cria 26 mini-objetos, um por botão ou peça de jogo, na paleta Noite Gelada + dourado. Renderiza cada um em 256 px com fundo transparente. |
+| `scenes/icones_3d.blend` | Cena editável, com todos os ícones lado a lado. |
+| `renders/icones_3d.webp`, `renders/icones_jogos.webp` | Folhas de contato, com prévias em 24 e 36 px. |
+
+**Peças feitas direto em BMesh:** não há `bpy.ops` de malha e o Blender não é reiniciado. Assim o script roda pelo complemento MCP sem derrubar a conexão.
+
+**Iluminação:** o EEVEE usa três luzes de área (quente, recorte frio e preenchimento), com a vista AgX Punchy.
+
+**No site:** os ícones ficam em `assets/royal-world/icones3d/*.webp`, com 128 px e cerca de 5 KB cada.
+
+### Noite na vila (herói), intro e capas
+
+| Arquivo | O que é |
+|---|---|
+| `scripts/heroi_noite.py` | Parte da `vila_royal_v3.blend` e monta a cena noturna, com as funções listadas abaixo. |
+| `scenes/heroi_noite.blend` | Cena noturna, com a animação da intro. |
+| `renders/heroi_desktop.webp`, `renders/heroi_mobile.webp`, `renders/intro_quadros.webp`, `renders/capas_radio.webp`, `renders/destinos_vila.webp` | Prévias. |
+
+**O que a cena tem:**
+- céu em degradê com estrelas;
+- lua;
+- 22 montanhas;
+- 140 pinheiros em volta, como cópias ligadas;
+- luar azul e luzes quentes;
+- duas folhas de porta articuladas na mansão, com a luz do salão atrás.
+
+**Funções do script:**
+
+| Função | O que faz |
+|---|---|
+| `preparar()` | Monta a cena. |
+| `render_herois()` | Renderiza o herói no computador (2400×1350) e no celular (1080×1700). |
+| `animar_intro()` | Anima os quadros 1 a 66: a câmera contorna a árvore, as janelas acendem e as portas abrem. |
+| `render_intro(ini, fim)` | Renderiza a intro em blocos, a 960×540. |
+| `render_capas()` | Renderiza as 8 capas do Royal Radio. |
+| `render_destinos()` | Renderiza os 10 cartões “Destinos da vila”. |
+
+**Vídeo da intro:** o ffmpeg monta os quadros em `assets/royal-world/heroi/intro-portal.mp4` (480 KB) e `.webm` (530 KB).

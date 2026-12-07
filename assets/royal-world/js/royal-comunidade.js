@@ -303,7 +303,8 @@
   /* ------------------------------------------------ abas dos jogos */
   $$('[data-jogo]').forEach((b) => b.addEventListener('click', () => {
     $$('[data-jogo]').forEach((x) => { const on = x === b; x.setAttribute('aria-selected', String(on)); $('#jogo-' + x.dataset.jogo).hidden = !on; });
-    if (b.dataset.jogo === 'quiz') quiz.rank(); if (b.dataset.jogo === 'brasao') puzzle.rank();
+    if (b.dataset.jogo !== 'treno') treno?.pausar(); if (b.dataset.jogo !== 'enfeites') enfeites?.pausar(); // trocar de aba pausa o jogo que estava correndo
+    JOGOS[b.dataset.jogo]?.()?.rank();
   }));
   const tempoFmt = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
   function rankHTML(lista, fmt) {
@@ -400,7 +401,238 @@
     $('#puzzle-mode').textContent = '—';
     return { rank };
   })();
-  onArea('jogos', () => { if (!$('#jogo-quiz').hidden) quiz.rank(); if (!$('#jogo-brasao').hidden) puzzle.rank(); });
+  /* ------------------------------------------ caça aos enfeites (Fase I) */
+  const IC3D = '/assets/royal-world/icones3d/';
+  const ENF_IC = { colecao: 'colecao', estrela: 'estrela', sino: 'notificacoes', presente: 'temporada', boneco: 'boneco', bengala: 'bengala', meia: 'meia' };
+  const ENF_NOME = { colecao: 'bola de Natal', estrela: 'estrela', sino: 'sino', presente: 'presente', boneco: 'boneco de neve', bengala: 'bengala doce', meia: 'meia de Natal' };
+  const enfeites = (() => {
+    const board = $('#enf-board'); if (!board) return null;
+    const st = $('#enf-status'); const novo = $('#enf-novo'); const pausa = $('#enf-pausa'); const tempoEl = $('#enf-tempo');
+    let jogo = null, foco = 0, relogio = 0;
+    async function rank() {
+      try { const d = await api('/api/jogos/enfeites/ranking'); $('#enf-rank').innerHTML = rankHTML(d.ranking || [], (r) => `${r.cavadas} cavadas · ${tempoFmt(r.segundos)}`); }
+      catch { $('#enf-rank').innerHTML = '<li class="muted">Placar indisponível agora.</li>'; }
+    }
+    const tick = () => { if (jogo && !jogo.pausado && !jogo.fim) { jogo.seg += 1; tempoEl.textContent = tempoFmt(jogo.seg); } };
+    function desenhar() {
+      const { linhas, colunas, casas } = jogo;
+      board.style.setProperty('--cols', colunas);
+      board.innerHTML = Array.from({ length: linhas }, (_, l) => `<div role="row">${Array.from({ length: colunas }, (_, c) => {
+        const i = l * colunas + c; const k = casas[i];
+        const rot = k ? (k.tipo ? `${ENF_NOME[k.tipo]} encontrado` : `vazia, enfeite a ${k.d} ${k.d === 1 ? 'passo' : 'passos'}`) : 'neve, ainda não cavada';
+        const dentro = k ? (k.tipo ? `<img src="${IC3D}${ENF_IC[k.tipo]}.webp" alt="" width="64" height="64"/>` : `<b data-d="${Math.min(k.d, 4)}">${k.d}</b>`) : '';
+        return `<button type="button" role="gridcell" class="rw-enf__c${k ? (k.tipo ? ' is-achado' : ' is-vazio') : ''}" data-c="${i}" tabindex="${i === foco ? 0 : -1}" aria-label="Linha ${l + 1}, coluna ${c + 1}: ${rot}" ${k || jogo.fim || jogo.pausado ? 'aria-disabled="true"' : ''}>${dentro}</button>`;
+      }).join('')}</div>`).join('');
+      $('#enf-achados').textContent = String(jogo.achados); $('#enf-cavadas').textContent = String(jogo.cavadas);
+    }
+    novo.addEventListener('click', async () => {
+      if (!me.viewer) { st.className = 'status err'; st.textContent = 'Entre com o Discord para caçar (os enfeites ficam escondidos no servidor).'; return; }
+      novo.disabled = true; st.className = 'status'; st.textContent = 'Espalhando neve…';
+      try {
+        const d = await api('/api/jogos/enfeites', { method: 'POST', body: {} });
+        jogo = { id: d.id, linhas: d.linhas, colunas: d.colunas, casas: {}, achados: 0, cavadas: 0, seg: 0, pausado: false, fim: false };
+        foco = Math.floor(d.linhas / 2) * d.colunas + Math.floor(d.colunas / 2);
+        tempoEl.textContent = '0:00'; clearInterval(relogio); relogio = setInterval(tick, 1000);
+        pausa.disabled = false; pausa.textContent = 'Pausar';
+        desenhar(); st.textContent = 'Cave onde achar que tem um enfeite. Os números dizem a distância até o mais perto.';
+        $(`[data-c="${foco}"]`, board)?.focus();
+      } catch (err) { st.className = 'status err'; st.textContent = err.message; }
+      finally { novo.disabled = false; }
+    });
+    pausa.addEventListener('click', () => {
+      if (!jogo || jogo.fim) return; jogo.pausado = !jogo.pausado;
+      pausa.textContent = jogo.pausado ? 'Continuar' : 'Pausar'; board.classList.toggle('is-pausado', jogo.pausado);
+      st.className = 'status'; st.textContent = jogo.pausado ? 'Pausado. O relógio do placar conta do começo ao fim da caça.' : 'De volta à caça!';
+      desenhar();
+    });
+    board.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-c]'); if (!b || !jogo || jogo.fim || jogo.pausado || b.getAttribute('aria-disabled') === 'true') return;
+      const c = Number(b.dataset.c); foco = c; b.classList.add('is-cavando');
+      try {
+        const r = await api(`/api/jogos/enfeites/${jogo.id}/cavar`, { method: 'POST', body: { celula: c } });
+        jogo.casas[c] = r.achou ? { tipo: r.tipo } : { d: r.distancia }; jogo.achados = r.achados; jogo.cavadas = r.cavadas;
+        st.className = 'status' + (r.achou ? ' ok' : '');
+        st.textContent = r.achou ? `Achou: ${ENF_NOME[r.tipo]}! (${r.achados} de 6)` : r.distancia <= 1 ? 'Quente! Tem um enfeite colado aqui.' : r.distancia <= 2 ? 'Morno… está perto.' : 'Frio. Tente mais longe.';
+        if (r.concluido) { jogo.fim = true; clearInterval(relogio); pausa.disabled = true; st.className = 'status ok'; st.textContent = `Todos os enfeites achados em ${r.cavadas} cavadas e ${tempoFmt(r.tempo)}! ✨`; rank(); }
+        desenhar(); $(`[data-c="${foco}"]`, board)?.focus();
+      } catch (err) { st.className = 'status err'; st.textContent = err.message; b.classList.remove('is-cavando'); }
+    });
+    board.addEventListener('keydown', (e) => {
+      if (!jogo) return; const { colunas, linhas } = jogo; let n = foco;
+      if (e.key === 'ArrowRight') n = Math.min(foco + 1, linhas * colunas - 1); else if (e.key === 'ArrowLeft') n = Math.max(foco - 1, 0);
+      else if (e.key === 'ArrowDown') n = Math.min(foco + colunas, linhas * colunas - 1); else if (e.key === 'ArrowUp') n = Math.max(foco - colunas, 0); else return;
+      e.preventDefault(); foco = n; $$('[data-c]', board).forEach((x) => { x.tabIndex = Number(x.dataset.c) === n ? 0 : -1; }); $(`[data-c="${n}"]`, board)?.focus();
+    });
+    return { rank, pausar() { if (jogo && !jogo.pausado && !jogo.fim) pausa.click(); } };
+  })();
+
+  /* ------------------------------------------------- trenó Royal (Fase I) */
+  // Mesmo gerador e mesmas regras do servidor (cogs/royal_jogos.py): a corrida é refeita lá.
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function trenoObjetos(semente, T, CH) {
+    const r = mulberry32(semente); const out = [];
+    for (let t = 0; t < T - CH; t++) { const x = r(); if (x < 0.16) out.push({ chega: t + CH, faixa: Math.floor(r() * 3), tipo: 'p' }); else if (x < 0.27) out.push({ chega: t + CH, faixa: Math.floor(r() * 3), tipo: 'c' }); }
+    return out;
+  }
+  const treno = (() => {
+    const cv = $('#treno-canvas'); if (!cv) return null;
+    const ctx = cv.getContext('2d'); const st = $('#treno-status'); const novo = $('#treno-novo'); const pausa = $('#treno-pausa');
+    const IMG = {}; ['treno', 'temporada', 'chamine'].forEach((k) => { const im = new Image(); im.src = `${IC3D}${k}.webp`; IMG[k] = im; });
+    let jogo = null, raf = 0;
+    async function rank() {
+      try { const d = await api('/api/jogos/treno/ranking'); $('#treno-rank').innerHTML = rankHTML(d.ranking || [], (r) => `${r.pontos} presentes`); }
+      catch { $('#treno-rank').innerHTML = '<li class="muted">Placar indisponível agora.</li>'; }
+    }
+    function pista(tickF) {
+      const W = cv.width, H = cv.height; ctx.clearRect(0, 0, W, H);
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0B1C38'); g.addColorStop(1, '#16305A'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const fw = W / 3; const off = reduced ? 0 : (tickF * 9) % 60;
+      for (let f = 0; f < 3; f++) { // telhados: uma faixa por coluna, com telhas passando
+        ctx.fillStyle = f % 2 ? '#1D3C6B' : '#1A355F'; ctx.fillRect(f * fw + 6, 0, fw - 12, H);
+        ctx.fillStyle = 'rgba(255,255,255,.07)'; for (let y = -60 + off; y < H; y += 60) ctx.fillRect(f * fw + 10, y, fw - 20, 4);
+      }
+      if (!jogo) return;
+      const yDe = (chega) => H - 70 - (chega - tickF) * ((H - 70) / jogo.CH);
+      for (const o of jogo.objetos) {
+        if (o.pego || o.chega < tickF - 1 || o.chega > tickF + jogo.CH) continue;
+        const y = yDe(o.chega); const im = IMG[o.tipo === 'p' ? 'temporada' : 'chamine']; const s = 62;
+        if (im.complete) ctx.drawImage(im, o.faixa * fw + fw / 2 - s / 2, y - s / 2, s, s);
+      }
+      const s = 96; const x = jogo.xVis * fw + fw / 2 - s / 2;
+      if (IMG.treno.complete) ctx.drawImage(IMG.treno, x, H - 70 - s / 2, s, s);
+      if (jogo.flash > 0) { ctx.fillStyle = `rgba(226,86,108,${jogo.flash / 10})`; ctx.fillRect(0, 0, W, H); jogo.flash -= 1; }
+      if (jogo.pausado) { ctx.fillStyle = 'rgba(4,10,22,.6)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#fff'; ctx.font = '600 28px system-ui'; ctx.textAlign = 'center'; ctx.fillText('Pausado', W / 2, H / 2); }
+    }
+    function mover(d) {
+      if (!jogo || jogo.fim || jogo.pausado) return;
+      const f = Math.max(0, Math.min(2, jogo.faixa + d)); if (f === jogo.faixa) return;
+      jogo.faixa = f; const tk = Math.max(jogo.tick, (jogo.movs.at(-1)?.[0] ?? -1) + 1);
+      if (tk < jogo.T) jogo.movs.push([tk, f]);
+    }
+    function loop(ts) {
+      if (!jogo) return;
+      if (!jogo.pausado && !jogo.fim) {
+        jogo.acc += Math.min(250, ts - (jogo.ultimo || ts)); jogo.ultimo = ts;
+        while (jogo.acc >= 1000 / jogo.TPS && !jogo.fim) {
+          jogo.acc -= 1000 / jogo.TPS;
+          for (const o of jogo.objetos) { // colisões no tick de chegada (igual ao servidor)
+            if (o.chega !== jogo.tick || o.faixa !== jogo.faixa) continue;
+            if (o.tipo === 'p') { jogo.pontos += 1; o.pego = true; } else { jogo.vidas -= 1; o.pego = true; jogo.flash = 8; if (jogo.vidas === 0) jogo.fim = true; }
+          }
+          jogo.tick += 1; if (jogo.tick >= jogo.T) jogo.fim = true;
+          $('#treno-pontos').textContent = String(jogo.pontos); $('#treno-vidas').textContent = String(jogo.vidas);
+          $('#treno-tempo').textContent = tempoFmt(Math.max(0, (jogo.T - jogo.tick) / jogo.TPS));
+        }
+        jogo.xVis += (jogo.faixa - jogo.xVis) * (reduced ? 1 : 0.35);
+      } else jogo.ultimo = ts;
+      pista(jogo.tick + (jogo.pausado || jogo.fim ? 0 : jogo.acc / (1000 / jogo.TPS)));
+      if (jogo.fim) return terminar();
+      raf = requestAnimationFrame(loop);
+    }
+    async function terminar() {
+      cancelAnimationFrame(raf); pausa.disabled = true; const j = jogo;
+      if (!j.id) { st.className = 'status ok'; st.textContent = `Treino: ${j.pontos} presentes. Entre com o Discord para valer no placar.`; return; }
+      st.className = 'status'; st.textContent = 'Conferindo a corrida no servidor…';
+      try {
+        const r = await api(`/api/jogos/treno/${j.id}/fim`, { method: 'POST', body: { movimentos: j.movs } });
+        st.className = 'status ok'; st.textContent = `Corrida conferida: ${r.pontos} ${r.pontos === 1 ? 'presente' : 'presentes'}${r.vidas === 0 ? ' antes de o trenó cair' : ''}! 🛷`; rank();
+      } catch (err) { st.className = 'status err'; st.textContent = err.message; }
+    }
+    novo.addEventListener('click', async () => {
+      cancelAnimationFrame(raf); novo.disabled = true; st.className = 'status';
+      try {
+        let d;
+        if (me.viewer) { d = await api('/api/jogos/treno', { method: 'POST', body: {} }); $('#treno-modo').textContent = 'Corrida registrada'; }
+        else { d = { id: null, semente: (Math.random() * 2 ** 31) | 0, ticks: 450, chegada: 24, vidas: 3, tps: 10 }; $('#treno-modo').textContent = 'Modo treino (sem placar)'; }
+        jogo = { id: d.id, T: d.ticks, CH: d.chegada, TPS: d.tps, objetos: trenoObjetos(d.semente, d.ticks, d.chegada), tick: 0, acc: 0, ultimo: 0, faixa: 1, xVis: 1, movs: [], pontos: 0, vidas: d.vidas, flash: 0, pausado: false, fim: false };
+        $('#treno-pontos').textContent = '0'; $('#treno-vidas').textContent = String(d.vidas);
+        pausa.disabled = false; pausa.textContent = 'Pausar'; st.textContent = 'Valendo! ← → trocam de faixa.';
+        cv.focus({ preventScroll: true }); raf = requestAnimationFrame(loop);
+      } catch (err) { st.className = 'status err'; st.textContent = err.message; }
+      finally { novo.disabled = false; }
+    });
+    function alternarPausa() {
+      if (!jogo || jogo.fim) return; jogo.pausado = !jogo.pausado; pausa.textContent = jogo.pausado ? 'Continuar' : 'Pausar';
+      st.className = 'status'; st.textContent = jogo.pausado ? 'Pausado.' : 'Valendo!';
+    }
+    pausa.addEventListener('click', alternarPausa);
+    cv.tabIndex = 0;
+    addEventListener('keydown', (e) => {
+      if (area() !== 'jogos' || $('#jogo-treno').hidden || !jogo || e.target.closest('input,textarea,select')) return;
+      if (['ArrowLeft', 'a', 'A'].includes(e.key)) { e.preventDefault(); mover(-1); }
+      else if (['ArrowRight', 'd', 'D'].includes(e.key)) { e.preventDefault(); mover(1); }
+      else if ((e.key === ' ' || e.key === 'p' || e.key === 'P') && !e.target.closest('button')) { e.preventDefault(); alternarPausa(); }
+    });
+    $$('[data-treno]').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); mover(Number(b.dataset.treno)); }));
+    document.addEventListener('visibilitychange', () => { if (document.hidden && jogo && !jogo.pausado && !jogo.fim) alternarPausa(); });
+    pista(0);
+    window.RoyalTreno = { estado: () => (jogo ? { tick: jogo.tick, faixa: jogo.faixa, pontos: jogo.pontos, vidas: jogo.vidas, fim: jogo.fim, movs: jogo.movs.length, objetos: jogo.objetos } : null), mover };
+    return { rank, pausar() { if (jogo && !jogo.pausado && !jogo.fim) alternarPausa(); } };
+  })();
+
+  /* ------------------------------------------ montagem de presentes (Fase I) */
+  const PRES_COR = { azul: '#2F6FB3', vermelha: '#C8324A', verde: '#1F6B55', dourada: '#D9A94E', prateada: '#C9D3DE' };
+  const PRES_ENF = { estrela: 'estrela', sino: 'notificacoes', floco: 'mais', bengala: 'bengala' };
+  const oficina = (() => {
+    const form = $('#pres-form'); if (!form) return null;
+    const st = $('#pres-status'); const novo = $('#pres-novo'); const pedidoEl = $('#pres-pedido'); const prev = $('#pres-preview'); const btn = $('#pres-embrulhar');
+    let jogo = null, ocultar = 0, relogio = 0;
+    const escolha = {};
+    async function rank() {
+      try { const d = await api('/api/jogos/presentes/ranking'); $('#pres-rank').innerHTML = rankHTML(d.ranking || [], (r) => `${r.acertos}/${d.total} · ${tempoFmt(r.segundos)}`); }
+      catch { $('#pres-rank').innerHTML = '<li class="muted">Placar indisponível agora.</li>'; }
+    }
+    const nomeEnf = { estrela: 'estrela', sino: 'sino', floco: 'floco de neve', bengala: 'bengala doce' };
+    function bilhete(p) { return `<p class="rw-pres__bilhete"><b>Pedido ${jogo.indice + 1}:</b> caixa <em>${p.caixa}</em>, fita <em>${p.fita}</em> e enfeite <em>${nomeEnf[p.enfeite]}</em>.</p>`; }
+    function mostrarPedido(p) {
+      clearTimeout(ocultar); pedidoEl.innerHTML = bilhete(p); pedidoEl.classList.remove('is-oculto');
+      const ms = document.documentElement.classList.contains('rw-reduce') ? 5000 : 3000;
+      ocultar = setTimeout(() => { pedidoEl.classList.add('is-oculto'); pedidoEl.innerHTML = '<p>Bilhete guardado. Agora é com a sua memória!</p>'; }, ms);
+      Object.keys(escolha).forEach((k) => delete escolha[k]); $$('input', form).forEach((i) => { i.checked = false; i.closest('label').classList.remove('is-on'); }); atualizar();
+    }
+    function atualizar() {
+      prev.querySelector('.rw-gift__box').style.background = escolha.caixa ? PRES_COR[escolha.caixa] : '';
+      prev.querySelector('.rw-gift__fita').style.background = escolha.fita ? PRES_COR[escolha.fita] : '';
+      const im = prev.querySelector('.rw-gift__enf'); im.hidden = !escolha.enfeite; if (escolha.enfeite) im.src = `${IC3D}${PRES_ENF[escolha.enfeite]}.webp`;
+      prev.classList.toggle('is-vazio', !escolha.caixa);
+      btn.disabled = !(jogo && !jogo.fim && escolha.caixa && escolha.fita && escolha.enfeite);
+    }
+    function opcoes(op) {
+      for (const [grupo, lista] of Object.entries(op)) {
+        $(`[data-grupo="${grupo}"]`, form).innerHTML = lista.map((v) => `<label class="rw-pres__op"><input type="radio" name="${grupo}" value="${v}"/>${grupo === 'enfeite' ? `<img src="${IC3D}${PRES_ENF[v]}.webp" alt="" width="40" height="40" loading="lazy"/>` : `<i style="background:${PRES_COR[v]}"></i>`}<span>${grupo === 'enfeite' ? nomeEnf[v] : v}</span></label>`).join('');
+      }
+    }
+    form.addEventListener('change', (e) => { if (e.target.name) { escolha[e.target.name] = e.target.value; $$(`input[name="${e.target.name}"]`, form).forEach((i) => i.closest('label').classList.toggle('is-on', i.checked)); atualizar(); } });
+    novo.addEventListener('click', async () => {
+      if (!me.viewer) { st.className = 'status err'; st.textContent = 'Entre com o Discord para abrir a oficina (os pedidos vêm do servidor).'; return; }
+      novo.disabled = true;
+      try {
+        const d = await api('/api/jogos/presentes', { method: 'POST', body: {} });
+        jogo = { id: d.id, indice: d.indice, acertos: 0, seg: 0, fim: false }; opcoes(d.opcoes);
+        $('#pres-n').textContent = '1'; $('#pres-acertos').textContent = '0'; $('#pres-tempo').textContent = '0:00';
+        clearInterval(relogio); relogio = setInterval(() => { if (jogo && !jogo.fim) { jogo.seg += 1; $('#pres-tempo').textContent = tempoFmt(jogo.seg); } }, 1000);
+        st.className = 'status'; st.textContent = ''; mostrarPedido(d.pedido); novo.textContent = 'Recomeçar';
+      } catch (err) { st.className = 'status err'; st.textContent = err.message; }
+      finally { novo.disabled = false; }
+    });
+    form.addEventListener('submit', async () => {
+      if (btn.disabled || !jogo) return; btn.disabled = true;
+      try {
+        const r = await api(`/api/jogos/presentes/${jogo.id}/montar`, { method: 'POST', body: { indice: jogo.indice, ...escolha } });
+        jogo.acertos = r.acertos; $('#pres-acertos').textContent = String(r.acertos);
+        prev.classList.remove('is-certo', 'is-errado'); void prev.offsetWidth; prev.classList.add(r.certo ? 'is-certo' : 'is-errado');
+        st.className = 'status' + (r.certo ? ' ok' : ' err');
+        st.textContent = r.certo ? 'Embrulho perfeito! 🎁' : `Quase: era caixa ${r.correto.caixa}, fita ${r.correto.fita} e ${nomeEnf[r.correto.enfeite]}.`;
+        if (r.concluido) { jogo.fim = true; clearInterval(relogio); pedidoEl.innerHTML = `<p><b>Oficina fechada!</b> ${r.acertos} de 6 presentes certos em ${tempoFmt(r.tempo)}.</p>`; pedidoEl.classList.remove('is-oculto'); rank(); atualizar(); return; }
+        jogo.indice = r.indice; $('#pres-n').textContent = String(r.indice + 1); mostrarPedido(r.pedido);
+      } catch (err) { st.className = 'status err'; st.textContent = err.message; atualizar(); }
+    });
+    return { rank };
+  })();
+
+  const JOGOS = { quiz: () => quiz, brasao: () => puzzle, enfeites: () => enfeites, treno: () => treno, presentes: () => oficina };
+  onArea('jogos', () => { const ab = $('[data-jogo][aria-selected="true"]')?.dataset.jogo; JOGOS[ab]?.()?.rank(); });
+  addEventListener('rw:area', (e) => { if (e.detail.area !== 'jogos') { enfeites?.pausar(); treno?.pausar(); } }); // sair da área pausa
 
   /* --------------------------------------- publicar evento (equipe) */
   $('#ev-form')?.addEventListener('submit', async (e) => {
@@ -434,7 +666,7 @@
     on.addEventListener('click', async () => {
       if (view || loading) return; loading = true; on.disabled = true; st.className = 'status'; st.textContent = 'Carregando a câmara…';
       try {
-        const mod = await import('/assets/royal-world/js/lucky3d.js?v=2026.12.12');
+        const mod = await import('/assets/royal-world/js/lucky3d.js?v=2026.12.20');
         view = await mod.mountLucky(host, {
           quality: window.RoyalPrefs?.qualidade3d?.() || 'auto',
           onError: () => { off(); st.className = 'status err'; st.textContent = 'O 3D foi interrompido pelo navegador. A imagem continua aqui.'; },

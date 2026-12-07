@@ -21,7 +21,7 @@
 
   /* --------------------------------------------------------- projeção */
   const DIR = '/assets/royal-world/quarto/';
-  const V = '2026.12.12'; // muda quando os sprites do Blender são refeitos (cache imutável)
+  const V = '2026.12.20'; // muda quando os sprites do Blender são refeitos (cache imutável)
   const HX = 48, HY = 24, WALL = 150; // meio ladrilho 48×24 px; parede ≈ 2,5 m
   let G = 6;
   const P = (x, y, z = 0) => [(x + y) * HX, (x - y) * HY - z];

@@ -11,7 +11,7 @@ import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from '../vendor/three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from '../vendor/three/addons/libs/meshopt_decoder.module.js';
 
-const MODEL = '/assets/royal-world/models/lucky_block.glb?v=2026.12.12';
+const MODEL = '/assets/royal-world/models/lucky_block.glb?v=2026.12.20';
 const FPS = 24;
 const HOME = { pos: new THREE.Vector3(2.2, 3.0, 6.0), target: new THREE.Vector3(0, 1.35, -0.4) };
 

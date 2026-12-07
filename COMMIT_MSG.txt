@@ -1,34 +1,14 @@
-6a4a9a345dc6d5d8b258ca305131715f0c5f0802
-Fase G: Configurações, Minha sorte, eventos editoriais, Quiz e Quebra-cabeça
+231499d4d64953114a87d06ddb2f4c925afdb0e8
+Fases H e I: visual Noite Gelada, ícones 3D, intro do Blender, Royal Radio e três jogos
 
-- Área Configurações: qualidade do 3D, animações, neve, Mundo em 3D,
-  introdução e volume (preferências do aparelho, com restaurar padrões)
-- Lucky: lista "Minha sorte" com filtros, pedido de entrega e ticket;
-  Câmara 3D respeita a qualidade escolhida
-- Eventos: término, requisitos e premiação (colunas novas em royal_events),
-  filtros em andamento/próximos/encerrados, banner e formulário da equipe
-- Cog royal_jogos: Quiz natalino e Quebra-cabeça do brasão conferidos no
-  servidor, com placar (sem vantagem nas Lucky Blocks)
-- Testes: backend 30/30, interface Fase G 35/35, regressão A–E verde
-- Docs: relatório da Fase G, plano de deploy A–G, LEIA-ME do Blender
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_019okv7h7EoeuQbb8faPfvSN
-
-3f4d9902e386e69394b23debbb17756f8952ed4a
-Modelos 3D refeitos no Blender: vila v3, Lucky Block e itens do quarto
-
-- blender/scripts/blocos_lib.py: biblioteca de peças em BMesh (chanfro, UV de
-  caixa por metro, telhados, janelas, portas, guirlandas, varais, cercas…).
-- ferramentas/texturas_blocos.py: 11 texturas próprias sem emenda (tijolo,
-  tábuas, telhas, pedra, paralelepípedo, neve).
-- Vila v3 (mesma planta): construções muito mais detalhadas, placas em
-  português, árvore com luzes em espiral, trenó, boneco de neve e lanternas
-  animadas; 50 mil triângulos, 172 draw calls, 907 KB (meshopt + paleta).
-- Câmara dos Tesouros 3D na área Lucky: Lucky Block própria com animação
-  “parado” e “abrir” identificada como demonstração; carregada sob demanda.
-- 19 itens do Meu quarto refeitos (mesma projeção e âncoras).
-- Referências visuais geradas no ForgeGUI em blender/referencias.
+- Tema Noite Gelada + dourado no site inteiro (royal-noite.css e cores fixas trocadas)
+- Ícones 3D do Blender no cabeçalho, nos menus, no menu do celular e na barra inferior
+- Herói com a vila à noite (Blender), carrossel "Destinos da vila" e números reais
+- Portal de Inverno com filme do Blender (portas da mansão se abrindo), versão leve no celular
+- Royal Radio com 9 faixas originais, capas, anterior/próxima, aleatório, repetir e lista
+- Caça aos enfeites, Trenó Royal (corrida refeita no servidor) e Montagem de presentes
+- Testes: backend 36/36, interface H/I 34/34, regressão A–G verde, 112 telas sem rolagem lateral
+- Figma: tokens reconciliados e página "Noite Gelada · Fase H"
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_019okv7h7EoeuQbb8faPfvSN

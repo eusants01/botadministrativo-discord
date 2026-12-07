@@ -175,7 +175,7 @@ async def main():
 
         # ------------------------------------------------------------ jogos
         abas = await page.locator('[data-jogo]').count()
-        check('Jogos: três abas (memória, quiz, brasão)', abas == 3)
+        check('Jogos: abas de memória, quiz e brasão (a Fase I somou mais três)', abas >= 3 and all([await page.locator(f'[data-jogo="{k}"]').count() == 1 for k in ('memoria', 'quiz', 'brasao')]))
         await page.click('[data-jogo="quiz"]')
         check('Jogos: aba quiz mostra só o painel do quiz', await page.locator('#jogo-quiz').is_visible() and not await page.locator('#jogo-memoria').is_visible())
         await page.click('#quiz-novo'); await page.wait_for_selector('#quiz-ops .rw-quiz__op')

@@ -98,7 +98,25 @@
     tasks.push(hero && !hero.complete ? new Promise((r) => { hero.addEventListener('load', r, { once: true }); hero.addEventListener('error', r, { once: true }); }) : Promise.resolve());
     tasks.push(document.readyState === 'loading' ? new Promise((r) => document.addEventListener('DOMContentLoaded', r, { once: true })) : Promise.resolve());
     let done = 0; let finished = false;
-    const show = (i) => { if (msg && msg.textContent !== MSGS[i]) msg.textContent = MSGS[i]; };
+    // Fase H: filme do Portal de Inverno (Blender) — só no computador, sem economia de dados nem movimento reduzido.
+    // A vila acende e as portas da mansão se abrem; se o vídeo não começar logo, fica a animação do brasão.
+    let filmP = Promise.resolve(); let filmMsg = null;
+    if (!light && innerWidth > 720) {
+      const film = document.createElement('video');
+      film.className = 'rw-loader__film'; film.muted = true; film.playsInline = true; film.preload = 'auto'; film.setAttribute('aria-hidden', 'true');
+      film.poster = '/assets/royal-world/heroi/intro-portal-poster.webp';
+      film.innerHTML = '<source src="/assets/royal-world/heroi/intro-portal.mp4" type="video/mp4"><source src="/assets/royal-world/heroi/intro-portal.webm" type="video/webm">';
+      el.prepend(film);
+      filmMsg = document.createElement('p'); filmMsg.className = 'rw-loader__msg-film'; filmMsg.setAttribute('aria-hidden', 'true'); el.append(filmMsg);
+      let fim; filmP = new Promise((r) => { fim = r; });
+      film.addEventListener('playing', () => el.classList.add('has-film'), { once: true });
+      film.addEventListener('ended', () => fim());
+      film.addEventListener('timeupdate', () => { if (film.duration && film.currentTime > film.duration - 0.4) fim(); }); // a porta já está toda iluminada: a transição começa
+      film.addEventListener('error', () => fim(), true);
+      setTimeout(() => film.play().catch(() => fim()), 450); // primeiro o brasão desperta (cena A, em CSS)
+      setTimeout(() => { if (!el.classList.contains('has-film')) { fim(); film.remove(); } }, 1700);
+    }
+    const show = (i) => { if (msg && msg.textContent !== MSGS[i]) msg.textContent = MSGS[i]; if (filmMsg) filmMsg.textContent = MSGS[i]; };
     show(0);
     tasks.forEach((t) => Promise.resolve(t).catch(() => {}).then(() => {
       done += 1;
@@ -121,7 +139,7 @@
     }
     $('.rw-loader__skip', el)?.addEventListener('click', () => finish(true));
     el.addEventListener('keydown', (e) => { if (e.key === 'Escape') finish(true); });
-    Promise.all(tasks.map((t) => Promise.resolve(t).catch(() => {}))).then(() => finish(false));
+    Promise.all([...tasks, filmP].map((t) => Promise.resolve(t).catch(() => {}))).then(() => finish(false));
     // nunca prende o visitante: no máximo 4 s desde o início da navegação (não desde que o JS chegou)
     setTimeout(() => finish(false), Math.max(300, 4000 - performance.now()));
     return { done: doneP };
@@ -190,6 +208,11 @@
     btn.closest('.rw-nav__item').addEventListener('focusout', (e) => { if (!btn.closest('.rw-nav__item').contains(e.relatedTarget)) close(false); });
   });
   document.addEventListener('click', () => $$('[data-rw-group][aria-expanded="true"]').forEach((b) => { b.setAttribute('aria-expanded', 'false'); document.getElementById(b.getAttribute('aria-controls')).hidden = true; }));
+  // Esc fecha o menu aberto mesmo com o foco no botão (antes só fechava com o foco dentro da lista)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    $$('[data-rw-group][aria-expanded="true"]').forEach((b) => { b.setAttribute('aria-expanded', 'false'); document.getElementById(b.getAttribute('aria-controls')).hidden = true; b.focus(); });
+  });
   $('#rw-more')?.addEventListener('click', () => $('#nav-burger')?.click());
 
   /* --------------------------------------------------- Mundo Royal */
@@ -233,7 +256,7 @@
       st.textContent = 'Carregando a vila 3D…'; box3d.classList.add('is-loading');
       mounting = (async () => {
         try {
-          const mod = await import('/assets/royal-world/js/world3d.js?v=2026.12.12');
+          const mod = await import('/assets/royal-world/js/world3d.js?v=2026.12.20');
           const v = await mod.mountWorld(host, {
             reduced, quality: RoyalPrefs.qualidade3d(),
             onSelect: (area) => selectArea(area, false),
@@ -265,6 +288,16 @@
     });
     setButtons();
     window.RoyalWorldDebug = { info: () => view3d?.info() || null, screenOf: (a) => view3d?.screenOf(a) || null };
+  })();
+
+  /* ------------------------------------------- Destinos da vila (home) */
+  (() => {
+    const lista = $('#rw-destinos'); if (!lista) return;
+    const [ant, prox] = $$('[data-dest]');
+    const passo = () => { const c = lista.querySelector('.rw-dest'); return c ? (c.getBoundingClientRect().width + 14) * 2 : 300; };
+    const estado = () => { ant.disabled = lista.scrollLeft < 8; prox.disabled = lista.scrollLeft + lista.clientWidth > lista.scrollWidth - 8; };
+    [ant, prox].forEach((b) => b.addEventListener('click', () => lista.scrollBy({ left: passo() * Number(b.dataset.dest), behavior: reduced ? 'auto' : 'smooth' })));
+    lista.addEventListener('scroll', estado, { passive: true }); addEventListener('resize', estado); estado();
   })();
 
   /* ------------------------------------------- Configurações (área) */

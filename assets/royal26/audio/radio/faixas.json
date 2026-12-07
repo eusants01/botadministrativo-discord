@@ -1,0 +1,77 @@
+{
+ "faixas": [
+  {
+   "id": "lofi-natal",
+   "titulo": "Lofi de Natal",
+   "arquivo": "../lofi-natal.mp3",
+   "capa": "lofi-natal.webp",
+   "duracao": 108.0,
+   "bpm": 74
+  },
+  {
+   "id": "lareira-da-royal",
+   "titulo": "Lareira da Royal",
+   "arquivo": "lareira-da-royal.mp3",
+   "capa": "lareira-da-royal.webp",
+   "duracao": 137.8,
+   "bpm": 72
+  },
+  {
+   "id": "neve-na-janela",
+   "titulo": "Neve na Janela",
+   "arquivo": "neve-na-janela.mp3",
+   "capa": "neve-na-janela.webp",
+   "duracao": 150.0,
+   "bpm": 66
+  },
+  {
+   "id": "cartinhas-a-meia-noite",
+   "titulo": "Cartinhas à Meia-Noite",
+   "arquivo": "cartinhas-a-meia-noite.mp3",
+   "capa": "cartinhas-a-meia-noite.webp",
+   "duracao": 130.8,
+   "bpm": 76
+  },
+  {
+   "id": "cafe-com-canela",
+   "titulo": "Café com Canela",
+   "arquivo": "cafe-com-canela.mp3",
+   "capa": "cafe-com-canela.webp",
+   "duracao": 118.8,
+   "bpm": 84
+  },
+  {
+   "id": "inverno-imperial",
+   "titulo": "Inverno Imperial",
+   "arquivo": "inverno-imperial.mp3",
+   "capa": "inverno-imperial.webp",
+   "duracao": 145.7,
+   "bpm": 68
+  },
+  {
+   "id": "aurora-da-familia",
+   "titulo": "Aurora da Família",
+   "arquivo": "aurora-da-familia.mp3",
+   "capa": "aurora-da-familia.webp",
+   "duracao": 127.6,
+   "bpm": 78
+  },
+  {
+   "id": "estrelas-sobre-a-mansao",
+   "titulo": "Estrelas sobre a Mansão",
+   "arquivo": "estrelas-sobre-a-mansao.mp3",
+   "capa": "estrelas-sobre-a-mansao.webp",
+   "duracao": 154.5,
+   "bpm": 64
+  },
+  {
+   "id": "ultima-noite-de-dezembro",
+   "titulo": "Última Noite de Dezembro",
+   "arquivo": "ultima-noite-de-dezembro.mp3",
+   "capa": "ultima-noite-de-dezembro.webp",
+   "duracao": 134.2,
+   "bpm": 74
+  }
+ ],
+ "licenca": "Composições e gravações originais da Família Royal (ver LICENCAS.md)."
+}

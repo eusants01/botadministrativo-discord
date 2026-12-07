@@ -10,7 +10,7 @@ import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from '../vendor/three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from '../vendor/three/addons/libs/meshopt_decoder.module.js';
 
-const MODEL = '/assets/royal-world/models/vila_royal_v3.glb?v=2026.12.12';
+const MODEL = '/assets/royal-world/models/vila_royal_v3.glb?v=2026.12.20';
 const HOME = { pos: new THREE.Vector3(0, 17.5, 25), target: new THREE.Vector3(0, 1.0, 0.8) };
 
 export function webglAvailable() {

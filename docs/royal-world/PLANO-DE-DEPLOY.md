@@ -1,6 +1,6 @@
-# ROYAL CHRISTMAS WORLD 2026: plano de deploy (Fases A a G)
+# ROYAL CHRISTMAS WORLD 2026: plano de deploy (Fases A a I)
 
-Este plano leva tudo à produção no Railway, de uma vez ou fase por fase. Nada foi publicado até agora. O deploy só acontece com a sua autorização.
+Este plano leva tudo à produção no Railway, de uma vez ou fase por fase. As Fases A a G já estão na `main` do GitHub, publicadas por você. As Fases H e I ainda não foram publicadas: o deploy delas só acontece com a sua autorização.
 
 ## 1. O que vai para produção
 
@@ -13,10 +13,11 @@ Este plano leva tudo à produção no Railway, de uma vez ou fase por fase. Nada
 | E | `fase-e-cosmeticos-quarto` | Cosméticos dos 5 cargos e Meu quarto Royal. |
 | F | `fase-f-qa-deploy` | Arte dos cargos animada, desempenho, acessibilidade, cabeçalhos de segurança e verificação de deploy. |
 | G | `fase-g-modelos-configuracoes` | Modelos 3D refeitos no Blender (vila v3, Câmara da Lucky, itens do quarto), Configurações, Minha sorte, eventos editoriais, Quiz e Quebra-cabeça de brasões. |
+| H + I | `fase-h-i-redesign` | Tema Noite Gelada + dourado no site inteiro, ícones 3D do cabeçalho, herói e intro renderizados no Blender, Royal Radio com 9 faixas, Caça aos enfeites, Trenó Royal e Montagem de presentes. |
 
-**Como as branches se encadeiam:** cada branch parte da anterior, então `fase-g-modelos-configuracoes` já contém tudo.
+**Como as branches se encadeiam:** de A a G, cada branch parte da anterior. A `fase-h-i-redesign` parte da `main` atual do GitHub (15e79fb), que já tem A a G e as suas edições (cartinhas, Lucky e a pasta `utils` restaurada).
 
-**Patch único:** o pacote da Fase G traz `fases-a-ate-g-acumulado.patch`, aplicável sobre a `main` (2e21007).
+**Patch:** o pacote das Fases H e I traz `fases-h-i.patch`, aplicável sobre a `main` atual (15e79fb).
 
 **Variáveis e dependências:** nenhuma variável de ambiente nova e nenhuma dependência nova no `requirements.txt`. Continuam valendo as atuais:
 - `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` e o Redirect URI do OAuth;
@@ -34,6 +35,7 @@ As migrações rodam sozinhas, na primeira chamada de cada rota. São idempotent
 | D | `royal_arvore_enfeites`, `royal_jogo_partidas` e `royal_conteudo`. |
 | E | `royal_cosmeticos` e `royal_quartos`. |
 | G | Colunas novas em `royal_events`: `ends_at`, `requisitos` e `premiacao`, com valor padrão. Os jogos novos usam a tabela `royal_jogo_partidas` da Fase D. |
+| H + I | Nada novo. Os três jogos novos gravam na `royal_jogo_partidas`, com os valores `enfeites`, `treno` e `presentes` na coluna `jogo`. |
 
 ## 3. Passo a passo
 
@@ -48,12 +50,12 @@ As migrações rodam sozinhas, na primeira chamada de cada rota. São idempotent
    ```bash
    ROYAL_TEST_DATABASE_URL=postgresql://usuario@localhost:5432/royal_teste python -m pytest tests -q
    python -c "import uvicorn, painel; uvicorn.run(painel.app, port=8765)"   # em outro terminal
-   for f in a b c d e g; do python tests/e2e_fase_$f.py http://127.0.0.1:8765; done
+   for f in a b c d e g hi; do python tests/e2e_fase_$f.py http://127.0.0.1:8765; done
    ```
 
-   Resultado esperado: 30 testes de backend e 44 + 20 + 14 + 24 + 31 + 35 de interface.
+   Resultado esperado: 36 testes de backend e 44 + 20 + 14 + 24 + 31 + 35 + 34 de interface.
 
-3. **Integrar na `main`.** Abra um PR de `fase-g-modelos-configuracoes` para a `main` (ou aplique o patch acumulado) e faça o merge.
+3. **Integrar na `main`.** Abra um PR de `fase-h-i-redesign` para a `main` (ou aplique o patch acumulado) e faça o merge.
 4. **Deploy.** O Railway publica a `main`. Acompanhe o log até aparecer `📦 Cog carregado` para estes cogs:
    - `royal_comunidade`;
    - `royal_jogos`;
@@ -78,7 +80,9 @@ As migrações rodam sozinhas, na primeira chamada de cada rota. São idempotent
    | Correio | Mande uma cartinha de teste para você mesmo, em canal e DM, e confira a mensagem V2 no Discord. |
    | Notificações | Ative e desative um aviso e confira o cargo no Discord. |
    | Árvore | Pendure um enfeite e retire-o. |
-   | Jogos | Jogue a Memória, o Quiz e o Quebra-cabeça até o fim e confira o placar. |
+   | Visual (Fase H) | O cabeçalho mostra os ícones 3D. Na primeira visita pelo computador, o filme da mansão roda e o “Pular” funciona. Os destinos da vila abrem as áreas. |
+   | Royal Radio | Dê play, pule para a próxima faixa e abra a lista. |
+   | Jogos | Jogue os seis jogos até o fim e confira o placar: Memória, Quiz, Quebra-cabeça, Caça aos enfeites, Trenó (45 s) e Montagem de presentes. |
    | Eventos | Pela conta da equipe, publique um evento de teste com banner, término, requisitos e premiação; confira o filtro “Em andamento” e apague-o. |
    | Lucky | Abra a Câmara 3D e a demonstração. Em “Minha sorte”, confira a lista e o pedido de entrega com um presente real pendente (se houver). |
    | Configurações | Desligue a neve, troque a qualidade e recarregue: tudo deve continuar como você deixou. |

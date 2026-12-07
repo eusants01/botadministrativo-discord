@@ -1447,7 +1447,7 @@
   }
   document.addEventListener('click', (e) => { const b = e.target.closest('.btn--gold'); if (b && !b.closest('#card-form') && !b.closest('#me-form')) { sparkle(b); bell(); } });
 
-  /* ------------------------------------------- rádio: lofi de Natal */
+  /* ------------------------------------------- Royal Radio (playlist) */
   let audio = null; let soundOn = false;
   const bgm = $('#bgm'); const radio = $('#radio'); const vol = $('#radio-vol');
   let wantMusic = store.get('music', false);
@@ -1461,9 +1461,9 @@
     soundOn = playing;
     radio.classList.toggle('is-playing', playing);
     if (playing) radio.classList.add('was-played');
-    const b = $('#radio-toggle'); b.setAttribute('aria-pressed', String(playing)); b.setAttribute('aria-label', playing ? 'Pausar o lofi de Natal' : 'Tocar o lofi de Natal');
+    const b = $('#radio-toggle'); b.setAttribute('aria-pressed', String(playing)); b.setAttribute('aria-label', playing ? 'Pausar o Royal Radio' : 'Tocar o Royal Radio');
     $('.radio__icon', radio).innerHTML = `<svg><use href="#i-${playing ? 'mute' : 'play'}"/></svg>`;
-    const t = $('#sound-toggle'); t.classList.toggle('is-on', playing); t.setAttribute('aria-pressed', String(playing)); t.setAttribute('aria-label', playing ? 'Pausar a música' : 'Tocar a música de fundo'); t.title = playing ? 'Pausar a música' : 'Tocar o lofi de Natal';
+    const t = $('#sound-toggle'); t.classList.toggle('is-on', playing); t.setAttribute('aria-pressed', String(playing)); t.setAttribute('aria-label', playing ? 'Pausar a música' : 'Tocar a música de fundo'); t.title = playing ? 'Pausar a música' : 'Royal Radio';
     t.innerHTML = `<svg><use href="#i-${playing ? 'sound' : 'mute'}"/></svg>`;
   }
   async function play(user) {
@@ -1492,7 +1492,61 @@
     const resume = () => { if (bgm.paused && wantMusic) play(false); };
     ['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, resume, { once: true, capture: true }));
   }
-  if (matchMedia('(hover: none)').matches) radio.addEventListener('click', (e) => { if (!e.target.closest('#radio-toggle')) radio.classList.toggle('is-open'); });
+  if (matchMedia('(hover: none)').matches) radio.addEventListener('click', (e) => { if (!e.target.closest('#radio-toggle, .radio__ctrl')) radio.classList.toggle('is-open'); });
+
+  // Fase H: 9 faixas originais (assets/royal26/audio/radio/faixas.json), anterior/próxima,
+  // aleatório, repetir (todas/uma/não), lista e capa. O áudio só carrega quando alguém dá play.
+  const RADIO = '/assets/royal26/audio/radio/';
+  const R = { faixas: [], i: Number(store.get('radio:faixa', 0)) || 0, aleatorio: !!store.get('radio:aleatorio', false), repetir: store.get('radio:repetir', 'todas'), lista: null };
+  const capaEl = $('#radio-capa'); const tituloEl = $('#radio-titulo'); const posEl = $('#radio-pos');
+  const painel = $('#radio-faixas'); const ol = $('#radio-ol'); const btnLista = $('#radio-lista');
+  const btnRep = $('#radio-repeat'); const btnAle = $('#radio-shuffle');
+  const REP = { todas: 'Repetir: todas as faixas', uma: 'Repetir: esta faixa', nao: 'Repetir: desligado' };
+  function carregarLista() {
+    R.lista ??= fetch(RADIO + 'faixas.json', { credentials: 'same-origin' }).then((r) => r.json()).then((d) => d.faixas || [])
+      .catch(() => [{ id: 'lofi-natal', titulo: 'Lofi de Natal', arquivo: '../lofi-natal.mp3', capa: 'lofi-natal.webp' }])
+      .then((f) => { R.faixas = f; if (R.i >= f.length) R.i = 0; mostrar(); return f; });
+    return R.lista;
+  }
+  const srcDe = (f) => new URL(RADIO + f.arquivo, location.href).pathname;
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+  function mostrar() {
+    const f = R.faixas[R.i]; if (!f) return;
+    capaEl.src = RADIO + f.capa; tituloEl.textContent = f.titulo; posEl.textContent = `Royal Radio · ${R.i + 1}/${R.faixas.length}`;
+    btnAle.setAttribute('aria-pressed', String(R.aleatorio));
+    btnRep.dataset.modo = R.repetir; btnRep.setAttribute('aria-label', REP[R.repetir] || REP.todas); bgm.loop = R.repetir === 'uma';
+    ol.innerHTML = R.faixas.map((x, i) => `<li><button type="button" data-faixa="${i}" aria-current="${i === R.i}"><img src="${RADIO + esc(x.capa)}" alt="" width="44" height="44" loading="lazy"/><span><b>${esc(x.titulo)}</b><small>${x.duracao ? mmss(x.duracao) : ''}</small></span>${i === R.i && !bgm.paused ? '<i class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></i>' : ''}</button></li>`).join('');
+  }
+  async function irPara(i, tocar) {
+    await carregarLista(); if (!R.faixas.length) return;
+    R.i = (i + R.faixas.length) % R.faixas.length; store.set('radio:faixa', R.i);
+    const src = srcDe(R.faixas[R.i]);
+    if (new URL(bgm.currentSrc || bgm.src, location.href).pathname !== src) { bgm.src = src; }
+    mostrar();
+    if (tocar) play(true);
+  }
+  function proxima(automatica) {
+    if (R.aleatorio && R.faixas.length > 1) { let j = R.i; while (j === R.i) j = Math.floor(Math.random() * R.faixas.length); return irPara(j, true); }
+    if (automatica && R.repetir === 'nao' && R.i === R.faixas.length - 1) { syncRadio(); return; }
+    return irPara(R.i + 1, automatica || !bgm.paused);
+  }
+  bgm.addEventListener('ended', () => { if (!bgm.loop) proxima(true); });
+  bgm.addEventListener('play', mostrar);
+  $('#radio-next').addEventListener('click', () => proxima(false));
+  $('#radio-prev').addEventListener('click', () => { if (bgm.currentTime > 3) { bgm.currentTime = 0; return; } carregarLista().then(() => irPara(R.i - 1, !bgm.paused)); });
+  btnAle.addEventListener('click', () => { R.aleatorio = !R.aleatorio; store.set('radio:aleatorio', R.aleatorio); carregarLista().then(mostrar); });
+  btnRep.addEventListener('click', () => { R.repetir = { todas: 'uma', uma: 'nao', nao: 'todas' }[R.repetir] || 'todas'; store.set('radio:repetir', R.repetir); carregarLista().then(mostrar); });
+  function abrirLista(on) {
+    painel.hidden = !on; btnLista.setAttribute('aria-expanded', String(on));
+    if (on) { carregarLista().then(() => $('[aria-current="true"]', ol)?.focus()); }
+  }
+  btnLista.addEventListener('click', () => abrirLista(painel.hidden));
+  ol.addEventListener('click', (e) => { const b = e.target.closest('[data-faixa]'); if (b) irPara(Number(b.dataset.faixa), true); });
+  painel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { abrirLista(false); btnLista.focus(); } });
+  document.addEventListener('click', (e) => { if (!painel.hidden && !e.target.closest('#radio-faixas, #radio-lista')) abrirLista(false); });
+  // retoma a faixa escolhida antes (só o título e a capa; nenhum áudio é baixado)
+  if (R.i) carregarLista().then(() => irPara(R.i, false));
+  else { btnRep.dataset.modo = R.repetir; btnAle.setAttribute('aria-pressed', String(R.aleatorio)); bgm.loop = R.repetir === 'uma'; }
   syncRadio();
 
   function bell(notes = [1568, 2093]) {
