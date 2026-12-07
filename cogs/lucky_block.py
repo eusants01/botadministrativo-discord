@@ -435,11 +435,20 @@ _ACOES_LUCKY = (
 _ACOES_FORA_PAINEL = {"perfil", "calendario", "oficina", "arvore", "natal_colecao", "festival"}
 
 
+# Alternativa Unicode para servidores em que os emojis personalizados não
+# estão acessíveis ao bot. IDs dos componentes e callbacks não mudam.
+_EMOJIS_PAINEL_SEGUROS = {
+    "historico": "📜", "ranking": "🏆", "colecao": "🎁", "meta": "🍀",
+    "perfil": "🎄", "album": "📖", "participacao": "✨",
+    "marcos": "🎯", "desafio": "🧩", "meus_resgates": "🎟️",
+}
+
+
 class MenuLucky(discord.ui.Select):
-    def __init__(self, *, teste=False):
+    def __init__(self, *, teste=False, emoji_seguro=False):
         super().__init__(custom_id="royal_lucky:v1:menu", placeholder="☰ Explore o Natal ROYAL",
                          disabled=teste, options=[discord.SelectOption(label=label, value=acao,
-                             emoji=emoji, description=descricao)
+                             emoji=_EMOJIS_PAINEL_SEGUROS.get(acao, "✨") if emoji_seguro else emoji, description=descricao)
                              for acao,label,emoji,descricao in _ACOES_LUCKY
                              if acao not in _ACOES_FORA_PAINEL and (acao != "desafio" or DESAFIO_ATIVO)])
 
@@ -452,7 +461,7 @@ class MenuLucky(discord.ui.Select):
 
 
 class PainelLucky(discord.ui.LayoutView):
-    def __init__(self, *, teste=False, legado=False):
+    def __init__(self, *, teste=False, legado=False, emoji_seguro=False, com_banner=True):
         super().__init__(timeout=180 if teste else None)
         cont = discord.ui.Container(accent_colour=CORES)
         if legado:
@@ -466,7 +475,7 @@ class PainelLucky(discord.ui.LayoutView):
                 cont.add_item(linha)
             self.add_item(cont)
             return
-        self._lucky_banner = adicionar_banner(cont, BANNER_PAINEL)
+        self._lucky_banner = adicionar_banner(cont, BANNER_PAINEL) if com_banner else None
         aviso = "🧪 **PRÉVIA, SEM ABERTURAS REAIS**\n" if teste else ""
         cont.add_item(discord.ui.TextDisplay(
             aviso + "## <:luckblock:1572868783725609083> LUCKY BLOCKS\n"
@@ -488,16 +497,62 @@ class PainelLucky(discord.ui.LayoutView):
         ))
         cont.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
         linha = discord.ui.ActionRow()
-        linha.add_item(AcaoPainel("abrir", "Abrir", "<:giftbox:1579349659070234734>", discord.ButtonStyle.success))
-        linha.add_item(AcaoPainel("perfil", "Meu Natal", "<a:xmas_tree:1579266500483879163>", discord.ButtonStyle.secondary))
+        linha.add_item(AcaoPainel("abrir", "Abrir", "🎁" if emoji_seguro else "<:giftbox:1579349659070234734>", discord.ButtonStyle.success))
+        linha.add_item(AcaoPainel("perfil", "Meu Natal", "🎄" if emoji_seguro else "<a:xmas_tree:1579266500483879163>", discord.ButtonStyle.secondary))
         if teste:
             for botao in linha.children:
                 botao.disabled = True
         cont.add_item(linha)
         linha_menu = discord.ui.ActionRow()
-        linha_menu.add_item(MenuLucky(teste=teste))
+        linha_menu.add_item(MenuLucky(teste=teste, emoji_seguro=emoji_seguro))
         cont.add_item(linha_menu)
         self.add_item(cont)
+
+
+async def publicar_painel_lucky(canal, *, mensagem=None, com_banner=True):
+    """Publica ou edita, preservando o painel existente em falhas de atualização.
+
+    Só repete requisições rejeitadas explicitamente pelo Discord (400/413)
+    ou quando abrir o arquivo local falha antes do envio. Não repete erros
+    de rede/servidor cujo resultado possa ser incerto.
+    """
+    tentativas = [(False, com_banner), (True, com_banner)]
+    if com_banner:
+        tentativas.append((True, False))
+    for indice, (seguro, banner) in enumerate(tentativas):
+        anexos = {}
+        try:
+            view = PainelLucky(emoji_seguro=seguro, com_banner=banner)
+            anexos = anexo_edicao(view) if mensagem is not None else anexo_envio(view)
+        except OSError:
+            LOG.warning("Arquivo do painel Lucky indisponível; tentando sem banner", exc_info=True)
+            if banner:
+                continue
+            raise
+        try:
+            if mensagem is None:
+                resultado = await canal.send(view=view,
+                    allowed_mentions=discord.AllowedMentions.none(), **anexos)
+            else:
+                # A limpeza explícita também evita que a conversão global de
+                # embeds substitua o LayoutView ao migrar mensagens antigas.
+                resultado = await mensagem.edit(view=view, content=None,
+                    embeds=[], allowed_mentions=discord.AllowedMentions.none(), **anexos)
+            return resultado, seguro, bool(getattr(view, "_lucky_banner", None))
+        except discord.HTTPException as exc:
+            if exc.status not in (400, 413) or indice == len(tentativas) - 1:
+                raise
+            LOG.warning("Discord rejeitou layout Lucky (HTTP %s, código %s); nova tentativa compatível",
+                        exc.status, exc.code, exc_info=True)
+        finally:
+            arquivos = anexos.get("attachments", [])
+            if anexos.get("file") is not None:
+                arquivos = [anexos["file"]]
+            for arquivo in arquivos:
+                if isinstance(arquivo, discord.File):
+                    arquivo.close()
+    raise RuntimeError("Nenhuma variante do painel pôde ser publicada")
+
 
 _RESGATE_CUSTOM_ID = re.compile(r"royal_lucky:resgate:(?P<guild>[0-9]+):(?P<id>[0-9]+)")
 
@@ -1240,6 +1295,7 @@ class LuckyBlockRoyal(commands.Cog):
         self._avisos_task: asyncio.Task | None = None
         self._guilds_inicializadas: set[int] = set()
         self._guild_init_locks: dict[int, asyncio.Lock] = {}
+        self._publicacao_locks: dict[int, asyncio.Lock] = {}
         self._catalog_lock = asyncio.Lock()
         self._tarefas: set[asyncio.Task] = set()
         self._painel_views = []
@@ -3132,32 +3188,78 @@ class LuckyBlockRoyal(commands.Cog):
     async def painellucky(self, ctx: commands.Context):
         if not await self.exigir_dono(ctx):
             return
-        await self.garantir_guild(ctx.guild.id)
-        canal = await self.buscar_canal(ctx.guild, CANAL_PAINEL)
-        antigo = await self.bot.pool.fetchval("SELECT panel_message_id FROM lucky_settings WHERE guild_id=$1", ctx.guild.id)
-        if antigo:
+        async with self._publicacao_locks.setdefault(ctx.guild.id, asyncio.Lock()):
+            etapa = "consultar o canal configurado"
             try:
-                mensagem = await canal.fetch_message(antigo)
-                view = PainelLucky()
-                anexos = {}
-                try:
-                    anexos = anexo_edicao(view)
-                    extras = {} if getattr(mensagem.flags, "is_components_v2", False) else {"content": None, "embeds": []}
-                    await mensagem.edit(view=view, **extras, **anexos)
-                finally:
-                    for arquivo in anexos.get("attachments", []):
-                        if isinstance(arquivo, discord.File):
-                            arquivo.close()
-                return await ctx.send(f"✅ Painel atualizado em {canal.mention}.")
-            except discord.NotFound:
-                LOG.warning("Painel anterior excluído ou em outro canal; criando outro")
-            except (discord.HTTPException, OSError):
-                LOG.exception("Não foi possível atualizar o painel existente")
-                return await ctx.send("❌ Não consegui atualizar o painel existente. Confira as permissões e os assets; nenhum painel duplicado foi criado.")
-        view = PainelLucky()
-        msg = await enviar_layout(canal.send, view, allowed_mentions=discord.AllowedMentions.none())
-        await self.bot.pool.execute("UPDATE lucky_settings SET panel_message_id=$2 WHERE guild_id=$1", ctx.guild.id, msg.id)
-        await ctx.send(f"✅ Painel publicado em {canal.mention}.")
+                canal = await self.buscar_canal(ctx.guild, CANAL_PAINEL)
+                etapa = "verificar permissões"
+                bot_membro = ctx.guild.me or await ctx.guild.fetch_member(self.bot.user.id)
+                perms = canal.permissions_for(bot_membro)
+                faltam = [nome for flag, nome in (
+                    ("view_channel", "Ver canal"),
+                    ("send_messages", "Enviar mensagens"),
+                    ("read_message_history", "Ler histórico de mensagens"),
+                ) if not getattr(perms, flag)]
+                if faltam:
+                    return await ctx.send(
+                        f"❌ Permissões ausentes em {canal.mention}: **{', '.join(faltam)}**.")
+                etapa = "inicializar o PostgreSQL"
+                if getattr(self.bot, "pool", None) is None:
+                    return await ctx.send("❌ PostgreSQL indisponível. Confira a DATABASE_URL no Railway.")
+                await self.garantir_guild(ctx.guild.id)
+                etapa = "consultar o painel salvo no PostgreSQL"
+                antigo = await self.bot.pool.fetchval(
+                    "SELECT panel_message_id FROM lucky_settings WHERE guild_id=$1", ctx.guild.id)
+                mensagem = None
+                if antigo:
+                    etapa = "buscar a mensagem anterior"
+                    try:
+                        mensagem = await canal.fetch_message(antigo)
+                    except discord.NotFound as exc:
+                        # Só recria quando a mensagem realmente não existe.
+                        if exc.code != 10008:
+                            raise
+                        LOG.info("Painel Lucky anterior não encontrado: %s", antigo)
+                    if mensagem is not None and mensagem.author.id != self.bot.user.id:
+                        return await ctx.send(
+                            "❌ O ID salvo pertence a outra mensagem. Nenhum painel foi alterado.")
+                etapa = "editar o painel" if mensagem is not None else "publicar o painel"
+                msg, seguro, tem_banner = await publicar_painel_lucky(
+                    canal, mensagem=mensagem, com_banner=perms.attach_files)
+                if mensagem is None:
+                    etapa = "salvar o novo ID no PostgreSQL"
+                    try:
+                        await self.bot.pool.execute(
+                            "UPDATE lucky_settings SET panel_message_id=$2 WHERE guild_id=$1",
+                            ctx.guild.id, msg.id)
+                    except Exception:
+                        LOG.exception("Painel publicado (%s), mas não foi possível salvar o ID", msg.id)
+                        # Evita deixar uma mensagem sem registro e gerar outra
+                        # na próxima execução. Não apaga painéis anteriores.
+                        try:
+                            await msg.delete()
+                        except Exception:
+                            LOG.exception("Não consegui remover painel sem registro: %s", msg.id)
+                            return await ctx.send(
+                                f"⚠️ Painel publicado, mas não registrado no banco. ID: `{msg.id}`. "
+                                "Não repita o comando antes de corrigir o registro.")
+                        raise
+                detalhes = []
+                if seguro:
+                    detalhes.append("Emojis alternativos utilizados.")
+                if not tem_banner:
+                    detalhes.append("Publicado sem banner; confira o arquivo e a permissão Anexar arquivos.")
+                acao = "atualizado" if mensagem is not None else "publicado"
+                await ctx.send(f"✅ Painel {acao} em {canal.mention}."
+                               + ("\\n-# " + " ".join(detalhes) if detalhes else ""))
+            except discord.HTTPException as exc:
+                LOG.exception("Falha no !painellucky ao %s (canal=%s)", etapa, CANAL_PAINEL)
+                await ctx.send(f"❌ Não consegui {etapa}. Discord: HTTP `{exc.status}`, código `{exc.code}`. "
+                               "Confira canal, permissões e logs do Railway. Nenhuma segunda publicação foi iniciada após uma falha incerta.")
+            except Exception as exc:
+                LOG.exception("Falha no !painellucky ao %s (canal=%s)", etapa, CANAL_PAINEL)
+                await ctx.send(f"❌ Não consegui {etapa}. Tipo: `{type(exc).__name__}`. "
+                               "Consulte os logs do Railway para o traceback completo.")
 
     @commands.command(name="painelestoquelucky", aliases=["estoqueluckypainel"])
     async def painelestoquelucky(self, ctx: commands.Context):
