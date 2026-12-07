@@ -59,17 +59,17 @@ def main():
     s, h, _ = get('/assets/royal-world/cosmeticos/banners/booster.webm', {'Range': 'bytes=0-1023'})
     item('vídeo do banner aceita Range (206)', s == 206, str(s))
     item('vídeo não é recomprimido', h.get('Content-Encoding') in (None, ''), h.get('Content-Encoding') or '')
-    for path in ('/assets/royal-world/quarto/sprites.json', '/assets/royal-world/models/vila_royal_blocos.glb',
+    for path in ('/assets/royal-world/quarto/sprites.json', '/assets/royal-world/models/vila_royal_v3.glb', '/assets/royal-world/models/lucky_block.glb',
                  '/assets/royal-world/cosmeticos/icones/cgex.webp', '/assets/royal-world/vendor/three/build/three.module.min.js'):
         s, _, _ = get(path)
         item(f'arquivo {path.split("/")[-1]}', s == 200, str(s))
 
     # rotas: sem login devem negar (401/403), nunca 500
     for path, esperado in (('/api/cosmeticos', (401, 403)), ('/api/quarto', (401, 403)), ('/api/colecao/me', (401, 403)),
-                           ('/api/notificacoes', (401, 403)), ('/api/cartinhas/rascunhos', (401, 403))):
+                           ('/api/notificacoes', (401, 403)), ('/api/cartinhas/rascunhos', (401, 403)), ('/api/royal/lucky/me', (401, 403))):
         s, _, _ = get(path)
         item(f'{path} sem login nega acesso', s in esperado, str(s))
-    for path in ('/api/royal/oauth-status', '/api/quarto/abertos', '/api/arvore', '/api/jogos/memoria/ranking', '/api/conteudo?tipo=video'):
+    for path in ('/api/royal/oauth-status', '/api/quarto/abertos', '/api/arvore', '/api/jogos/memoria/ranking', '/api/jogos/quiz/ranking', '/api/jogos/brasao/ranking', '/api/conteudo?tipo=video'):
         s, _, b = get(path)
         ok = s == 200
         try:

@@ -134,7 +134,7 @@ async def main():
         check('leitor de tela recebe o aviso', 'colocado' in await page.inner_text('#rwq-live'))
         await page.keyboard.press('Delete'); await page.wait_for_timeout(150)
         check('Delete remove o item selecionado', not await S("S.q.itens.some(i => i.id === 'presentes')"))
-        mesa = page.locator('#rwq-svg .rwq-item[href$="mesa.webp"]')
+        mesa = page.locator('#rwq-svg .rwq-item[href*="/mesa.webp"]')
         await mesa.click(); await mesa.click(); await page.wait_for_timeout(100)
         await page.click('.rwq-tile[data-x="5"][data-y="2"]'); await page.wait_for_timeout(150)
         check('clicar duas vezes num móvel permite mover', await S("S.q.itens.some(i => i.id === 'mesa' && i.x === 5 && i.y === 2)"))

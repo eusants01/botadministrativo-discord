@@ -839,3 +839,18 @@ dialog::backdrop{background:rgba(5,3,8,.72);backdrop-filter:blur(8px)}
   .radio.is-open{max-width:330px;padding-right:12px}
   .toasts{bottom:84px}
 }
+
+/* Fase G: eventos editoriais */
+.rw-ev-tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}
+.rw-ev-tabs button{padding:.45rem .9rem;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,245,230,.04);color:var(--text);font:600 .8rem var(--f-text);cursor:pointer}
+.rw-ev-tabs button[aria-selected="true"]{border-color:var(--gold);background:rgba(231,191,120,.14);color:var(--gold-2)}
+.event.has-banner{grid-template-columns:96px 1fr;grid-template-rows:auto 1fr}
+.event__banner{grid-column:1/-1;width:100%;aspect-ratio:21/8;object-fit:cover;border-radius:16px;background:linear-gradient(135deg,rgba(122,28,46,.35),rgba(221,182,108,.12))}
+.event__top{margin-bottom:.35rem}
+.event__info{list-style:none;margin:0 0 .8rem;padding:0;display:grid;gap:.2rem;font-size:.86rem;color:var(--text)}
+.event__info b{color:var(--gold-2);font-weight:600}
+.chip--live{background:rgba(255,77,94,.16);border-color:rgba(255,77,94,.5);color:#ffb3bb}
+.chip--live::before{content:"";display:inline-block;width:7px;height:7px;margin-right:.35rem;border-radius:50%;background:#ff4d5e;animation:rw-pulse-dot 1.6s ease-in-out infinite}
+@keyframes rw-pulse-dot{50%{opacity:.35}}
+.event--agora{border-color:rgba(255,77,94,.35)}
+@media (max-width:640px){.event.has-banner{grid-template-columns:72px 1fr}}

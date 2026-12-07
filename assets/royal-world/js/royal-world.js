@@ -13,7 +13,34 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const root = document.documentElement;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('rw-reduce');
+
+  /* ------------------------------ preferências deste aparelho (Configurações) */
+  const PREF_PADRAO = Object.freeze({ qualidade: 'auto', animacoes: true, neve: true, modo3d: false, intro: 'sessao' });
+  const RoyalPrefs = window.RoyalPrefs = (() => {
+    const ler = () => { try { return { ...PREF_PADRAO, ...(JSON.parse(localStorage.getItem('rw:prefs') || '{}') || {}) }; } catch { return { ...PREF_PADRAO }; } };
+    let atual = ler();
+    const aplicar = () => {
+      const d = document.documentElement;
+      d.classList.toggle('rw-reduce', atual.animacoes === false);
+      let rwcNao = false; try { rwcNao = localStorage.getItem('rwc:animar') === 'nao'; } catch { /* */ }
+      d.classList.toggle('rwc-static', atual.animacoes === false || rwcNao); // respeita também a escolha feita no editor de cosméticos
+      d.classList.toggle('rw-sem-neve', atual.neve === false);
+    };
+    const salvar = () => { try { localStorage.setItem('rw:prefs', JSON.stringify(atual)); } catch { /* armazenamento indisponível */ } };
+    return {
+      padrao: PREF_PADRAO,
+      get: (k) => (k ? atual[k] : { ...atual }),
+      set(k, v) { if (!(k in PREF_PADRAO)) return; atual = { ...atual, [k]: v }; salvar(); aplicar(); dispatchEvent(new CustomEvent('rw:prefs', { detail: { ...atual, chave: k } })); },
+      reset() { atual = { ...PREF_PADRAO }; try { localStorage.removeItem('rw:prefs'); } catch { /* */ } aplicar(); dispatchEvent(new CustomEvent('rw:prefs', { detail: { ...atual, chave: '*' } })); },
+      /** qualidade pedida ao 3D: 'economico' | 'auto' | 'alta' */
+      qualidade3d() {
+        const q = atual.qualidade;
+        if (q === 'economico' || (q === 'auto' && navigator.connection?.saveData)) return 'economico';
+        return q === 'cinematografico' ? 'alta' : 'auto';
+      },
+    };
+  })();
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (n, cls = 'rw-ic') => `<svg class="${cls}" aria-hidden="true"><use href="#rw-${n}"/></svg>`;
   const session = {
@@ -36,11 +63,12 @@
     jogos: { label: 'Royal Games', icon: 'jogos', desc: 'Memória natalina', group: 'temporada' },
     colecao: { label: 'Coleção', icon: 'colecao', desc: 'Suas lembranças da temporada', group: 'familia' },
     quarto: { label: 'Meu quarto', icon: 'quarto', desc: 'Seu cantinho na vila', group: 'familia' },
+    configuracoes: { label: 'Configurações', icon: 'configuracoes', desc: 'Preferências deste aparelho', group: 'familia' },
     'royal-tv': { label: 'Royal TV', icon: 'royal-tv', desc: 'Vídeos e bastidores', group: 'memorias' },
     galeria: { label: 'Museu Royal', icon: 'galeria', desc: 'Artes e memórias da temporada', group: 'memorias' },
   };
   // Endereços antigos continuam funcionando.
-  const ALIASES = { personagens: 'membros', talentos: 'membros', 'amigo-secreto': 'cartoes', advento: 'eventos', comunidade: 'membros', familia: 'membros', 'vila-de-natal': 'mundo', vila: 'mundo', mapa: 'mundo', correio: 'cartoes', agenda: 'eventos', tv: 'royal-tv', pings: 'notificacoes', avisos: 'notificacoes', museu: 'galeria', games: 'jogos', lembrancas: 'colecao', 'meu-quarto': 'quarto' };
+  const ALIASES = { personagens: 'membros', talentos: 'membros', 'amigo-secreto': 'cartoes', advento: 'eventos', comunidade: 'membros', familia: 'membros', 'vila-de-natal': 'mundo', vila: 'mundo', mapa: 'mundo', correio: 'cartoes', agenda: 'eventos', tv: 'royal-tv', pings: 'notificacoes', avisos: 'notificacoes', museu: 'galeria', games: 'jogos', lembrancas: 'colecao', 'meu-quarto': 'quarto', config: 'configuracoes', preferencias: 'configuracoes', ajustes: 'configuracoes' };
 
   /* ---------------------------------------------------------- loader */
   const loader = (() => {
@@ -189,7 +217,7 @@
     /* ---- Vila 3D: aprimoramento progressivo (Three.js sob demanda) ---- */
     const box3d = $('#rw-3d'), host = $('#rw-3d-host'), st = $('#rw-3d-status'), note = $('#rw-3d-note');
     const toggles = $$('[data-view]');
-    let view3d = null, mounting = null, mode = local.get('rw:mundo') === '3d' ? '3d' : '2d';
+    let view3d = null, mounting = null, mode = (RoyalPrefs.get('modo3d') || local.get('rw:mundo') === '3d') ? '3d' : '2d';
     const canGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
     if (!canGL) { const b3 = toggles.find((b) => b.dataset.view === '3d'); b3.disabled = true; b3.setAttribute('aria-disabled', 'true'); note.textContent = 'Seu navegador não ativou 3D; o mapa 2D tem tudo.'; mode = '2d'; }
     function setButtons() { toggles.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === mode))); }
@@ -205,9 +233,9 @@
       st.textContent = 'Carregando a vila 3D…'; box3d.classList.add('is-loading');
       mounting = (async () => {
         try {
-          const mod = await import('/assets/royal-world/js/world3d.js?v=2026.12.07');
+          const mod = await import('/assets/royal-world/js/world3d.js?v=2026.12.12');
           const v = await mod.mountWorld(host, {
-            reduced, quality: navigator.connection?.saveData ? 'economico' : 'auto',
+            reduced, quality: RoyalPrefs.qualidade3d(),
             onSelect: (area) => selectArea(area, false),
             onProgress: (f) => { st.textContent = f == null ? 'Carregando a vila 3D…' : `Carregando a vila 3D… ${Math.round(f * 100)}%`; },
             onLost: () => { view3d = null; show2d('O 3D foi interrompido pelo navegador. Voltamos ao mapa 2D.'); },
@@ -237,6 +265,44 @@
     });
     setButtons();
     window.RoyalWorldDebug = { info: () => view3d?.info() || null, screenOf: (a) => view3d?.screenOf(a) || null };
+  })();
+
+  /* ------------------------------------------- Configurações (área) */
+  (() => {
+    const form = $('#cfg-form'); if (!form) return;
+    const st = $('#cfg-status'); const out = $('#cfg-vol-out');
+    const VOL = 'royal26:volume';
+    const lerVol = () => { try { const v = Number(JSON.parse(localStorage.getItem(VOL))); return Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : 35; } catch { return 35; } };
+    let aviso = 0;
+    function avisar(msg) { st.textContent = msg; clearTimeout(aviso); aviso = setTimeout(() => { st.textContent = ''; }, 4000); }
+    function preencher() {
+      const p = RoyalPrefs.get();
+      form.qualidade.value = p.qualidade; form.intro.value = p.intro;
+      form.animacoes.checked = p.animacoes !== false; form.neve.checked = p.neve !== false; form.modo3d.checked = !!p.modo3d;
+      const v = lerVol(); form.volume.value = String(v); out.textContent = `${v}%`;
+    }
+    const nomes = { qualidade: 'Qualidade', animacoes: 'Animações', neve: 'Neve', modo3d: 'Mundo em 3D', intro: 'Introdução' };
+    form.addEventListener('change', (e) => {
+      const el = e.target; const k = el.name; if (!k || k === 'volume') return;
+      const v = el.type === 'checkbox' ? el.checked : el.value;
+      RoyalPrefs.set(k, v);
+      if (k === 'modo3d') { try { localStorage.setItem('rw:mundo', v ? '3d' : '2d'); } catch { /* */ } }
+      const extra = k === 'qualidade' ? ' Vale na próxima vez que o 3D abrir.' : k === 'animacoes' && v ? ' Algumas animações voltam ao recarregar a página.' : '';
+      avisar(`${nomes[k]} salva neste aparelho.${extra}`);
+    });
+    form.volume.addEventListener('input', () => {
+      const v = Number(form.volume.value); out.textContent = `${v}%`;
+      try { localStorage.setItem(VOL, JSON.stringify(v)); } catch { /* */ }
+      dispatchEvent(new CustomEvent('rw:volume', { detail: { volume: v } }));
+    });
+    $('#cfg-reset').addEventListener('click', () => {
+      RoyalPrefs.reset();
+      try { localStorage.setItem(VOL, '35'); localStorage.removeItem('rw:mundo'); } catch { /* */ }
+      dispatchEvent(new CustomEvent('rw:volume', { detail: { volume: 35 } }));
+      preencher(); avisar('Padrões restaurados neste aparelho.');
+    });
+    addEventListener('rw:area', (e) => { if (e.detail.area === 'configuracoes') preencher(); });
+    preencher();
   })();
 
   /* ----------------------------------------- destaques reais da home */

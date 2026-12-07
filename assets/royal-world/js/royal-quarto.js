@@ -21,6 +21,7 @@
 
   /* --------------------------------------------------------- projeção */
   const DIR = '/assets/royal-world/quarto/';
+  const V = '2026.12.12'; // muda quando os sprites do Blender são refeitos (cache imutável)
   const HX = 48, HY = 24, WALL = 150; // meio ladrilho 48×24 px; parede ≈ 2,5 m
   let G = 6;
   const P = (x, y, z = 0) => [(x + y) * HX, (x - y) * HY - z];
@@ -77,7 +78,7 @@
   function sprite(it, cls = 'rwq-item', extra = '') {
     const s = S.spr?.[it.id]; if (!s) return '';
     const [w, h] = dims(it.id); const [cx, cy] = P(it.x + w / 2, it.y + h / 2);
-    return `<image class="${cls}" ${extra} href="${DIR}${esc(it.id)}.webp" x="${cx - s.ax}" y="${cy - s.ay}" width="${s.w}" height="${s.h}" />`;
+    return `<image class="${cls}" ${extra} href="${DIR}${esc(it.id)}.webp?v=${V}" x="${cx - s.ax}" y="${cy - s.ay}" width="${s.w}" height="${s.h}" />`;
   }
   function footprint(id, x, y, ok) {
     const [w, h] = dims(id);
@@ -163,7 +164,7 @@
       const locked = !c.disponivel;
       const hint = locked ? (c.como || 'Ainda não liberado.') : cheio ? `Limite: ${c.limite}` : `${usados}/${c.limite}`;
       return `<li><button type="button" class="rwq__pick" data-pick="${esc(c.id)}" aria-pressed="${S.pending?.id === c.id}" ${locked || cheio ? 'aria-disabled="true"' : ''} title="${esc(locked ? c.como || '' : c.nome)}">
-        <img src="${DIR}${esc(c.id)}.webp" alt="" loading="lazy"/><span>${esc(c.nome)}</span><small>${esc(hint)}</small></button></li>`;
+        <img src="${DIR}${esc(c.id)}.webp?v=${V}" alt="" loading="lazy"/><span>${esc(c.nome)}</span><small>${esc(hint)}</small></button></li>`;
     }).join('');
     const sel = S.q.itens[S.sel];
     el.sel.hidden = !sel; if (sel) el.selName.textContent = info(sel.id).nome;
@@ -283,7 +284,7 @@
   /* --------------------------------------------------------- carregar */
   const target = () => new URLSearchParams(location.search).get('quarto');
   async function sprites() {
-    if (!S.spr) S.spr = await fetch(DIR + 'sprites.json?v=2026.12.10').then((r) => r.json()).catch(() => ({}));
+    if (!S.spr) S.spr = await fetch(DIR + 'sprites.json?v=' + V).then((r) => r.json()).catch(() => ({}));
   }
   function setMode(mode) {
     S.mode = mode;

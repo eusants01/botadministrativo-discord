@@ -300,12 +300,206 @@
     finally { b.disabled = false; }
   }));
 
+  /* ------------------------------------------------ abas dos jogos */
+  $$('[data-jogo]').forEach((b) => b.addEventListener('click', () => {
+    $$('[data-jogo]').forEach((x) => { const on = x === b; x.setAttribute('aria-selected', String(on)); $('#jogo-' + x.dataset.jogo).hidden = !on; });
+    if (b.dataset.jogo === 'quiz') quiz.rank(); if (b.dataset.jogo === 'brasao') puzzle.rank();
+  }));
+  const tempoFmt = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+  function rankHTML(lista, fmt) {
+    return lista.length ? lista.map((r) => `<li><b>${esc(r.nome)}</b><span>${fmt(r)}</span></li>`).join('') : '<li class="muted">Ninguém terminou ainda. Seja a primeira pessoa!</li>';
+  }
+
+  /* --------------------------------------------------- quiz natalino */
+  const quiz = (() => {
+    const ops = $('#quiz-ops'); const q = $('#quiz-q'); const st = $('#quiz-status'); const novo = $('#quiz-novo');
+    let jogo = null;
+    async function rank() {
+      try { const d = await api('/api/jogos/quiz/ranking'); $('#quiz-rank').innerHTML = rankHTML(d.ranking || [], (r) => `${r.acertos}/${d.total} · ${tempoFmt(r.segundos)}`); }
+      catch { $('#quiz-rank').innerHTML = '<li class="muted">Placar indisponível agora.</li>'; }
+    }
+    function mostrar(p) {
+      jogo.atual = p.indice; $('#quiz-n').textContent = String(p.indice + 1); q.textContent = p.texto;
+      ops.innerHTML = p.opcoes.map((o, i) => `<button type="button" class="rw-quiz__op" data-op="${i}">${esc(o)}</button>`).join('');
+      ops.querySelector('button')?.focus({ preventScroll: true });
+    }
+    novo.addEventListener('click', async () => {
+      if (!me.viewer) { st.className = 'status err'; st.textContent = 'Entre com o Discord para jogar o quiz (as respostas ficam no servidor).'; return; }
+      novo.disabled = true; st.className = 'status'; st.textContent = '';
+      try {
+        const d = await api('/api/jogos/quiz', { method: 'POST', body: {} });
+        jogo = { id: d.id, total: d.total, acertos: 0 }; $('#quiz-total').textContent = String(d.total); $('#quiz-acertos').textContent = '0'; mostrar(d.pergunta);
+        novo.textContent = 'Recomeçar';
+      } catch (err) { st.className = 'status err'; st.textContent = err.message; }
+      finally { novo.disabled = false; }
+    });
+    ops.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-op]'); if (!b || !jogo || b.disabled) return;
+      $$('.rw-quiz__op', ops).forEach((x) => { x.disabled = true; });
+      try {
+        const r = await api(`/api/jogos/quiz/${jogo.id}/responder`, { method: 'POST', body: { indice: jogo.atual, opcao: Number(b.dataset.op) } });
+        ops.querySelector(`[data-op="${r.correta}"]`)?.classList.add('is-certa'); if (!r.certo) b.classList.add('is-errada');
+        $('#quiz-acertos').textContent = String(r.acertos);
+        st.className = 'status ' + (r.certo ? 'ok' : 'err'); st.textContent = r.certo ? 'Acertou! 🎄' : 'Não foi dessa vez.';
+        if (r.concluido) { st.className = 'status ok'; st.textContent = `Fim! ${r.acertos} de ${jogo.total} acertos em ${tempoFmt(r.tempo)}.`; jogo = null; rank(); }
+        else setTimeout(() => { if (jogo) mostrar(r.proxima); st.textContent = ''; }, 1100);
+      } catch (err) { st.className = 'status err'; st.textContent = err.message; $$('.rw-quiz__op', ops).forEach((x) => { x.disabled = false; }); }
+    });
+    return { rank };
+  })();
+
+  /* ------------------------------------------ quebra-cabeça do brasão */
+  const puzzle = (() => {
+    const board = $('#puzzle-board'); const st = $('#puzzle-status'); const novo = $('#puzzle-novo');
+    const VIZ = (i) => [i - 3, i + 3, i % 3 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1].filter((j) => j >= 0 && j < 9);
+    let jogo = null; // {id|null (treino), pecas, mov}
+    async function rank() {
+      try { const d = await api('/api/jogos/brasao/ranking'); $('#puzzle-rank').innerHTML = rankHTML(d.ranking || [], (r) => `${r.movimentos} jogadas · ${tempoFmt(r.segundos)}`); }
+      catch { $('#puzzle-rank').innerHTML = '<li class="muted">Placar indisponível agora.</li>'; }
+    }
+    function draw(feito) {
+      const vazio = jogo.pecas.indexOf(8); const pode = new Set(VIZ(vazio));
+      board.classList.toggle('is-feito', !!feito);
+      board.innerHTML = jogo.pecas.map((p, i) => p === 8
+        ? '<button type="button" class="rw-puzzle__p is-vazio" disabled aria-label="Espaço vazio"></button>'
+        : `<button type="button" class="rw-puzzle__p" data-pos="${i}" style="background-position:${(p % 3) * 50}% ${Math.floor(p / 3) * 50}%" aria-label="Peça ${p + 1}${pode.has(i) ? ', pode mover' : ''}" ${feito || !pode.has(i) ? 'disabled' : ''}></button>`).join('');
+      $('#puzzle-moves').textContent = String(jogo.mov);
+    }
+    function embaralharLocal() {
+      const e = [0, 1, 2, 3, 4, 5, 6, 7, 8]; let v = 8, ant = -1;
+      for (let k = 0; k < 80; k++) { const o = VIZ(v).filter((j) => j !== ant); const n = o[Math.floor(Math.random() * o.length)]; [e[v], e[n]] = [e[n], e[v]]; ant = v; v = n; }
+      return e;
+    }
+    novo.addEventListener('click', async () => {
+      novo.disabled = true; st.className = 'status'; st.textContent = '';
+      try {
+        if (me.viewer) { const d = await api('/api/jogos/brasao', { method: 'POST', body: {} }); jogo = { id: d.id, pecas: d.pecas, mov: 0 }; $('#puzzle-mode').textContent = 'Partida registrada'; }
+        else { jogo = { id: null, pecas: embaralharLocal(), mov: 0 }; $('#puzzle-mode').textContent = 'Modo treino (sem placar)'; }
+        draw(false); board.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
+      } catch (err) { st.className = 'status err'; st.textContent = err.message; }
+      finally { novo.disabled = false; }
+    });
+    board.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-pos]'); if (!b || !jogo || b.disabled) return;
+      const pos = Number(b.dataset.pos);
+      try {
+        let done = false, tempo = null;
+        if (jogo.id) {
+          $$('button', board).forEach((x) => { x.disabled = true; });
+          const r = await api(`/api/jogos/brasao/${jogo.id}/mover`, { method: 'POST', body: { posicao: pos } });
+          jogo.pecas = r.pecas; jogo.mov = r.movimentos; done = r.concluido; tempo = r.tempo;
+        } else {
+          const v = jogo.pecas.indexOf(8); if (!VIZ(v).includes(pos)) return;
+          [jogo.pecas[v], jogo.pecas[pos]] = [jogo.pecas[pos], jogo.pecas[v]]; jogo.mov += 1; done = jogo.pecas.every((p, i) => p === i);
+        }
+        draw(done);
+        if (done) { st.className = 'status ok'; st.textContent = `Brasão montado em ${jogo.mov} ${jogo.mov === 1 ? 'jogada' : 'jogadas'}${tempo ? ' e ' + tempoFmt(tempo) : ''}! ✨`; if (jogo.id) rank(); jogo = { ...jogo, id: null }; }
+        const prox = board.querySelector('button:not(:disabled)'); if (!done && document.activeElement === document.body) prox?.focus({ preventScroll: true });
+      } catch (err) { st.className = 'status err'; st.textContent = err.message; draw(false); }
+    });
+    $('#puzzle-mode').textContent = '—';
+    return { rank };
+  })();
+  onArea('jogos', () => { if (!$('#jogo-quiz').hidden) quiz.rank(); if (!$('#jogo-brasao').hidden) puzzle.rank(); });
+
+  /* --------------------------------------- publicar evento (equipe) */
+  $('#ev-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.currentTarget; const b = $('button', f); const st = $('.status', f); b.disabled = true;
+    const br = (v) => (v ? `${v}:00-03:00` : null); // horário de Brasília (sem horário de verão desde 2019)
+    try {
+      let image_id;
+      const file = f.banner.files?.[0];
+      if (file) {
+        if (file.size > 4_000_000) throw new Error('Imagem muito grande (máximo 4 MB).');
+        alertStatus(st, 'Enviando o banner…', true);
+        const res = await fetch('/api/kingdom/media?kind=event', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': file.type }, body: file });
+        const d = await res.json().catch(() => ({})); if (!res.ok) throw new Error(d.detail || 'Não foi possível enviar o banner.');
+        image_id = d.id;
+      }
+      await api('/api/kingdom/admin/event', { method: 'POST', body: { title: f.title.value.trim(), description: f.description.value.trim(), starts_at: br(f.starts_at.value),
+        ends_at: br(f.ends_at.value), requisitos: f.requisitos.value.trim(), premiacao: f.premiacao.value.trim(), ...(image_id ? { image_id } : {}) } });
+      alertStatus(st, 'Evento publicado!', true); f.reset(); dispatchEvent(new CustomEvent('rw:events-refresh'));
+    } catch (err) { alertStatus(st, err.message); }
+    finally { b.disabled = false; }
+  });
+
+  /* ------------------------------------- Câmara dos Tesouros 3D (Lucky) */
+  (() => {
+    const host = $('#lucky3d-host'); const on = $('#lucky3d-on'); const ab = $('#lucky3d-abrir'); const rs = $('#lucky3d-reset'); const st = $('#lucky3d-status');
+    if (!host || !on) return;
+    let view = null, loading = false;
+    const gl = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
+    if (!gl) { on.disabled = true; st.textContent = 'Seu navegador não ativou 3D; a imagem mostra a câmara.'; return; }
+    const off = () => { view?.dispose(); view = null; ab.disabled = true; rs.hidden = true; on.hidden = false; };
+    on.addEventListener('click', async () => {
+      if (view || loading) return; loading = true; on.disabled = true; st.className = 'status'; st.textContent = 'Carregando a câmara…';
+      try {
+        const mod = await import('/assets/royal-world/js/lucky3d.js?v=2026.12.12');
+        view = await mod.mountLucky(host, {
+          quality: window.RoyalPrefs?.qualidade3d?.() || 'auto',
+          onError: () => { off(); st.className = 'status err'; st.textContent = 'O 3D foi interrompido pelo navegador. A imagem continua aqui.'; },
+          onOpenEnd: () => { ab.disabled = false; st.textContent = 'Fim da demonstração.'; },
+        });
+        on.hidden = true; ab.disabled = false; rs.hidden = false; st.textContent = '';
+      } catch { st.className = 'status err'; st.textContent = 'Não foi possível carregar o 3D agora. A imagem continua aqui.'; }
+      finally { loading = false; on.disabled = false; }
+    });
+    ab.addEventListener('click', () => { if (view?.abrir()) { ab.disabled = true; st.className = 'status'; st.textContent = 'Demonstração da abertura (ilustrativa).'; } });
+    rs.addEventListener('click', () => view?.reset());
+    addEventListener('rw:area', (e) => { if (e.detail.area !== 'lucky' && view) off(); }); // sair da área libera a GPU
+    window.RoyalLucky3D = { info: () => view?.info() || null };
+  })();
+
+  /* ------------------------------------------ Minha sorte (presentes) */
+  const presentes = (() => {
+    const app = $('#lp-app'); if (!app) return null;
+    let filtro = 'pendentes', pagina = 0, carregando = false;
+    const lista = $('#lp-list'); const mais = $('#lp-mais'); const st = $('#lp-status');
+    const norm = (r) => String(r || '').toLowerCase();
+    const quando = (iso) => { try { return new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: 'short', year: 'numeric' }); } catch { return ''; } };
+    const item = (p) => `<li class="rw-presente">
+        <span class="rw-presente__rar" data-r="${esc(norm(p.rarity))}">${esc(p.rarity === 'unknown' ? 'Prêmio' : p.rarity)}</span>
+        <div><b>${esc(p.reward)}</b><small>${esc(p.protocol)} · ${esc(quando(p.created_at))} · ${esc(p.status)}</small></div>
+        <div class="rw-presente__acoes">
+          ${p.claimable && !p.ticket_url ? `<button type="button" class="btn btn--gold btn--sm" data-lp-pedir="${esc(p.id)}">Pedir entrega</button>` : ''}
+          ${p.ticket_url ? `<a class="btn btn--ghost btn--sm" href="${esc(p.ticket_url)}" target="_blank" rel="noopener"><svg><use href="#i-discord"/></svg><span>Abrir ticket</span></a>` : ''}
+        </div></li>`;
+    async function load(reset = true) {
+      if (carregando) return; carregando = true;
+      if (reset) { pagina = 0; lista.innerHTML = '<li class="muted">Carregando…</li>'; }
+      try {
+        const d = await api(`/api/royal/lucky/me?filtro=${encodeURIComponent(filtro)}&pagina=${pagina}`);
+        const html = (d.items || []).map(item).join('');
+        if (reset) lista.innerHTML = html || '<li class="muted">Nada por aqui neste filtro.</li>'; else lista.insertAdjacentHTML('beforeend', html);
+        mais.hidden = !d.has_more; st.textContent = '';
+      } catch (err) {
+        if (reset) lista.innerHTML = ''; st.className = 'status err';
+        st.textContent = err.status === 401 ? 'Entre com o Discord para ver seus presentes.' : err.message;
+      } finally { carregando = false; }
+    }
+    $$('[data-lp-filtro]').forEach((b) => b.addEventListener('click', () => { filtro = b.dataset.lpFiltro; $$('[data-lp-filtro]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); load(); }));
+    mais.addEventListener('click', () => { pagina += 1; load(false); });
+    lista.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-lp-pedir]'); if (!b) return;
+      b.disabled = true; st.className = 'status'; st.textContent = 'Pedindo a entrega…';
+      try {
+        const r = await api(`/api/royal/lucky/claim/${encodeURIComponent(b.dataset.lpPedir)}`, { method: 'POST', body: {} });
+        await load(); // recarrega a lista antes da mensagem, para ela não ser apagada
+        st.className = 'status ' + (r.ok ? 'ok' : ''); st.textContent = r.message || (r.ok ? 'Pedido enviado.' : 'Pedido registrado.');
+        if (r.ticket_url) st.insertAdjacentHTML('beforeend', ` <a href="${esc(r.ticket_url)}" target="_blank" rel="noopener">Abrir o ticket</a>`);
+      } catch (err) { st.className = 'status err'; st.textContent = err.message; b.disabled = false; }
+    });
+    return { load, show(on) { app.hidden = !on; $('#lp-guest').hidden = on; if (on && area() === 'lucky') load(); } };
+  })();
+  onArea('lucky', () => { if (me.viewer) presentes?.load(); });
+
   /* ------------------------------------------------- sessão do visitante */
   addEventListener('rw:viewer', async (e) => {
     me.viewer = e.detail.viewer || null;
     if (me.viewer) { try { me.equipe = !!(await api('/api/portal/eu')).equipe; } catch { me.equipe = false; } }
     $$('[data-staff-form]').forEach((d) => { d.hidden = !me.equipe; });
     tree?.renderSel(); game?.refreshMode(); if (area() === 'colecao') collection?.load();
+    presentes?.show(!!me.viewer);
     if (area() === 'royal-tv') tv?.load(); if (area() === 'galeria') museum?.load(); if (area() === 'arvore') tree?.load();
   });
   // A área aberta no carregamento também recebe seus dados

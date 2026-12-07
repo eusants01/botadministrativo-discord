@@ -11,7 +11,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const IMG = '/assets/royal26/img/';
   const INVITE = 'https://discord.gg/EfRaFAXgHb';
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('rw-reduce');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const initials = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map((s) => s[0] || '').join('').toUpperCase() || '?';
@@ -87,8 +87,12 @@
       const z = Math.random();
       return { x: Math.random() * w, y: any ? Math.random() * h : -10 * dpr, z, r: (0.6 + z * 2.4) * dpr, vy: (0.25 + z * 0.9) * dpr, sw: Math.random() * Math.PI * 2, ss: 0.004 + Math.random() * 0.012, a: 0.35 + z * 0.55 };
     }
+    const semNeve = () => document.documentElement.classList.contains('rw-sem-neve');
+    let parada = false;
+    addEventListener('rw:prefs', () => { if (!semNeve() && parada) { parada = false; requestAnimationFrame(frame); } });
     function frame() {
       if (!running) return;
+      if (semNeve()) { ctx.clearRect(0, 0, w, h); parada = true; return; } // Configurações: neve desligada
       wind += (targetWind - wind) * 0.02;
       ctx.clearRect(0, 0, w, h);
       for (const f of flakes) {
@@ -1090,36 +1094,67 @@
   })();
 
   /* ------------------------------------------------------------ agenda */
+  // Fase G: eventos editoriais — em andamento, próximos e encerrados, com banner,
+  // requisitos e premiação autorizada (tudo vindo da equipe; nada inventado).
+  let evFiltro = 'todos'; let evCache = null;
+  const evStatus = (ev, now) => {
+    const ini = new Date(ev.starts_at).getTime(); const fim = ev.ends_at ? new Date(ev.ends_at).getTime() : ini + 3 * 3600e3;
+    return now < ini ? 'proximos' : now <= fim ? 'agora' : 'encerrados';
+  };
+  function renderEvents() {
+    const box = $('#events-list'); const d = evCache; if (!box || !d) return;
+    const joined = new Set(d.joined || []); const now = d.agora ? new Date(d.agora).getTime() : Date.now();
+    const ordem = { agora: 0, proximos: 1, encerrados: 2 };
+    const evs = (d.events || []).map((ev) => ({ ...ev, st: evStatus(ev, now) }))
+      .filter((ev) => evFiltro === 'todos' || ev.st === evFiltro)
+      .sort((a, b) => ordem[a.st] - ordem[b.st] || (a.st === 'encerrados' ? new Date(b.starts_at) - new Date(a.starts_at) : new Date(a.starts_at) - new Date(b.starts_at)))
+      .slice(0, evFiltro === 'todos' ? 8 : 20);
+    if (!evs.length) {
+      const msg = { todos: ['Nenhum evento publicado', 'Quando a equipe publicar um evento, ele aparece aqui com data, horário e confirmação de presença.'],
+        agora: ['Nada acontecendo agora', 'Nenhum evento em andamento neste momento.'], proximos: ['Sem eventos marcados', 'A equipe ainda não publicou o próximo evento.'],
+        encerrados: ['Nenhum evento encerrado', 'Os eventos que já aconteceram aparecem aqui.'] }[evFiltro];
+      box.innerHTML = `<article class="event event--empty" data-reveal><div><h3>${msg[0]}</h3><p>${msg[1]}</p><div class="event__foot"><a class="btn btn--ghost btn--sm" href="${INVITE}" target="_blank" rel="noopener"><svg><use href="#i-discord"/></svg><span>Avisos no Discord</span></a></div></div></article>`;
+      reveal(box); return;
+    }
+    const chip = { agora: '<span class="chip chip--live">Em andamento</span>', proximos: '<span class="chip">Próximo</span>', encerrados: '<span class="chip">Encerrado</span>' };
+    box.innerHTML = evs.map((ev) => {
+      const dt = new Date(ev.starts_at); const past = ev.st === 'encerrados';
+      const day = dt.toLocaleDateString('pt-BR', { ...tz, day: '2-digit' }); const mon = MONTHS[Number(dt.toLocaleDateString('en', { ...tz, month: 'numeric' })) - 1];
+      const hour = dt.toLocaleTimeString('pt-BR', { ...tz, hour: '2-digit', minute: '2-digit' });
+      const fim = ev.ends_at ? new Date(ev.ends_at).toLocaleString('pt-BR', { ...tz, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+      const faces = (ev.attendee_list || []).slice(0, 6).map((p) => `<img src="${esc(p.avatar)}" alt="${esc(p.nome)}" title="${esc(p.nome)}" loading="lazy" referrerpolicy="no-referrer"/>`).join('');
+      const on = joined.has(ev.id);
+      const banner = ev.image_id ? `<img class="event__banner" src="/api/kingdom/media/${encodeURIComponent(ev.image_id)}" alt="" loading="lazy" decoding="async"/>` : '';
+      const extras = [ev.requisitos ? `<li><b>Requisitos:</b> ${esc(ev.requisitos)}</li>` : '', ev.premiacao ? `<li><b>Premiação:</b> ${esc(ev.premiacao)}</li>` : '', fim ? `<li><b>Até:</b> ${esc(fim)}</li>` : ''].join('');
+      return `<article class="event event--${ev.st}${past ? ' is-past' : ''}${banner ? ' has-banner' : ''}" data-reveal>
+        ${banner}
+        <div class="event__date"><b>${day}</b><span>${mon}</span><small>${hour}</small></div>
+        <div><div class="event__top">${chip[ev.st]}</div><h3>${esc(ev.title)}</h3><p>${esc(ev.description || '')}</p>
+          ${extras ? `<ul class="event__info">${extras}</ul>` : ''}
+          <div class="event__foot"><div class="faces">${faces}<span>${ev.attendees || 0} ${ev.attendees === 1 ? 'confirmado' : 'confirmados'}</span></div>
+          ${past ? '' : `<button class="btn ${on ? 'btn--ghost' : 'btn--gold'} btn--sm" data-rsvp="${ev.id}" data-on="${on ? 1 : 0}"><svg><use href="#i-${on ? 'check' : 'calendar'}"/></svg><span>${on ? 'Presença confirmada' : 'Vou participar'}</span></button>`}</div>
+        </div></article>`;
+    }).join('');
+    // banner que não carrega some, em vez de deixar um quadro vazio
+    $$('.event__banner', box).forEach((img) => img.addEventListener('error', () => { img.closest('.event')?.classList.remove('has-banner'); img.remove(); }, { once: true }));
+    reveal(box);
+  }
   async function loadEvents() {
     const box = $('#events-list');
     try {
-      const d = await api('/api/kingdom/events');
-      const joined = new Set(d.joined || []); const now = Date.now();
-      const evs = (d.events || []).slice().sort((a, b) => {
-        const pa = new Date(a.starts_at) < now, pb = new Date(b.starts_at) < now;
-        return pa !== pb ? (pa ? 1 : -1) : (pa ? new Date(b.starts_at) - new Date(a.starts_at) : new Date(a.starts_at) - new Date(b.starts_at));
-      }).slice(0, 6);
-      dispatchEvent(new CustomEvent('rw:data', { detail: { kind: 'events', data: d.events || [] } }));
-      if (!evs.length) { box.innerHTML = `<article class="event event--empty" data-reveal><div><h3>Nenhum evento publicado</h3><p>Quando a equipe publicar um evento, ele aparece aqui com data, horário e confirmação de presença.</p><div class="event__foot"><a class="btn btn--ghost btn--sm" href="${INVITE}" target="_blank" rel="noopener"><svg><use href="#i-discord"/></svg><span>Avisos no Discord</span></a></div></div></article>`; reveal(box); return; }
-      box.innerHTML = evs.map((ev) => {
-        const dt = new Date(ev.starts_at); const past = dt < now;
-        const day = dt.toLocaleDateString('pt-BR', { ...tz, day: '2-digit' }); const mon = MONTHS[Number(dt.toLocaleDateString('en', { ...tz, month: 'numeric' })) - 1];
-        const hour = dt.toLocaleTimeString('pt-BR', { ...tz, hour: '2-digit', minute: '2-digit' });
-        const faces = (ev.attendee_list || []).slice(0, 6).map((p) => `<img src="${esc(p.avatar)}" alt="${esc(p.nome)}" title="${esc(p.nome)}" loading="lazy" referrerpolicy="no-referrer"/>`).join('');
-        const on = joined.has(ev.id);
-        return `<article class="event${past ? ' is-past' : ''}" data-reveal>
-          <div class="event__date"><b>${day}</b><span>${mon}</span><small>${hour}</small></div>
-          <div><h3>${esc(ev.title)}</h3><p>${esc(ev.description || '')}</p>
-            <div class="event__foot"><div class="faces">${faces}<span>${ev.attendees || 0} ${ev.attendees === 1 ? 'confirmado' : 'confirmados'}</span></div>
-            ${past ? '<span class="chip">Encerrado</span>' : `<button class="btn ${on ? 'btn--ghost' : 'btn--gold'} btn--sm" data-rsvp="${ev.id}" data-on="${on ? 1 : 0}"><svg><use href="#i-${on ? 'check' : 'calendar'}"/></svg><span>${on ? 'Presença confirmada' : 'Vou participar'}</span></button>`}</div>
-          </div></article>`;
-      }).join('');
+      evCache = await api('/api/kingdom/events');
+      dispatchEvent(new CustomEvent('rw:data', { detail: { kind: 'events', data: evCache.events || [] } }));
+      renderEvents();
     } catch {
       dispatchEvent(new CustomEvent('rw:data', { detail: { kind: 'events', data: false } }));
       box.innerHTML = `<article class="event event--empty" data-reveal><div><h3>Eventos indisponíveis agora</h3><p>Não foi possível consultar os eventos publicados. Tente novamente em instantes ou veja os avisos no Discord.</p><div class="event__foot"><a class="btn btn--ghost btn--sm" href="${INVITE}" target="_blank" rel="noopener"><svg><use href="#i-discord"/></svg><span>Avisos no Discord</span></a></div></div></article>`;
+      reveal(box);
     }
-    reveal(box);
   }
+  $$('[data-ev-filtro]').forEach((b) => b.addEventListener('click', () => {
+    evFiltro = b.dataset.evFiltro; $$('[data-ev-filtro]').forEach((x) => x.setAttribute('aria-selected', String(x === b))); renderEvents();
+  }));
+  addEventListener('rw:events-refresh', () => loadEvents());
   $('#events-list')?.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-rsvp]'); if (!b) return;
     if (!state.viewer) { toast('Entre com o Discord para confirmar presença.', 'err'); return; }
@@ -1449,6 +1484,8 @@
   $('#radio-toggle').addEventListener('click', toggle);
   $('#sound-toggle').addEventListener('click', toggle);
   vol.addEventListener('input', () => { volume = Number(vol.value); store.set('volume', volume); if (!bgm.paused) bgm.volume = volume / 100; });
+  // volume mudado na área Configurações
+  addEventListener('rw:volume', (e) => { volume = clamp(Number(e.detail?.volume) || 0, 0, 100); vol.value = String(volume); if (!bgm.paused) bgm.volume = volume / 100; });
   bgm.addEventListener('play', syncRadio); bgm.addEventListener('pause', syncRadio);
   // quem já deixou a música ligada ouve de novo no primeiro toque na página
   if (wantMusic) {

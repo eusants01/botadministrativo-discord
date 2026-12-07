@@ -62,6 +62,10 @@ CREATE TABLE IF NOT EXISTS royal_events (
  starts_at TIMESTAMPTZ NOT NULL, image_id BIGINT, created_by BIGINT NOT NULL,
  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Fase G: eventos editoriais (término, requisitos e premiação autorizada)
+ALTER TABLE royal_events ADD COLUMN IF NOT EXISTS ends_at TIMESTAMPTZ;
+ALTER TABLE royal_events ADD COLUMN IF NOT EXISTS requisitos VARCHAR(300) NOT NULL DEFAULT '';
+ALTER TABLE royal_events ADD COLUMN IF NOT EXISTS premiacao VARCHAR(200) NOT NULL DEFAULT '';
 CREATE TABLE IF NOT EXISTS royal_rsvps (
  event_id BIGINT NOT NULL REFERENCES royal_events(id) ON DELETE CASCADE,
  user_id BIGINT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -374,7 +378,9 @@ def install(app, *, get_pool, authenticated, guild, member_data, insignias, staf
                 member=g.get_member(record['user_id'])
                 if member:arr.append({'id':str(member.id),'nome':member.display_name,'avatar':str(member.display_avatar.replace(size=64).url)})
         return {'events':[{'id':r['id'],'title':r['title'],'description':r['description'],'starts_at':iso(r['starts_at']),
+              'ends_at':iso(r.get('ends_at')),'requisitos':r.get('requisitos') or '','premiacao':r.get('premiacao') or '',
               'image_id':r['image_id'],'attendees':r['attendees'],'attendee_list':names_by_event.get(r['id'],[])} for r in rows],
+                'agora':datetime.now(timezone.utc).isoformat(),
                 'joined':[r['event_id'] for r in await p.fetch('SELECT event_id FROM royal_rsvps WHERE user_id=$1',me.id)] if me else []}
 
     @app.post('/api/kingdom/events/{event_id}/rsvp')
@@ -512,15 +518,23 @@ def install(app, *, get_pool, authenticated, guild, member_data, insignias, staf
         try: dt=datetime.fromisoformat(d.get('starts_at','').replace('Z','+00:00'))
         except (ValueError,AttributeError): raise HTTPException(422,'Data do evento inválida.')
         if dt.tzinfo is None:raise HTTPException(422,'Informe data com fuso horário.')
+        fim=None
+        if d.get('ends_at'):
+            try: fim=datetime.fromisoformat(str(d.get('ends_at')).replace('Z','+00:00'))
+            except ValueError: raise HTTPException(422,'Data de término inválida.')
+            if fim.tzinfo is None or fim<=dt: raise HTTPException(422,'O término precisa ser depois do início e ter fuso horário.')
+        requisitos=clean(d,'requisitos',300); premiacao=clean(d,'premiacao',200)
         image_id=d.get('image_id')
         if image_id is not None and (not isinstance(image_id,int) or not await p.fetchval(
              "SELECT 1 FROM royal_media WHERE id=$1 AND owner_id=$2 AND kind='event'",image_id,m.id)):
             raise HTTPException(422,'Imagem do evento não autorizada.')
         eid=d.get('id')
         if eid:
-            await p.execute('UPDATE royal_events SET title=$1,description=$2,starts_at=$3,image_id=COALESCE($5,image_id) WHERE id=$4',title,desc,dt,int(eid),image_id)
+            await p.execute('UPDATE royal_events SET title=$1,description=$2,starts_at=$3,image_id=COALESCE($5,image_id),ends_at=$6,requisitos=$7,premiacao=$8 WHERE id=$4',
+                             title,desc,dt,int(eid),image_id,fim,requisitos,premiacao)
         else:
-            eid=await p.fetchval('INSERT INTO royal_events(title,description,starts_at,created_by,image_id) VALUES($1,$2,$3,$4,$5) RETURNING id',title,desc,dt,m.id,image_id)
+            eid=await p.fetchval('INSERT INTO royal_events(title,description,starts_at,created_by,image_id,ends_at,requisitos,premiacao) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id',
+                                 title,desc,dt,m.id,image_id,fim,requisitos,premiacao)
         await audit(p,m,'evento',str(eid))
         return {'ok':True,'id':eid}
 

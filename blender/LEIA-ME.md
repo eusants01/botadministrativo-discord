@@ -1,96 +1,90 @@
-# Blender: Vila Royal
+# Blender: modelos do Royal Christmas World
 
-## Vila v2 em blocos, animada (a versão usada no site)
+Tudo foi gerado por script no Blender 5.3. Para refazer um modelo, abra o Blender, rode o script em **Scripting → Abrir → Executar** (ou `blender -b -P scripts/<arquivo>.py`) e exporte o GLB.
+
+Estilo: peças em bloco com chanfro, sombreamento plano e texturas próprias, no espírito de jogos de construção por blocos. Não há logotipos, personagens ou texturas de terceiros.
+
+## Base comum
 
 | Arquivo | O que é |
 |---|---|
-| `scripts/vila_royal_blocos.py` | Gera a vila v2 com a mesma planta e proporção da v1, em peças de bloco com chanfro, cores de plástico liso e sombreamento plano. O visual lembra jogos de construção por blocos, sem logotipos, personagens ou texturas de terceiros. |
-| `scenes/vila_royal_blocos.blend` | A cena editável. |
-| `renders/blocos_geral.webp`, `renders/blocos_mansao.webp` | Prévias renderizadas. |
+| `scripts/blocos_lib.py` | Biblioteca de peças usada por todos os modelos (classe `Peca`). |
+| `../ferramentas/texturas_blocos.py` | Gera as 11 texturas de 256 px que repetem sem emenda (ruído espectral periódico): tijolo, tijolo creme, madeira clara e escura, telhas vinho, verde e azul, ardósia, pedra, calçada e neve. Salva em `textures/blocos/` da pasta de trabalho do Blender. |
 
-**Animações:** 27 clipes de 10 s, a 24 qps, tocados em loop pelo Three.js:
-- estrela da árvore girando;
-- Lucky Block dourado flutuando;
-- fumaça das 3 chaminés;
-- trenó com rena dando a volta na praça;
-- antena do estúdio;
-- 12 luzes da praça piscando;
+**Como a `Peca` funciona**
+- Formas: `box`, `wedge`, `prism`, `cyl`, `ball`, `roof` e `text`.
+- Detalhes prontos: `janela`, `porta`, `varal` de luzes, `pingentes` de gelo, `chamine`, `lanterna`, `cerca`, `presente` e `objeto`.
+- Chanfro só em peças com 14 cm ou mais na menor medida. Peças finas ficam retas, para não gastar triângulos.
+- UV em projeção de caixa medida em metros, então as texturas não esticam.
+- Os textos usam a primeira fonte disponível da lista `FONTES` (Georgia Bold, Arial Black, Arial Bold, DejaVu Serif Bold).
+
+## Vila v3 (a usada no site)
+
+| Arquivo | O que é |
+|---|---|
+| `scripts/vila_royal_v3.py` | A vila inteira, com a mesma planta das versões anteriores. Todos os objetos clicáveis mantêm o nome `rw_<área>` usado pelo Three.js. |
+| `scenes/vila_royal_v3.blend` | Cena editável. |
+| `renders/v3_*.webp` | Prévias: geral, mansão, praça, câmara, casas, conselho, correio, estúdio e museu. |
+| `referencias/conceito-vila-forgegui.webp` | Arte conceitual gerada no ForgeGUI. Serviu só de referência de clima e cor. |
+
+**O que ganhou detalhe:** fachadas texturizadas, molduras e peitoris nas janelas, varais de luzes, pingentes de gelo, telhados com beiral, lanternas, cercas, presentes e montes de neve.
+
+**Animações** (Three.js toca em loop):
+- estrela da árvore;
+- Lucky Block flutuando;
+- fumaça das chaminés;
+- trenó;
+- parabólica do estúdio;
+- 16 luzes da praça;
 - bandeira do conselho;
-- boneco de neve acenando.
+- braço do boneco de neve;
+- chama das lanternas tremulando.
 
-**Números:** cerca de 28 mil triângulos. O GLB tem 2,6 MB no original e **466 KB** no site, com `EXT_meshopt_compression`, WebP e instâncias. O decodificador meshopt do Three.js (25 KB) também é carregado só quando o 3D é ativado.
+**Números:**
+- cerca de 50 mil triângulos e 172 chamadas de desenho;
+- **907 KB** no site (`assets/royal-world/models/vila_royal_v3.glb`).
 
-Para otimizar o GLB:
+O teste de interface da Fase C aceita até 60 mil triângulos e 250 chamadas. Antes eram 50 mil, e o limite subiu por causa do detalhe novo.
 
-```bash
-npx @gltf-transform/cli@4 optimize vila_royal_blocos.glb vila_royal_blocos_opt.glb \
-  --compress meshopt --texture-compress webp --texture-size 768 \
-  --simplify false --instance true --join false --flatten false
-```
-
-## Itens do “Meu quarto Royal” (Fase E)
+## Lucky Block e Câmara dos Tesouros
 
 | Arquivo | O que é |
 |---|---|
-| `scripts/quarto_itens.py` | Modela 19 itens no mesmo estilo em blocos da vila v2 e renderiza cada um como sprite isométrico com fundo transparente. Testado no Blender 5.3. |
-| `scenes/quarto_itens.blend` | A cena editável, com uma coleção por item. |
-| `renders/quarto_itens.webp` | Folha de contato com todos os sprites. |
+| `scripts/lucky_block.py` | Diorama da câmara (`lb_camara`) com o bloco (`lb_bloco`): corpo, tampa, clarão translúcido, 28 confetes, faíscas e chamas. |
+| `scenes/lucky_block.blend` | Cena editável. |
+| `renders/lucky_{parado,abrindo,frente}.webp` | Prévias. |
+| `referencias/conceito-lucky-forgegui.webp` | Arte conceitual do ForgeGUI (só referência). |
 
-Os itens são: cama, sofá, lareira, tapete, poltrona, mesa, estante, abajur, árvore, presentes, boneco de neve, três troféus (taça da árvore, troféu da memória, troféu do correio) e os cinco estandartes de cargo (`estandarte-cgex`, `-afex`, `-judiciario`, `-influenciador`, `-booster`).
+**Animações:** a linha do tempo tem dois trechos, que o site separa com `AnimationUtils.subclip`:
+- quadros 0–119: **parado**, em loop;
+- quadros 120–239: **abrir**, tocado uma vez.
 
-**Projeção (precisa bater com `assets/royal-world/js/royal-quarto.js`):**
+A abertura no site é só **demonstração visual**. Não sorteia nada, não abre bloco nenhum e não mexe nas Lucky Blocks reais.
 
-- 1 ladrilho = 1 m, e o centro da “pegada” do item fica na origem.
-- A câmera é ortográfica, com rotação (60°, 0°, 45°), `ortho_scale` 7,54 e 512×512 px. Assim, um ladrilho vira um losango de 96×48 px e a origem cai no centro da imagem.
-- No site, +x vai para a direita e para baixo; +y vai para a direita e para cima. As paredes do fundo ficam em x = 0 e y = 6.
-- Itens de 2 ladrilhos (cama, sofá, lareira) ocupam 2 em x e 1 em y, com o encosto virado para a parede do fundo.
+**Números:** cerca de 14,8 mil triângulos, 52 chamadas de desenho e **264 KB** (`assets/royal-world/models/lucky_block.glb`).
 
-**Como regenerar:**
-
-1. Rode `quarto_itens.py` no Blender. Ele grava `<RCW3D_BASE>/quarto/sprites/<id>.png`.
-2. Corte e converta para o site. O script abaixo recorta cada PNG, converte para WebP e grava a âncora (a posição da origem dentro do recorte) em `sprites.json`:
-
-```python
-from PIL import Image; from pathlib import Path; import json
-src, out, man = Path('quarto/sprites'), Path('assets/royal-world/quarto'), {}
-for f in sorted(src.glob('*.png')):
-    im = Image.open(f).convert('RGBA'); l, t, r, b = im.getbbox()
-    l, t, r, b = max(0, l-2), max(0, t-2), min(512, r+2), min(512, b+2)
-    im.crop((l, t, r, b)).save(out / f'{f.stem}.webp', 'WEBP', quality=90, method=6)
-    man[f.stem] = {'w': r-l, 'h': b-t, 'ax': 256-l, 'ay': 256-t}
-(out / 'sprites.json').write_text(json.dumps(man))
-```
-
-3. Troque o `?v=` de `sprites.json` em `royal-quarto.js`.
-
-**Estandartes com o emblema oficial (Fase F):** os estandartes da Corregedoria, do Judiciário, do Influenciador e do Booster aplicam no tecido o ícone oficial do cargo. O script procura os PNG em `RCW3D_ARTE`; sem essa variável, usa `~/OneDrive/Desktop/sitesmodels`. O de Afiliados continua só com as cores.
-
-## Vila v1 (histórico da Fase C)
-
+## Itens do “Meu quarto Royal”
 
 | Arquivo | O que é |
 |---|---|
-| `scripts/vila_royal.py` | Gera a cena inteira: construções, árvore, pinheiros instanciados, postes, caminhos, câmeras de prévia e luz. Também salva o `.blend` e exporta o GLB. Testado no Blender 5.3. |
-| `scenes/vila_royal.blend` | A cena editável. As texturas oficiais ficam na pasta `textures` ao lado da pasta de trabalho. |
-| `renders/vila_geral.webp`, `renders/vila_mansao.webp` | Prévias renderizadas no EEVEE. |
+| `scripts/quarto_itens_v2.py` | Os 19 itens refeitos com mais detalhe, na mesma câmera isométrica 2:1 da versão anterior. Assim, as posições e as âncoras do quarto continuam valendo. |
+| `scenes/quarto_itens_v2.blend` | Cena editável, com uma coleção por item. |
+| `renders/quarto_itens_v2.webp` | Folha de contato. |
+| `scripts/quarto_itens.py` | A versão da Fase E, guardada como referência. |
 
-## Como regenerar
+Os estandartes dos 5 cargos levam o emblema real de cada cargo (de `ferramentas/arte-cargos/`). Os sprites ficam em `assets/royal-world/quarto/`, com `sprites.json` (âncoras `ax`/`ay`). Ao todo, pesam 46 KB.
 
-1. Abra o Blender e defina a variável de ambiente `RCW3D_BASE` com a pasta de trabalho. Sem ela, o script usa `C:\Users\danin\Documents\RoyalChristmasWorld3D`.
-2. Coloque `textures/crest-natal.png` e `textures/bruna-card.png` nessa pasta. São as artes oficiais do projeto.
-3. Em Scripting, abra `vila_royal.py` e clique em Run. O script cria `scenes/vila_royal.blend` e `exports/vila_royal.glb`.
-4. Otimize o GLB para o site. A otimização reduz o arquivo de 1,29 MB para cerca de 280 KB e mantém os 8 objetos selecionáveis:
+## Otimização dos GLB
 
 ```bash
-npx @gltf-transform/cli@4 optimize vila_royal.glb vila_royal_opt.glb \
-  --compress quantize --texture-compress webp --texture-size 768 \
-  --simplify false --instance true --join false --flatten false
+npx -y @gltf-transform/cli@4 optimize entrada.glb saida.glb \
+  --compress meshopt --texture-compress webp --texture-size 512 \
+  --simplify false --instance true --join true --join-meshes false \
+  --join-named false --flatten false --palette true
 ```
 
-5. Copie o resultado para `assets/royal-world/models/vila_royal.glb` e troque o `?v=` em `assets/royal-world/js/world3d.js`.
+Os nomes `rw_*` e `lb_*` precisam sobreviver à otimização, por isso `--join-named false` e `--flatten false`.
 
-## Convenções
+## Versões antigas
 
-- **Construções selecionáveis:** cada uma é o objeto `rw_<área>`, com as propriedades `rw_area`, `rw_nome` e `rw_desc`. Elas são exportadas como `extras` e chegam ao Three.js em `userData`.
-- **Eixos e escala:** escala em metros; o exportador converte o eixo Z para cima em Y para cima.
-- **Personagens:** a Bruna aparece pelo retrato oficial em 2D, num estandarte da fachada. O brasão é a textura oficial aplicada num medalhão, sem redesenho. Os personagens em 3D não foram modelados (veja o relatório da Fase C).
+`vila_royal.py` (v1) e `vila_royal_blocos.py` (v2) continuam aqui, com as cenas e os renders delas, só como histórico. O site usa a v3.

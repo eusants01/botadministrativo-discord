@@ -50,6 +50,7 @@
     document.querySelectorAll('video[data-rwc-vid]').forEach((v) => { v.hidden = off; if (off) v.pause(); else { io?.unobserve(v); io?.observe(v); } });
   }
   reduz.addEventListener?.('change', refreshMotion);
+  addEventListener('rw:prefs', refreshMotion); // Configurações → Animações do portal
   let NOMES = {}; // id → nome do título (preenchido pelo catálogo; tem padrão abaixo)
   const PADRAO = { cgex: 'Sentinela da Corregedoria', afex: 'Aliado de Honra', judiciario: 'Guardião da Justiça', influenciador: 'Estrela em Ascensão', booster: 'Impulso Royal',
     'estrela-inverno': 'Estrela de Inverno', 'coracao-royal': 'Coração da Royal', 'guardiao-luzes': 'Guardião das Luzes', 'mensageiro-natal': 'Mensageiro do Natal',

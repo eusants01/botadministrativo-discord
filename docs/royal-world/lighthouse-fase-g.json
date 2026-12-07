@@ -1,0 +1,40 @@
+{
+ "celular": {
+  "pontuacao": {
+   "performance": 60,
+   "accessibility": 100,
+   "best-practices": 96,
+   "seo": 100
+  },
+  "metricas": {
+   "first-contentful-paint": "3.2 s",
+   "largest-contentful-paint": "9.3 s",
+   "total-blocking-time": "330 ms",
+   "cumulative-layout-shift": "0",
+   "speed-index": "4.0 s",
+   "total-byte-weight": "Total size was 1,754 KiB"
+  },
+  "lighthouse": "12.8.2"
+ },
+ "celular_repeticoes_performance": [
+  64.0,
+  68.0
+ ],
+ "computador": {
+  "pontuacao": {
+   "performance": 87,
+   "accessibility": 100,
+   "best-practices": 96,
+   "seo": 100
+  },
+  "metricas": {
+   "first-contentful-paint": "0.7 s",
+   "largest-contentful-paint": "2.2 s",
+   "total-blocking-time": "0 ms",
+   "cumulative-layout-shift": "0.011",
+   "speed-index": "1.4 s",
+   "total-byte-weight": "Total size was 2,338 KiB"
+  },
+  "lighthouse": "12.8.2"
+ }
+}

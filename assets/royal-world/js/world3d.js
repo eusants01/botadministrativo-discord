@@ -1,8 +1,8 @@
 /* ==========================================================================
    ROYAL CHRISTMAS WORLD 2026 · Vila 3D (Fase C)
    Módulo ES carregado sob demanda quando a pessoa ativa “Vila 3D”.
-   Modelo: assets/royal-world/models/vila_royal_blocos.glb (vila v2 em blocos,
-   animada, feita no Blender por blender/scripts/vila_royal_blocos.py). WebGL é aprimoramento progressivo: qualquer
+   Modelo: assets/royal-world/models/vila_royal_v3.glb (vila v3 em blocos, detalhada,
+   texturizada e animada, feita no Blender por blender/scripts/vila_royal_v3.py). WebGL é aprimoramento progressivo: qualquer
    falha volta para o mapa 2D, que continua sendo a navegação acessível.
    ========================================================================== */
 import * as THREE from 'three';
@@ -10,7 +10,7 @@ import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from '../vendor/three/addons/controls/OrbitControls.js';
 import { MeshoptDecoder } from '../vendor/three/addons/libs/meshopt_decoder.module.js';
 
-const MODEL = '/assets/royal-world/models/vila_royal_blocos.glb?v=2026.12.08';
+const MODEL = '/assets/royal-world/models/vila_royal_v3.glb?v=2026.12.12';
 const HOME = { pos: new THREE.Vector3(0, 17.5, 25), target: new THREE.Vector3(0, 1.0, 0.8) };
 
 export function webglAvailable() {
@@ -22,15 +22,16 @@ export function webglAvailable() {
 
 /**
  * Monta a vila em `host`. Devolve { dispose, reset, rotate, zoom, select }.
- * opts: onSelect(area), onProgress(fração|null), onLost(), quality: 'auto'|'economico', reduced
+ * opts: onSelect(area), onProgress(fração|null), onLost(), quality: 'auto'|'economico'|'alta', reduced
  */
 export async function mountWorld(host, opts = {}) {
   const reduced = !!opts.reduced;
-  const light = opts.quality === 'economico' || matchMedia('(max-width: 720px)').matches;
+  const alta = opts.quality === 'alta';
+  const light = opts.quality === 'economico' || (!alta && matchMedia('(max-width: 720px)').matches);
   const renderer = new THREE.WebGLRenderer({ antialias: !light, alpha: false, powerPreference: light ? 'low-power' : 'default' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, light ? 1 : 1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, light ? 1 : alta ? 2 : 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.98;
   const canvas = renderer.domElement;
   canvas.className = 'rw-3d__canvas'; canvas.setAttribute('aria-hidden', 'true'); // a navegação acessível fica na lista e no painel
   host.append(canvas);
@@ -88,9 +89,18 @@ export async function mountWorld(host, opts = {}) {
   const mixer = gltf.animations.length && !reduced ? new THREE.AnimationMixer(root) : null;
   if (mixer) gltf.animations.forEach((clip) => mixer.clipAction(clip).setLoop(THREE.LoopRepeat, Infinity).play());
   const minFrame = light ? 1000 / 30 : 0; // no modo leve, até 30 quadros por segundo
+  // Ambiente leve (céu noturno + brilho quente) para o ouro e o bronze refletirem algo.
+  try {
+    const env = new THREE.Scene(); const geo = new THREE.SphereGeometry(10, 24, 12); const cols = [];
+    const pos = geo.attributes.position; const top = new THREE.Color('#fff1d6'), bot = new THREE.Color('#1b2a4a');
+    for (let i = 0; i < pos.count; i++) { const t = THREE.MathUtils.clamp(pos.getY(i) / 10 * 0.5 + 0.5, 0, 1); const c = bot.clone().lerp(top, t * t); cols.push(c.r, c.g, c.b); }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+    env.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true })));
+    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, 0.04).texture; scene.environmentIntensity = 0.4; pm.dispose(); geo.dispose();
+  } catch { /* sem ambiente, só luzes */ }
+  const aniso = Math.min(4, renderer.capabilities.getMaxAnisotropy?.() || 1);
   root.traverse((o) => {
-    // sem mapa de ambiente, metal puro fica escuro: o ouro vira um dourado acetinado
-    if (o.isMesh && o.material?.metalness > 0.5) { o.material.metalness = 0.35; o.material.roughness = 0.4; }
+    if (o.isMesh && o.material?.map && !light) { o.material.map.anisotropy = aniso; }
     if (o.name === 'rw_arvore_central') o.userData.rw_area = 'arvore'; // a árvore leva à árvore comunitária
     if (o.userData?.rw_area) { byArea.set(o.userData.rw_area, o); o.traverse((c) => { if (c.isMesh) { c.userData.rwOwner = o; pickables.push(c); } }); }
   });

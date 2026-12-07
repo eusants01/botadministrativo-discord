@@ -1,4 +1,4 @@
-# ROYAL CHRISTMAS WORLD 2026: plano de deploy (Fases A a F)
+# ROYAL CHRISTMAS WORLD 2026: plano de deploy (Fases A a G)
 
 Este plano leva tudo à produção no Railway, de uma vez ou fase por fase. Nada foi publicado até agora. O deploy só acontece com a sua autorização.
 
@@ -12,10 +12,11 @@ Este plano leva tudo à produção no Railway, de uma vez ou fase por fase. Nada
 | D | `fase-d-comunidade` | Vila v2 animada, árvore comunitária, jogo da memória, coleção, Royal TV e museu. |
 | E | `fase-e-cosmeticos-quarto` | Cosméticos dos 5 cargos e Meu quarto Royal. |
 | F | `fase-f-qa-deploy` | Arte dos cargos animada, desempenho, acessibilidade, cabeçalhos de segurança e verificação de deploy. |
+| G | `fase-g-modelos-configuracoes` | Modelos 3D refeitos no Blender (vila v3, Câmara da Lucky, itens do quarto), Configurações, Minha sorte, eventos editoriais, Quiz e Quebra-cabeça de brasões. |
 
-**Como as branches se encadeiam:** cada branch parte da anterior, então `fase-f-qa-deploy` já contém tudo.
+**Como as branches se encadeiam:** cada branch parte da anterior, então `fase-g-modelos-configuracoes` já contém tudo.
 
-**Patch único:** o pacote traz `fases-a-ate-f-acumulado.patch`, aplicável sobre a `main` (2e21007).
+**Patch único:** o pacote da Fase G traz `fases-a-ate-g-acumulado.patch`, aplicável sobre a `main` (2e21007).
 
 **Variáveis e dependências:** nenhuma variável de ambiente nova e nenhuma dependência nova no `requirements.txt`. Continuam valendo as atuais:
 - `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` e o Redirect URI do OAuth;
@@ -32,6 +33,7 @@ As migrações rodam sozinhas, na primeira chamada de cada rota. São idempotent
 | B | Colunas novas em `royal_cartinhas` (`request_key`, `channel_id`, `template`, `updated_at`), índice único parcial `royal_cartinhas_req_uq` e a tabela `royal_cartinhas_rascunhos`. |
 | D | `royal_arvore_enfeites`, `royal_jogo_partidas` e `royal_conteudo`. |
 | E | `royal_cosmeticos` e `royal_quartos`. |
+| G | Colunas novas em `royal_events`: `ends_at`, `requisitos` e `premiacao`, com valor padrão. Os jogos novos usam a tabela `royal_jogo_partidas` da Fase D. |
 
 ## 3. Passo a passo
 
@@ -46,14 +48,15 @@ As migrações rodam sozinhas, na primeira chamada de cada rota. São idempotent
    ```bash
    ROYAL_TEST_DATABASE_URL=postgresql://usuario@localhost:5432/royal_teste python -m pytest tests -q
    python -c "import uvicorn, painel; uvicorn.run(painel.app, port=8765)"   # em outro terminal
-   for f in a b c d e; do python tests/e2e_fase_$f.py http://127.0.0.1:8765; done
+   for f in a b c d e g; do python tests/e2e_fase_$f.py http://127.0.0.1:8765; done
    ```
 
-   Resultado esperado: 22 testes de backend e 44 + 20 + 14 + 24 + 31 de interface.
+   Resultado esperado: 30 testes de backend e 44 + 20 + 14 + 24 + 31 + 35 de interface.
 
-3. **Integrar na `main`.** Abra um PR de `fase-f-qa-deploy` para a `main` (ou aplique o patch acumulado) e faça o merge.
+3. **Integrar na `main`.** Abra um PR de `fase-g-modelos-configuracoes` para a `main` (ou aplique o patch acumulado) e faça o merge.
 4. **Deploy.** O Railway publica a `main`. Acompanhe o log até aparecer `📦 Cog carregado` para estes cogs:
    - `royal_comunidade`;
+   - `royal_jogos`;
    - `royal_cosmeticos`;
    - `royal_quarto`;
    - `cartinhas`;
@@ -75,12 +78,15 @@ As migrações rodam sozinhas, na primeira chamada de cada rota. São idempotent
    | Correio | Mande uma cartinha de teste para você mesmo, em canal e DM, e confira a mensagem V2 no Discord. |
    | Notificações | Ative e desative um aviso e confira o cargo no Discord. |
    | Árvore | Pendure um enfeite e retire-o. |
-   | Memória | Jogue uma partida até o fim. |
+   | Jogos | Jogue a Memória, o Quiz e o Quebra-cabeça até o fim e confira o placar. |
+   | Eventos | Pela conta da equipe, publique um evento de teste com banner, término, requisitos e premiação; confira o filtro “Em andamento” e apague-o. |
+   | Lucky | Abra a Câmara 3D e a demonstração. Em “Minha sorte”, confira a lista e o pedido de entrega com um presente real pendente (se houver). |
+   | Configurações | Desligue a neve, troque a qualidade e recarregue: tudo deve continuar como você deixou. |
    | Meu perfil, com um dos 5 cargos | Equipe título, moldura e banner. O banner animado deve tocar. |
    | Meu quarto | Monte, salve e visite o quarto pela outra conta. |
    | Royal TV | Publique e remova um vídeo de teste (conta da equipe). |
 
-7. **Acompanhamento nas primeiras 24 h.** Olhe os logs do Railway atrás de `ERROR`, de `royal.quarto`, `royal.cosmeticos` e `royal.comunidade`, e de respostas 5xx.
+7. **Acompanhamento nas primeiras 24 h.** Olhe os logs do Railway atrás de `ERROR`, de `royal.quarto`, `royal.cosmeticos`, `royal.comunidade` e das rotas `/api/jogos/`, e de respostas 5xx.
 
 ## 4. Rollback
 
@@ -88,7 +94,7 @@ As migrações rodam sozinhas, na primeira chamada de cada rota. São idempotent
 |---|---|
 | Erro visual ou de JS | No Railway, use “Redeploy” no deploy anterior. O HTML é `no-store` e os arquivos usam `?v=`, então todo mundo volta na hora. |
 | Erro em rota nova | Use o mesmo Redeploy. As tabelas novas ficam paradas e não atrapalham o código antigo. |
-| Precisa desfazer o banco | Restaure o backup do passo 1. Também é possível remover só as tabelas novas: `DROP TABLE IF EXISTS royal_cosmeticos, royal_quartos, royal_arvore_enfeites, royal_jogo_partidas, royal_conteudo;` |
+| Precisa desfazer o banco | Restaure o backup do passo 1. Também é possível remover só as tabelas novas: `DROP TABLE IF EXISTS royal_cosmeticos, royal_quartos, royal_arvore_enfeites, royal_jogo_partidas, royal_conteudo;` As colunas novas de `royal_events` podem ficar: o código antigo não as lê. |
 
 **O rollback não mexe em cargos do Discord:** o portal só lê os cargos. A única exceção é a central de notificações, que liga e desliga cargos de aviso quando a própria pessoa pede.
 
@@ -96,7 +102,7 @@ As migrações rodam sozinhas, na primeira chamada de cada rota. São idempotent
 
 - **Content-Security-Policy:** comece em modo `Report-Only`, liberando:
   - `'self'`;
-  - o hash do script inline do loader e o do importmap;
+  - o hash do script inline do loader e o do importmap (o do loader mudou na Fase G, por causa das preferências);
   - `frame-src` para `www.youtube-nocookie.com` e `player.twitch.tv`;
   - `img-src` para `cdn.discordapp.com` e `media.discordapp.net`.
 

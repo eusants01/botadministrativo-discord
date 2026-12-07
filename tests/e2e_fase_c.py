@@ -34,7 +34,7 @@ async def main():
         check('vila 3D carrega sob demanda', info is not None, f'{dt:.2f}s; {info}')
         check('9 destinos selecionáveis no 3D (8 construções + árvore central)', info and len(info['areas']) == 9, str(info and info['areas']))
         check('vila v2 animada (clipes do Blender tocando)', info and info.get('animacoes', 0) >= 20, f"{info and info.get('animacoes')} animações")
-        check('orçamento de render (≤ 50 mil triângulos, ≤ 250 draw calls)', info and info['triangles'] <= 50000 and info['calls'] <= 250, f"{info and info['triangles']} tri, {info and info['calls']} calls")
+        check('orçamento de render (≤ 60 mil triângulos, ≤ 250 draw calls)', info and info['triangles'] <= 60000 and info['calls'] <= 250, f"{info and info['triangles']} tri, {info and info['calls']} calls")
         await pg.wait_for_timeout(800); await pg.screenshot(path=f'{OUT}/vila3d-desktop.png')
         pt = await pg.evaluate("RoyalWorldDebug.screenOf('galeria')")
         await pg.mouse.click(pt['x'], pt['y']); await pg.wait_for_timeout(300)

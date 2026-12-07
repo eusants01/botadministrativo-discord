@@ -17,7 +17,11 @@
        se o script principal falhar ou a rede travar, a tela de abertura sai em 5 s. */
     (function () {
       var d = document.documentElement; d.classList.add('rw-js');
-      try { if (sessionStorage.getItem('rw:intro') === '1') d.classList.add('rw-intro-seen'); } catch (e) {}
+      // Preferências deste aparelho (área Configurações): introdução, animações e neve
+      var pf = {}; try { pf = JSON.parse(localStorage.getItem('rw:prefs') || '{}') || {}; } catch (e) {}
+      try { if (pf.intro === 'nunca' || (pf.intro !== 'sempre' && sessionStorage.getItem('rw:intro') === '1')) d.classList.add('rw-intro-seen'); } catch (e) {}
+      if (pf.animacoes === false) d.classList.add('rw-reduce', 'rwc-static');
+      if (pf.neve === false) d.classList.add('rw-sem-neve');
       setTimeout(function () { d.classList.add('rw-loader-timeout'); if (document.body) document.body.classList.remove('rw-locked'); }, 5000);
       // “Pular” funciona antes mesmo do JavaScript principal chegar (rede lenta)
       document.addEventListener('click', function (e) {
@@ -32,16 +36,16 @@
   <link rel="preload" href="/assets/royal26/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/royal26/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/assets/royal26/img/hero-familia.webp" as="image" imagesrcset="/assets/royal26/img/hero-familia-960.webp 960w, /assets/royal26/img/hero-familia.webp 1440w" imagesizes="100vw" fetchpriority="high" />
-  <link rel="stylesheet" href="/assets/royal26/royal26.css?v=2026.12.10" />
-  <link rel="stylesheet" href="/assets/royal-world/css/royal-world.css?v=2026.12.10" />
-  <link rel="stylesheet" href="/assets/royal-world/css/royal-quarto.css?v=2026.12.10" />
-  <link rel="stylesheet" href="/assets/royal-world/css/royal-cosmeticos.css?v=2026.12.10" />
+  <link rel="stylesheet" href="/assets/royal26/royal26.css?v=2026.12.12" />
+  <link rel="stylesheet" href="/assets/royal-world/css/royal-world.css?v=2026.12.12" />
+  <link rel="stylesheet" href="/assets/royal-world/css/royal-quarto.css?v=2026.12.12" />
+  <link rel="stylesheet" href="/assets/royal-world/css/royal-cosmeticos.css?v=2026.12.12" />
   <script type="importmap">{"imports":{"three":"/assets/royal-world/vendor/three/build/three.module.min.js"}}</script>
-  <script defer src="/assets/royal-world/js/royal-world.js?v=2026.12.10"></script>
-  <script defer src="/assets/royal26/royal26.js?v=2026.12.10"></script>
-  <script defer src="/assets/royal-world/js/royal-comunidade.js?v=2026.12.10"></script>
-  <script defer src="/assets/royal-world/js/royal-cosmeticos.js?v=2026.12.10"></script>
-  <script defer src="/assets/royal-world/js/royal-quarto.js?v=2026.12.10"></script>
+  <script defer src="/assets/royal-world/js/royal-world.js?v=2026.12.12"></script>
+  <script defer src="/assets/royal26/royal26.js?v=2026.12.12"></script>
+  <script defer src="/assets/royal-world/js/royal-comunidade.js?v=2026.12.12"></script>
+  <script defer src="/assets/royal-world/js/royal-cosmeticos.js?v=2026.12.12"></script>
+  <script defer src="/assets/royal-world/js/royal-quarto.js?v=2026.12.12"></script>
 </head>
 <body>
   <a class="rw-skip" href="#conteudo">Pular para o conteúdo</a>
@@ -112,7 +116,7 @@
       <div class="rw-nav__item"><a class="rw-nav__link" href="#mundo" data-rw-link="mundo"><svg class="rw-ic" aria-hidden="true"><use href="#rw-mundo"/></svg>Mundo</a></div>
       <div class="rw-nav__item">
         <button class="rw-nav__link" type="button" data-rw-group="familia" aria-expanded="false" aria-controls="rw-drop-familia"><svg class="rw-ic" aria-hidden="true"><use href="#rw-familia"/></svg>Família<svg class="rw-nav__caret" aria-hidden="true"><use href="#i-caret"/></svg></button>
-        <div class="rw-drop" id="rw-drop-familia" hidden><a href="#membros" data-rw-link="membros"><svg class="rw-ic" aria-hidden="true"><use href="#rw-familia"/></svg><b>Família</b><small>Quem está na casa</small></a><a href="#equipe" data-rw-link="equipe"><svg class="rw-ic" aria-hidden="true"><use href="#rw-equipe"/></svg><b>Equipe</b><small>O Conselho Royal</small></a><a href="#meu-perfil" data-rw-link="meu-perfil"><svg class="rw-ic" aria-hidden="true"><use href="#rw-perfil"/></svg><b>Meu perfil</b><small>Sua vitrine na Família</small></a><a href="#notificacoes" data-rw-link="notificacoes"><svg class="rw-ic" aria-hidden="true"><use href="#rw-notificacoes"/></svg><b>Notificações</b><small>Avisos que você recebe no Discord</small></a><a href="#colecao" data-rw-link="colecao"><svg class="rw-ic" aria-hidden="true"><use href="#rw-colecao"/></svg><b>Coleção</b><small>Suas lembranças da temporada</small></a><a href="#quarto" data-rw-link="quarto"><svg class="rw-ic" aria-hidden="true"><use href="#rw-quarto"/></svg><b>Meu quarto</b><small>Seu cantinho na vila</small></a></div>
+        <div class="rw-drop" id="rw-drop-familia" hidden><a href="#membros" data-rw-link="membros"><svg class="rw-ic" aria-hidden="true"><use href="#rw-familia"/></svg><b>Família</b><small>Quem está na casa</small></a><a href="#equipe" data-rw-link="equipe"><svg class="rw-ic" aria-hidden="true"><use href="#rw-equipe"/></svg><b>Equipe</b><small>O Conselho Royal</small></a><a href="#meu-perfil" data-rw-link="meu-perfil"><svg class="rw-ic" aria-hidden="true"><use href="#rw-perfil"/></svg><b>Meu perfil</b><small>Sua vitrine na Família</small></a><a href="#notificacoes" data-rw-link="notificacoes"><svg class="rw-ic" aria-hidden="true"><use href="#rw-notificacoes"/></svg><b>Notificações</b><small>Avisos que você recebe no Discord</small></a><a href="#colecao" data-rw-link="colecao"><svg class="rw-ic" aria-hidden="true"><use href="#rw-colecao"/></svg><b>Coleção</b><small>Suas lembranças da temporada</small></a><a href="#quarto" data-rw-link="quarto"><svg class="rw-ic" aria-hidden="true"><use href="#rw-quarto"/></svg><b>Meu quarto</b><small>Seu cantinho na vila</small></a><a href="#configuracoes" data-rw-link="configuracoes"><svg class="rw-ic" aria-hidden="true"><use href="#rw-configuracoes"/></svg><b>Configurações</b><small>Preferências deste aparelho</small></a></div>
       </div>
       <div class="rw-nav__item">
         <button class="rw-nav__link" type="button" data-rw-group="temporada" aria-expanded="false" aria-controls="rw-drop-temporada"><svg class="rw-ic" aria-hidden="true"><use href="#rw-correio"/></svg>Temporada<svg class="rw-nav__caret" aria-hidden="true"><use href="#i-caret"/></svg></button>
@@ -146,7 +150,7 @@
         <button class="icon-btn" type="button" data-close-sheet aria-label="Fechar menu"><svg><use href="#i-close"/></svg></button>
       </div>
       <nav aria-label="Todas as áreas">
-        <section class="rw-sheet-group"><h3>Casa</h3><div class="rw-sheet-grid"><a href="#inicio" data-rw-link="inicio"><svg class="rw-ic" aria-hidden="true"><use href="#rw-inicio"/></svg>Início</a><a href="#mundo" data-rw-link="mundo"><svg class="rw-ic" aria-hidden="true"><use href="#rw-mundo"/></svg>Mundo Royal</a><a href="#meu-perfil" data-rw-link="meu-perfil"><svg class="rw-ic" aria-hidden="true"><use href="#rw-perfil"/></svg>Meu perfil</a><a href="#notificacoes" data-rw-link="notificacoes"><svg class="rw-ic" aria-hidden="true"><use href="#rw-notificacoes"/></svg>Notificações</a><a href="#colecao" data-rw-link="colecao"><svg class="rw-ic" aria-hidden="true"><use href="#rw-colecao"/></svg>Coleção</a><a href="#quarto" data-rw-link="quarto"><svg class="rw-ic" aria-hidden="true"><use href="#rw-quarto"/></svg>Meu quarto</a></div></section>
+        <section class="rw-sheet-group"><h3>Casa</h3><div class="rw-sheet-grid"><a href="#inicio" data-rw-link="inicio"><svg class="rw-ic" aria-hidden="true"><use href="#rw-inicio"/></svg>Início</a><a href="#mundo" data-rw-link="mundo"><svg class="rw-ic" aria-hidden="true"><use href="#rw-mundo"/></svg>Mundo Royal</a><a href="#meu-perfil" data-rw-link="meu-perfil"><svg class="rw-ic" aria-hidden="true"><use href="#rw-perfil"/></svg>Meu perfil</a><a href="#notificacoes" data-rw-link="notificacoes"><svg class="rw-ic" aria-hidden="true"><use href="#rw-notificacoes"/></svg>Notificações</a><a href="#colecao" data-rw-link="colecao"><svg class="rw-ic" aria-hidden="true"><use href="#rw-colecao"/></svg>Coleção</a><a href="#quarto" data-rw-link="quarto"><svg class="rw-ic" aria-hidden="true"><use href="#rw-quarto"/></svg>Meu quarto</a><a href="#configuracoes" data-rw-link="configuracoes"><svg class="rw-ic" aria-hidden="true"><use href="#rw-configuracoes"/></svg>Configurações</a></div></section>
         <section class="rw-sheet-group"><h3>Família</h3><div class="rw-sheet-grid"><a href="#membros" data-rw-link="membros"><svg class="rw-ic" aria-hidden="true"><use href="#rw-familia"/></svg>Família</a><a href="#equipe" data-rw-link="equipe"><svg class="rw-ic" aria-hidden="true"><use href="#rw-equipe"/></svg>Equipe</a></div></section>
         <section class="rw-sheet-group"><h3>Temporada</h3><div class="rw-sheet-grid"><a href="#cartoes" data-rw-link="cartoes"><svg class="rw-ic" aria-hidden="true"><use href="#rw-correio"/></svg>Correio</a><a href="#lucky" data-rw-link="lucky"><svg class="rw-ic" aria-hidden="true"><use href="#rw-lucky"/></svg>Lucky Blocks</a><a href="#eventos" data-rw-link="eventos"><svg class="rw-ic" aria-hidden="true"><use href="#rw-eventos"/></svg>Eventos</a><a href="#arvore" data-rw-link="arvore"><svg class="rw-ic" aria-hidden="true"><use href="#rw-arvore"/></svg>Árvore</a><a href="#jogos" data-rw-link="jogos"><svg class="rw-ic" aria-hidden="true"><use href="#rw-jogos"/></svg>Jogos</a></div></section>
         <section class="rw-sheet-group"><h3>Memórias</h3><div class="rw-sheet-grid"><a href="#galeria" data-rw-link="galeria"><svg class="rw-ic" aria-hidden="true"><use href="#rw-galeria"/></svg>Museu</a><a href="#royal-tv" data-rw-link="royal-tv"><svg class="rw-ic" aria-hidden="true"><use href="#rw-royal-tv"/></svg>Royal TV</a><a href="https://discord.gg/EfRaFAXgHb" target="_blank" rel="noopener"><svg class="rw-ic" aria-hidden="true"><use href="#rw-discord"/></svg>Discord</a></div></section>
@@ -369,6 +373,49 @@
           <a class="btn btn--ghost" href="https://discord.gg/EfRaFAXgHb" target="_blank" rel="noopener" data-reveal><svg><use href="#i-discord"/></svg><span>Abrir no Discord</span></a>
         </div>
       </div>
+      <!-- Câmara dos Tesouros em 3D (modelo do Blender, carregado só sob demanda) -->
+      <div class="wrap rw-lucky3d">
+        <div class="rw-lucky3d__stage glass">
+          <div class="rw-lucky3d__host" id="lucky3d-host">
+            <img class="rw-lucky3d__poster" src="/assets/royal-world/models/lucky_block-poster.webp" alt="Câmara dos Tesouros: a Lucky Block dourada com fita vermelha sobre um pedestal, cercada de moedas, baús e tochas" width="960" height="540" loading="lazy" decoding="async" />
+          </div>
+          <div class="rw-lucky3d__bar">
+            <button type="button" class="btn btn--gold btn--sm" id="lucky3d-on"><svg><use href="#rw-lucky"/></svg><span>Ver em 3D</span></button>
+            <button type="button" class="btn btn--ghost btn--sm" id="lucky3d-abrir" disabled><span>Ver abertura (demonstração)</span></button>
+            <button type="button" class="btn btn--ghost btn--sm" id="lucky3d-reset" hidden><span>Recentralizar</span></button>
+          </div>
+        </div>
+        <div class="rw-lucky3d__copy">
+          <p class="eyebrow eyebrow--line">Câmara dos Tesouros</p>
+          <h3 class="rw-sub">A Lucky Block em 3D</h3>
+          <p>Modelo feito no Blender para a temporada: placas douradas, fita e laço, dentro da câmara de pedra da vila. Gire com o dedo ou o mouse.</p>
+          <p class="rw-lucky3d__aviso"><b>Só demonstração:</b> a animação de abertura não sorteia nada, não abre bloco e não muda nenhuma chance. As Lucky Blocks de verdade continuam no Discord, com as mesmas regras de sempre.</p>
+          <p class="status" id="lucky3d-status" role="status"></p>
+        </div>
+      </div>
+      <!-- Central individual: presentes do próprio integrante (API autenticada já existente) -->
+      <div class="wrap rw-presentes" id="meus-presentes">
+        <header class="rw-presentes__head">
+          <div>
+            <p class="eyebrow eyebrow--line">Minha sorte</p>
+            <h3 class="rw-sub">Seus presentes das Lucky Blocks</h3>
+          </div>
+          <p class="fine">Só você vê esta lista. O sorteio continua 100% no Discord; aqui você acompanha seus prêmios, pede a entrega e abre o ticket certo.</p>
+        </header>
+        <p class="rw-tree__guest" id="lp-guest">Entre com o Discord para ver seus presentes. <a class="btn btn--gold btn--sm" href="/auth/discord"><svg><use href="#i-discord"/></svg><span>Entrar</span></a></p>
+        <div id="lp-app" hidden>
+          <div class="rw-ev-tabs" role="tablist" aria-label="Filtrar presentes">
+            <button type="button" role="tab" aria-selected="true" data-lp-filtro="pendentes">Aguardando pedido</button>
+            <button type="button" role="tab" aria-selected="false" data-lp-filtro="validados">Validados</button>
+            <button type="button" role="tab" aria-selected="false" data-lp-filtro="revisao">Em revisão</button>
+            <button type="button" role="tab" aria-selected="false" data-lp-filtro="entregues">Entregues</button>
+            <button type="button" role="tab" aria-selected="false" data-lp-filtro="todos">Todos</button>
+          </div>
+          <ul class="rw-presentes__list" id="lp-list" aria-live="polite"></ul>
+          <button type="button" class="btn btn--ghost btn--sm" id="lp-mais" hidden>Ver mais</button>
+          <p class="status" id="lp-status" role="status"></p>
+        </div>
+      </div>
     </section>
 
     <!-- ============ CORREIO NATALINO ============ -->
@@ -500,7 +547,29 @@
         </header>
 
         <div class="agenda__grid">
-          <div class="events" id="events-list" aria-live="polite"></div>
+          <div>
+            <div class="rw-ev-tabs" role="tablist" aria-label="Filtrar eventos">
+              <button type="button" role="tab" aria-selected="true" data-ev-filtro="todos">Todos</button>
+              <button type="button" role="tab" aria-selected="false" data-ev-filtro="agora">Em andamento</button>
+              <button type="button" role="tab" aria-selected="false" data-ev-filtro="proximos">Próximos</button>
+              <button type="button" role="tab" aria-selected="false" data-ev-filtro="encerrados">Encerrados</button>
+            </div>
+            <div class="events" id="events-list" aria-live="polite"></div>
+            <details class="rw-staff" data-staff-form="evento" hidden>
+              <summary>Publicar evento (equipe)</summary>
+              <form class="rw-staff__form" id="ev-form">
+                <label>Título<input name="title" maxlength="90" required /></label>
+                <label>Descrição<textarea name="description" maxlength="700" rows="3"></textarea></label>
+                <label>Início (horário de Brasília)<input name="starts_at" type="datetime-local" required /></label>
+                <label>Término (opcional)<input name="ends_at" type="datetime-local" /></label>
+                <label>Requisitos (opcional)<input name="requisitos" maxlength="300" placeholder="Ex.: estar na call do evento" /></label>
+                <label>Premiação autorizada (opcional)<input name="premiacao" maxlength="200" placeholder="Só o que a equipe já confirmou" /></label>
+                <label>Banner do evento (opcional, JPG/PNG/WebP até 4 MB)<input name="banner" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+                <button class="btn btn--gold btn--sm" type="submit">Publicar evento</button>
+                <p class="status" role="status"></p>
+              </form>
+            </details>
+          </div>
           <aside class="agenda__side">
             <div class="board glass" data-reveal>
               <div class="board__head"><img src="/assets/royal26/img/ic2-mural.webp" alt="" /><div><span class="eyebrow">Mural</span><b>Avisos da Família</b></div></div>
@@ -621,11 +690,16 @@
         <header class="section__head">
           <div>
             <p class="eyebrow eyebrow--line">Royal Games</p>
-            <h2 class="title">Memória <em class="gold-text">natalina</em>.</h2>
+            <h2 class="title">Jogos da <em class="gold-text">temporada</em>.</h2>
           </div>
-          <p class="lead">Encontre os 8 pares de enfeites com o menor número de jogadas. As cartas são conferidas pelo servidor, então o placar é de verdade. Prêmio só cosmético: o Patinho Natalino da sua coleção.</p>
+          <p class="lead">Três jogos rápidos, todos conferidos pelo servidor: o placar é de verdade. Prêmio só cosmético ou de placar, sem nenhuma vantagem nas Lucky Blocks.</p>
         </header>
-        <div class="rw-games__grid">
+        <div class="rw-ev-tabs rw-games__tabs" role="tablist" aria-label="Escolha o jogo">
+          <button type="button" role="tab" id="tab-memoria" aria-controls="jogo-memoria" aria-selected="true" data-jogo="memoria">Memória natalina</button>
+          <button type="button" role="tab" id="tab-quiz" aria-controls="jogo-quiz" aria-selected="false" data-jogo="quiz">Quiz natalino</button>
+          <button type="button" role="tab" id="tab-brasao" aria-controls="jogo-brasao" aria-selected="false" data-jogo="brasao">Quebra-cabeça do brasão</button>
+        </div>
+        <div class="rw-games__grid" id="jogo-memoria" role="tabpanel" aria-labelledby="tab-memoria">
           <div>
             <div class="rw-games__bar">
               <span id="game-mode">—</span>
@@ -643,6 +717,46 @@
             <p class="fine">Use Tab e as setas para escolher uma carta e Enter para virar. “Pausar” congela o tempo.</p>
             <h3>Melhores da Família</h3>
             <ol class="rw-rank" id="game-rank"><li class="muted">Carregando…</li></ol>
+          </aside>
+        </div>
+        <div class="rw-games__grid" id="jogo-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+          <div>
+            <div class="rw-games__bar">
+              <span>Pergunta <b id="quiz-n">–</b> de <b id="quiz-total">8</b></span>
+              <span>Acertos: <b id="quiz-acertos">0</b></span>
+              <button type="button" class="btn btn--gold btn--sm" id="quiz-novo">Começar quiz</button>
+            </div>
+            <div class="rw-quiz glass" id="quiz-box">
+              <p class="rw-quiz__q" id="quiz-q">Oito perguntas sobre o Natal. Escolha uma resposta em cada uma.</p>
+              <div class="rw-quiz__ops" id="quiz-ops" role="group" aria-labelledby="quiz-q"></div>
+            </div>
+            <p class="status" id="quiz-status" role="status"></p>
+          </div>
+          <aside class="glass rw-games__side">
+            <h3>Como jogar</h3>
+            <ol><li>Leia a pergunta.</li><li>Escolha uma das quatro respostas.</li><li>As respostas são conferidas no servidor, uma por vez.</li></ol>
+            <p class="fine">Use Tab para passar pelas respostas e Enter para escolher. Perguntas sobre o Natal em geral.</p>
+            <h3>Melhores no quiz</h3>
+            <ol class="rw-rank" id="quiz-rank"><li class="muted">Carregando…</li></ol>
+          </aside>
+        </div>
+        <div class="rw-games__grid" id="jogo-brasao" role="tabpanel" aria-labelledby="tab-brasao" hidden>
+          <div>
+            <div class="rw-games__bar">
+              <span id="puzzle-mode">—</span>
+              <span>Jogadas: <b id="puzzle-moves">0</b></span>
+              <button type="button" class="btn btn--gold btn--sm" id="puzzle-novo">Embaralhar</button>
+            </div>
+            <div class="rw-puzzle" id="puzzle-board" role="group" aria-label="Quebra-cabeça do brasão: 8 peças e um espaço vazio"></div>
+            <p class="status" id="puzzle-status" role="status">Clique em “Embaralhar” para começar.</p>
+          </div>
+          <aside class="glass rw-games__side">
+            <h3>Como jogar</h3>
+            <ol><li>Clique numa peça ao lado do espaço vazio para deslizá-la.</li><li>Monte o brasão da Família de novo.</li><li>Quanto menos jogadas, melhor.</li></ol>
+            <p class="fine">Pelo teclado: Tab chega às peças e Enter move. Sem login, o jogo fica no modo treino.</p>
+            <div class="rw-puzzle__ref"><img src="/assets/royal26/img/crest-natal.webp" alt="Brasão completo, para referência" width="120" height="128" loading="lazy" /></div>
+            <h3>Melhores no quebra-cabeça</h3>
+            <ol class="rw-rank" id="puzzle-rank"><li class="muted">Carregando…</li></ol>
           </aside>
         </div>
       </div>
@@ -709,6 +823,61 @@
             </div>
             <p class="status" id="rwq-status" role="status"></p>
           </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONFIGURAÇÕES ============ -->
+    <section class="section rw-config" id="configuracoes" data-area="configuracoes">
+      <div class="wrap">
+        <header class="section__head">
+          <div>
+            <p class="eyebrow eyebrow--line">Configurações</p>
+            <h2 class="title">Do seu <em class="gold-text">jeito</em>.</h2>
+          </div>
+          <p class="lead">Preferências deste aparelho: ficam só no seu navegador. Nenhuma delas tira acesso a nada do portal. Dados da conta (perfil, cartinhas e avisos) ficam no servidor e têm atalhos abaixo.</p>
+        </header>
+        <form class="rw-config__grid" id="cfg-form" onsubmit="return false">
+          <fieldset class="rw-config__card glass">
+            <legend>Visual e desempenho</legend>
+            <label>Qualidade
+              <select name="qualidade">
+                <option value="auto">Automática (recomendada)</option>
+                <option value="economico">Econômica: menos efeitos, poupa bateria</option>
+                <option value="equilibrado">Equilibrada</option>
+                <option value="cinematografico">Cinematográfica: 3D mais nítido</option>
+              </select>
+            </label>
+            <label class="toggle"><input type="checkbox" name="animacoes" checked /><span class="toggle__ui" aria-hidden="true"></span><span>Animações do portal</span></label>
+            <label class="toggle"><input type="checkbox" name="neve" checked /><span class="toggle__ui" aria-hidden="true"></span><span>Neve caindo na tela</span></label>
+            <label class="toggle"><input type="checkbox" name="modo3d" /><span class="toggle__ui" aria-hidden="true"></span><span>Abrir o Mundo Royal já em 3D</span></label>
+          </fieldset>
+          <fieldset class="rw-config__card glass">
+            <legend>Entrada e som</legend>
+            <label>Introdução (Portal de Inverno)
+              <select name="intro">
+                <option value="sessao">Uma vez por visita (padrão)</option>
+                <option value="sempre">Sempre</option>
+                <option value="nunca">Nunca, abrir direto</option>
+              </select>
+            </label>
+            <label>Volume do Royal Radio <output id="cfg-vol-out">35%</output>
+              <input type="range" name="volume" min="0" max="100" step="5" value="35" />
+            </label>
+            <p class="fine">O som nunca toca sozinho: só depois que você aperta o play.</p>
+          </fieldset>
+          <fieldset class="rw-config__card glass">
+            <legend>Conta e privacidade</legend>
+            <p class="fine">Estas ficam salvas no servidor e valem em qualquer aparelho.</p>
+            <a class="rw-config__link" href="#meu-perfil"><svg class="rw-ic" aria-hidden="true"><use href="#rw-perfil"/></svg><span><b>Perfil e privacidade</b><small>Perfil público ou privado, visual e títulos</small></span></a>
+            <a class="rw-config__link" href="#cartoes"><svg class="rw-ic" aria-hidden="true"><use href="#rw-correio"/></svg><span><b>Cartinhas</b><small>Receber por DM, bloqueios e rascunhos</small></span></a>
+            <a class="rw-config__link" href="#notificacoes"><svg class="rw-ic" aria-hidden="true"><use href="#rw-notificacoes"/></svg><span><b>Notificações</b><small>Os cinco avisos do Discord</small></span></a>
+            <a class="rw-config__link" href="#quarto"><svg class="rw-ic" aria-hidden="true"><use href="#rw-quarto"/></svg><span><b>Visitas ao quarto</b><small>Quem pode ver o seu Meu quarto Royal</small></span></a>
+          </fieldset>
+        </form>
+        <div class="rw-config__acoes">
+          <button type="button" class="btn btn--ghost btn--sm" id="cfg-reset">Restaurar padrões</button>
+          <p class="status" id="cfg-status" role="status"></p>
         </div>
       </div>
     </section>
